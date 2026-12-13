@@ -6,6 +6,28 @@ locals {
   account_id       = data.aws_caller_identity.current.account_id
 
   # Worker settings (02-contracts §7) -> Parameter Store /<project>/<env>/worker/... (ADR-025).
+  # Container env var -> Parameter Store key, per lane (only LANE and AWS_REGION are plain env).
+  worker_secret_names = [
+    "ORIGINALS_BUCKET", "THUMBNAILS_BUCKET", "TABLE_NAME", "SPEC_VERSION", "IMAGE_ENGINE", "WORKER_CONCURRENCY",
+    "VIPS_CONCURRENCY", "VIPS_BLOCK_UNTRUSTED", "MAX_BYTES", "MAX_PIXELS", "VISIBILITY_TIMEOUT_S", "HEARTBEAT_S",
+    "RECEIVE_BATCH", "RECEIVE_WAIT_S", "SHUTDOWN_GRACE_S", "PROTECTION_MINUTES", "CHAOS_HOOKS",
+    "METRICS_NAMESPACE", "LOG_LEVEL",
+  ]
+
+  worker_lanes = {
+    live = {
+      max_tasks = var.max_tasks_live
+      capacity = [
+        { capacity_provider = "FARGATE_SPOT", weight = 3, base = 0 },
+        { capacity_provider = "FARGATE", weight = 1, base = 0 },
+      ]
+    }
+    backfill = {
+      max_tasks = var.max_tasks_backfill
+      capacity  = [{ capacity_provider = "FARGATE_SPOT", weight = 1, base = 0 }]
+    }
+  }
+
   worker_parameters = {
     "worker/ORIGINALS_BUCKET"     = module.storage.bucket_names["originals"]
     "worker/THUMBNAILS_BUCKET"    = module.storage.bucket_names["thumbnails"]
@@ -41,6 +63,13 @@ module "security" {
   account_id            = local.account_id
   parameters            = local.worker_parameters
   alert_email_parameter = "${local.log_group_prefix}/secure/alert-email"
+  # Worker roles use the key via S3/DynamoDB/SSM only (ADR-024); named in the key policy as well as their IAM policy.
+  # Reference each output explicitly: iterating the whole module object would make the key depend on the task
+  # definition (which needs the key) and create a cycle.
+  key_user_role_arns = [
+    module.worker_service["live"].task_role_arn, module.worker_service["live"].execution_role_arn,
+    module.worker_service["backfill"].task_role_arn, module.worker_service["backfill"].execution_role_arn,
+  ]
 }
 
 module "network" {
@@ -98,4 +127,36 @@ module "observability" {
   monthly_budget_usd = var.monthly_budget_usd
   dlq_names          = module.messaging.dlq_names
   live_queue_name    = module.messaging.queue_names["live"]
+}
+
+module "worker_service" {
+  source   = "../modules/worker_service"
+  for_each = local.worker_lanes
+
+  name_prefix        = local.name_prefix
+  lane               = each.key
+  region             = var.region
+  account_id         = local.account_id
+  cluster_name       = module.compute.cluster_name
+  cluster_arn        = module.compute.cluster_arn
+  image_uri          = "${module.compute.repository_urls["worker"]}:${var.worker_image_tag}"
+  capacity_strategy  = each.value.capacity
+  max_tasks          = each.value.max_tasks
+  scaling_mode       = var.scaling_mode
+  queue_name         = module.messaging.queue_names[each.key]
+  queue_arn          = module.messaging.queue_arns[each.key]
+  kms_key_arn        = module.security.kms_key_arn
+  parameter_path_arn = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/${var.project}/${var.env}/worker/*"
+  secrets = merge(
+    { for name in local.worker_secret_names : name => module.security.parameter_arns["worker/${name}"] },
+    { QUEUE_URL = module.security.parameter_arns["worker/${each.key}/QUEUE_URL"] },
+  )
+  originals_bucket_arn  = module.storage.bucket_arns["originals"]
+  thumbnails_bucket_arn = module.storage.bucket_arns["thumbnails"]
+  table_arn             = module.metadata.table_arn
+  subnet_ids            = module.network.task_subnet_ids
+  security_group_ids    = [module.network.worker_sg_id]
+  assign_public_ip      = module.network.assign_public_ip
+  log_group_prefix      = local.log_group_prefix
+  log_retention_days    = var.log_retention_days
 }

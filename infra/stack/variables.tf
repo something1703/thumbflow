@@ -108,3 +108,13 @@ variable "force_destroy" {
   type        = bool
   default     = true
 }
+
+variable "worker_image_tag" {
+  description = "Image tag for the first worker task definition revision (sha-<git sha>); CI owns later revisions (ADR-007)."
+  type        = string
+
+  validation {
+    condition     = can(regex("^sha-[0-9a-f]{7,40}$", var.worker_image_tag))
+    error_message = "worker_image_tag must be sha-<git sha>; never latest."
+  }
+}

@@ -210,3 +210,11 @@ Each decision states what we chose, what we rejected, and the consequence. These
 - Decision: `infra/bootstrap` takes `existing_oidc_provider_arn`. When set, the provider is referenced by ARN and not managed; when null (a clean account) bootstrap creates it as before. Isolation comes from our role trust policies, which pin `aud = sts.amazonaws.com` and an exact `sub` for repo `something1703/thumbflow` per role — the provider itself grants nothing.
 - Alternatives: `terraform import` the provider (rejected: we would own another project's resource and a destroy would break it); a second provider (impossible, one per URL).
 - Consequences: our teardown never touches the shared provider. If the other project deletes it, our CI roles stop working until bootstrap is re-applied with the variable unset.
+
+## ADR-031: ECS Exec disabled on the workers (read-only root filesystem wins)
+- Status: accepted
+- Rubric: C5 Security, C6 Operations
+- Context: architecture §9 asked for both `readonlyRootFilesystem = true` and `enable_execute_command = true`. ECS Exec runs the SSM agent inside the container, which needs a writable root filesystem, so the two cannot both work.
+- Decision: keep the read-only root filesystem and set `enable_execute_command = false`. The task role therefore has no `ssmmessages:*` permissions (the one wildcard-resource grant in §9 disappears). Debugging uses structured logs, `make run-local` against the real dev queue, and the `hang` chaos hook for health-check behaviour.
+- Alternatives: writable root filesystem to allow ECS Exec (weaker container hardening for a convenience feature); a debug-only task definition with Exec enabled (extra surface, rarely needed).
+- Consequences: smaller task-role policy; no shell access into running tasks. Phase 2 auto-healing evidence uses the `hang` hook (02-contracts §7), which the phase file already prefers over `kill -STOP`.

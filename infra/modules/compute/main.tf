@@ -1,4 +1,4 @@
-# Phase 1: ECR only. The ECS cluster arrives in Phase 2.
+# ECR repositories (Phase 1) and the ECS cluster (Phase 2).
 resource "aws_ecr_repository" "this" {
   #checkov:skip=CKV_AWS_136: AES256 at rest; images contain no data and a CMK would add ECR to the key policy for no gain (ADR-024).
   for_each = toset(var.repositories)
@@ -36,4 +36,26 @@ resource "aws_ecr_lifecycle_policy" "this" {
       },
     ]
   })
+}
+
+# Phase 2: the cluster (architecture §8). Container Insights gives RunningTaskCount for the scaling evidence and
+# for backlog-per-task mode (Phase 4).
+resource "aws_ecs_cluster" "this" {
+  name = var.name_prefix
+
+  setting {
+    name  = "containerInsights"
+    value = "enabled"
+  }
+}
+
+resource "aws_ecs_cluster_capacity_providers" "this" {
+  cluster_name       = aws_ecs_cluster.this.name
+  capacity_providers = ["FARGATE", "FARGATE_SPOT"]
+
+  # Services always pass their own strategy; this default only applies to ad-hoc run-task calls.
+  default_capacity_provider_strategy {
+    capacity_provider = "FARGATE"
+    weight            = 1
+  }
 }

@@ -124,3 +124,8 @@ variable "force_destroy" {
   type        = bool
   default     = true
 }
+
+variable "worker_image_tag" {
+  description = "Worker image tag for the first task definition revision (sha-<git sha>, from make push)."
+  type        = string
+}

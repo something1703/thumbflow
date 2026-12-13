@@ -14,3 +14,6 @@ max_tasks_backfill  = 4
 monthly_budget_usd  = 25
 log_retention_days  = 14
 force_destroy       = true
+
+# Set by `make push` output (CI owns later revisions, ADR-007).
+worker_image_tag = "sha-0000000000ab"

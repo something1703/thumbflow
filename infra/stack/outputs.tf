@@ -80,3 +80,20 @@ output "settings" {
     max_tasks_backfill = var.max_tasks_backfill
   }
 }
+
+output "cluster_name" {
+  description = "ECS cluster."
+  value       = module.compute.cluster_name
+}
+
+output "worker_services" {
+  description = "Per lane: service, task family, roles, log group, scaling alarms."
+  value = { for lane, w in module.worker_service : lane => {
+    service_name        = w.service_name
+    task_family         = w.task_family
+    task_role_arn       = w.task_role_arn
+    execution_role_arn  = w.execution_role_arn
+    log_group_name      = w.log_group_name
+    scaling_alarm_names = w.scaling_alarm_names
+  } }
+}

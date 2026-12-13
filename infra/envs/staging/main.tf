@@ -15,4 +15,5 @@ module "stack" {
   monthly_budget_usd = var.monthly_budget_usd
   log_retention_days = var.log_retention_days
   force_destroy      = var.force_destroy
+  worker_image_tag   = var.worker_image_tag
 }

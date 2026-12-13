@@ -70,7 +70,7 @@ lint-py:
 test: test-tf test-py ## terraform test (mock provider) + pytest
 
 test-tf:
-	@for m in messaging storage; do \
+	@for m in messaging storage worker_service; do \
 	  echo "== terraform test modules/$$m"; terraform -chdir=infra/modules/$$m init -backend=false -input=false >/dev/null && terraform -chdir=infra/modules/$$m test || exit 1; done
 
 test-py:
