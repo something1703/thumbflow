@@ -40,3 +40,14 @@ variable "environments" {
   type        = list(string)
   default     = ["dev", "staging"]
 }
+
+variable "existing_oidc_provider_arn" {
+  description = "ARN of a GitHub OIDC provider that already exists in the account (owned elsewhere). null = create one."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.existing_oidc_provider_arn == null || can(regex("^arn:aws[a-z-]*:iam::[0-9]{12}:oidc-provider/token\\.actions\\.githubusercontent\\.com$", var.existing_oidc_provider_arn))
+    error_message = "Must be the ARN of the token.actions.githubusercontent.com OIDC provider."
+  }
+}

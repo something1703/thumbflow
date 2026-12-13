@@ -202,3 +202,11 @@ Each decision states what we chose, what we rejected, and the consequence. These
 - Decision: commit straight to `main` in small Conventional Commits, one per task or logical change, each referencing its `PROGRESS.md` item. `main` stays deployable: pre-commit hooks (gitleaks, fmt, validate, tflint, checkov, ruff) run before every commit, and from Phase 3 CI runs on every push. Phase-gate tags (`v0.<phase>.0`) are unchanged. Short-lived branches remain allowed for risky or experimental work.
 - Alternatives: branch + PR per task (ADR-028) — more review ceremony than a sequential team needs; long-lived feature branches — merge pain, hides progress.
 - Consequences: history is linear and readable phase by phase; the branching strategy we describe in the viva is "trunk-based, committing to trunk, protected by hooks and CI".
+
+## ADR-030: Reuse an existing GitHub OIDC provider read-only
+- Status: accepted
+- Rubric: C5 Security, C3 IaC
+- Context: IAM allows one OIDC provider per URL per account. Account 251929332238 already had `token.actions.githubusercontent.com` (client `sts.amazonaws.com`), created and tagged by another project (`Project=EdgeVault-demo`). Creating ours fails with `EntityAlreadyExists`; importing it would let our state modify or delete another project's resource (CLAUDE.md §6).
+- Decision: `infra/bootstrap` takes `existing_oidc_provider_arn`. When set, the provider is referenced by ARN and not managed; when null (a clean account) bootstrap creates it as before. Isolation comes from our role trust policies, which pin `aud = sts.amazonaws.com` and an exact `sub` for repo `something1703/thumbflow` per role — the provider itself grants nothing.
+- Alternatives: `terraform import` the provider (rejected: we would own another project's resource and a destroy would break it); a second provider (impossible, one per URL).
+- Consequences: our teardown never touches the shared provider. If the other project deletes it, our CI roles stop working until bootstrap is re-applied with the variable unset.

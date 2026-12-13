@@ -4,3 +4,5 @@ region              = "ap-south-1"
 project             = "uc15"
 github_repo         = "OWNER/REPO"
 environments        = ["dev", "staging"]
+# If the account already has a GitHub OIDC provider (owned by another project), reference it instead:
+# existing_oidc_provider_arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"

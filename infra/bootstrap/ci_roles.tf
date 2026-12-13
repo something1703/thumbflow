@@ -24,9 +24,17 @@ locals {
   images_table_arns     = [for p in local.prefixes : "${local.arn}:dynamodb:${local.rg}:table/${p}-images"]
 }
 
+# An account can hold only one provider per URL. If another project already created it, reference it
+# read-only (var.existing_oidc_provider_arn) instead of managing it; our trust policies pin `sub` to this repo.
 resource "aws_iam_openid_connect_provider" "github" {
+  count = var.existing_oidc_provider_arn == null ? 1 : 0
+
   url            = "https://${local.oidc_host}"
   client_id_list = ["sts.amazonaws.com"]
+}
+
+locals {
+  oidc_provider_arn = var.existing_oidc_provider_arn != null ? var.existing_oidc_provider_arn : aws_iam_openid_connect_provider.github[0].arn
 }
 
 # ---------------------------------------------------------------- trust policies
@@ -43,7 +51,7 @@ data "aws_iam_policy_document" "trust" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
+      identifiers = [local.oidc_provider_arn]
     }
 
     condition {
@@ -286,7 +294,7 @@ data "aws_iam_policy_document" "apply_iam" {
     ]
     resources = [
       "${local.arn}:iam::${local.account_id}:role/${var.project}-gha-*",
-      aws_iam_openid_connect_provider.github.arn,
+      local.oidc_provider_arn,
     ]
   }
 
