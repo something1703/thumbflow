@@ -63,7 +63,12 @@ def queue_vs_tasks(region: str, cluster: str, service: str, queue: str, alarms: 
             ],
         ],
         "yAxis": {"left": {"label": "messages", "min": 0}, "right": {"label": "tasks", "min": 0}},
-        "annotations": {"alarms": alarms},
+        # get-metric-widget-image rejects alarm annotations; mark the scale-out threshold instead.
+        "annotations": {
+            "horizontal": [
+                {"value": 0, "label": f"scale-out when visible > 0 ({', '.join(alarms) or 'alarm'})"}
+            ]
+        },
     }
 
 
@@ -112,7 +117,7 @@ def main() -> int:
     region = cw.meta.region_name
     service = out["worker_services"][args.lane]
     alarm_names = [service["scaling_alarm_names"]["out"], service["scaling_alarm_names"]["in"]]
-    alarm_arns = [a["AlarmArn"] for a in cw.describe_alarms(AlarmNames=alarm_names)["MetricAlarms"]]
+    alarm_arns = [a["AlarmName"] for a in cw.describe_alarms(AlarmNames=alarm_names)["MetricAlarms"]][:1]
     queue = out["queue_urls"][args.lane].rsplit("/", 1)[1]
     widgets = {
         "queue-vs-tasks": queue_vs_tasks(

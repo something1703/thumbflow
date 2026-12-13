@@ -1,0 +1,65 @@
+{
+  "title": "live: end-to-end and processing latency (ms)",
+  "region": "ap-south-1",
+  "width": 1200,
+  "height": 400,
+  "period": 60,
+  "metrics": [
+    [
+      "UC15/Pipeline",
+      "EndToEndMs",
+      "Lane",
+      "live",
+      "Outcome",
+      "Done",
+      {
+        "stat": "p50",
+        "label": "end-to-end p50"
+      }
+    ],
+    [
+      "UC15/Pipeline",
+      "EndToEndMs",
+      "Lane",
+      "live",
+      "Outcome",
+      "Done",
+      {
+        "stat": "p95",
+        "label": "end-to-end p95"
+      }
+    ],
+    [
+      "UC15/Pipeline",
+      "ProcessingMs",
+      "Lane",
+      "live",
+      "Outcome",
+      "Done",
+      {
+        "stat": "p50",
+        "label": "processing p50"
+      }
+    ],
+    [
+      "UC15/Pipeline",
+      "ProcessingMs",
+      "Lane",
+      "live",
+      "Outcome",
+      "Done",
+      {
+        "stat": "p95",
+        "label": "processing p95"
+      }
+    ]
+  ],
+  "yAxis": {
+    "left": {
+      "min": 0
+    }
+  },
+  "start": "2026-12-13T17:14:00Z",
+  "end": "2026-12-13T17:33:00Z",
+  "timezone": "+0530"
+}

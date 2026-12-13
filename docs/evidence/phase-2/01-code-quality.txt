@@ -1,0 +1,45 @@
+uv run --project tools --python 3.12 ruff check tools
+All checks passed!
+uv run --project tools --python 3.12 ruff format --check tools
+11 files already formatted
+uv run --project tools --python 3.12 mypy --strict tools/status.py
+Success: no issues found in 1 source file
+uv run --directory services/worker --python 3.12 ruff check src tests
+All checks passed!
+uv run --directory services/worker --python 3.12 ruff format --check src tests
+34 files already formatted
+uv run --directory services/worker --python 3.12 mypy --strict src
+Success: no issues found in 23 source files
+uv run --project tools --python 3.12 pytest -q tools/tests
+......                                                                   [100%]
+6 passed in 1.87s
+uv run --directory services/worker --python 3.12 pytest -q --cov --cov-fail-under=85
+........................................................................ [ 51%]
+....................................................................     [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.13-final-0 _______________
+
+Name                               Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------
+src/thumbnailer/__main__.py           58      1      8      2    95%   89->91, 107
+src/thumbnailer/engine/pillow.py      62      2     14      1    96%   62-63
+src/thumbnailer/engine/vips.py        46      1     14      3    93%   19->21, 21->23, 64
+src/thumbnailer/errors.py             21      1      4      1    92%   61
+src/thumbnailer/health.py             15      1      2      1    88%   29
+src/thumbnailer/heartbeat.py          75      2     16      3    95%   59->exit, 71->exit, 78->exit, 109-110
+src/thumbnailer/ids.py                31      2      2      0    94%   35-36
+src/thumbnailer/ledger.py            125      4     40      4    94%   58-60, 91->95, 95->98, 145
+src/thumbnailer/logging.py            52      0      6      1    98%   40->42
+src/thumbnailer/messages.py          108      2     28      0    99%   65-66
+src/thumbnailer/processor.py          74      0     10      1    99%   117->120
+src/thumbnailer/protection.py         60      1     16      1    97%   51
+src/thumbnailer/runner.py            212     12     42      7    93%   86->89, 114, 133-134, 187-188, 248, 280-282, 290->293, 295, 313-314
+src/thumbnailer/spec.py               23      2      0      0    91%   33-34
+src/thumbnailer/storage.py            49      1     12      1    97%   58
+src/thumbnailer/taskinfo.py           50      0     10      2    97%   34->36, 61->67
+------------------------------------------------------------------------------
+TOTAL                               1199     32    244     28    96%
+
+7 files skipped due to complete coverage.
+Required test coverage of 85% reached. Total coverage: 95.70%
+exit code: 0

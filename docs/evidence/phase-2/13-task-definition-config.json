@@ -1,0 +1,94 @@
+{
+    "environment": [
+        {
+            "name": "AWS_REGION",
+            "value": "ap-south-1"
+        },
+        {
+            "name": "LANE",
+            "value": "live"
+        }
+    ],
+    "secrets": [
+        {
+            "name": "CHAOS_HOOKS",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/CHAOS_HOOKS"
+        },
+        {
+            "name": "HEARTBEAT_S",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/HEARTBEAT_S"
+        },
+        {
+            "name": "IMAGE_ENGINE",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/IMAGE_ENGINE"
+        },
+        {
+            "name": "LOG_LEVEL",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/LOG_LEVEL"
+        },
+        {
+            "name": "MAX_BYTES",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/MAX_BYTES"
+        },
+        {
+            "name": "MAX_PIXELS",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/MAX_PIXELS"
+        },
+        {
+            "name": "METRICS_NAMESPACE",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/METRICS_NAMESPACE"
+        },
+        {
+            "name": "ORIGINALS_BUCKET",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/ORIGINALS_BUCKET"
+        },
+        {
+            "name": "PROTECTION_MINUTES",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/PROTECTION_MINUTES"
+        },
+        {
+            "name": "QUEUE_URL",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/live/QUEUE_URL"
+        },
+        {
+            "name": "RECEIVE_BATCH",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/RECEIVE_BATCH"
+        },
+        {
+            "name": "RECEIVE_WAIT_S",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/RECEIVE_WAIT_S"
+        },
+        {
+            "name": "SHUTDOWN_GRACE_S",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/SHUTDOWN_GRACE_S"
+        },
+        {
+            "name": "SPEC_VERSION",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/SPEC_VERSION"
+        },
+        {
+            "name": "TABLE_NAME",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/TABLE_NAME"
+        },
+        {
+            "name": "THUMBNAILS_BUCKET",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/THUMBNAILS_BUCKET"
+        },
+        {
+            "name": "VIPS_BLOCK_UNTRUSTED",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/VIPS_BLOCK_UNTRUSTED"
+        },
+        {
+            "name": "VIPS_CONCURRENCY",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/VIPS_CONCURRENCY"
+        },
+        {
+            "name": "VISIBILITY_TIMEOUT_S",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/VISIBILITY_TIMEOUT_S"
+        },
+        {
+            "name": "WORKER_CONCURRENCY",
+            "valueFrom": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/WORKER_CONCURRENCY"
+        }
+    ]
+}

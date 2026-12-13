@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "summary": "3 receives crashed (attempts 1-3) -> DLQ -> alarm ALARM at 2026-12-13T22:28:56.254000+05:30, SNS delivered 3; redrive with hooks off -> DONE on attempt 4",
+  "summary": "3 receives crashed (attempts 1-3) -> DLQ -> alarm ALARM at 2026-12-13T22:28:56.254000+05:30, SNS delivered 3; redrive with hooks off -> DONE on attempt 4; alert email received (human-confirmed)",
   "image_id": "01a2704b-e7ce-7aa2-903c-47d11b7836c7",
   "claims_and_done": [
     {
@@ -93,5 +93,6 @@
     "last_error": "ChaosCrash: chaos hook: crash after claim",
     "status": "DONE",
     "t_done": 1797181921283
-  }
+  },
+  "email_received": "confirmed by the human in chat on 2026-12-13 (DLQ alarm notification, ~22:29 IST)"
 }

@@ -1,0 +1,57 @@
+[scaling_run 22:44:08] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:44:29] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:44:49] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:45:09] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:45:30] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:45:50] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:46:11] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:46:31] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:46:51] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:47:12] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:47:32] waiting for idle: desired=4 running=4 queue=(0, 0)
+[scaling_run 22:47:52] waiting for idle: desired=0 running=4 queue=(0, 0)
+[scaling_run 22:48:13] idle; uploading 1000 at 2026-12-13T17:18:13Z
+[bulk_put 22:48:25] uploaded 1000 objects in 9.3s (run_id=p2-scale-1)
+[scaling_run 22:48:25] +12s desired=0 running=0 visible=0 in_flight=0 done=0 azs=[]
+[scaling_run 22:48:40] +28s desired=0 running=0 visible=0 in_flight=0 done=0 azs=[]
+[scaling_run 22:48:56] +43s desired=0 running=0 visible=0 in_flight=0 done=0 azs=[]
+[scaling_run 22:49:11] +58s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:49:26] +74s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:49:42] +89s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:49:57] +104s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:50:12] +119s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:50:28] +135s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:50:43] +150s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:50:58] +165s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:51:13] +181s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:51:29] +196s desired=0 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:51:44] +211s desired=8 running=0 visible=1000 in_flight=0 done=0 azs=[]
+[scaling_run 22:52:00] +227s desired=8 running=1 visible=1000 in_flight=0 done=0 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:52:15] +242s desired=8 running=6 visible=1000 in_flight=0 done=96 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:52:31] +258s desired=8 running=8 visible=1000 in_flight=0 done=373 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:52:46] +273s desired=8 running=8 visible=280 in_flight=32 done=690 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:53:01] +289s desired=8 running=8 visible=280 in_flight=32 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:53:17] +304s desired=8 running=8 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:53:32] +320s desired=8 running=8 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:53:48] +335s desired=8 running=8 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:54:03] +351s desired=8 running=8 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:54:19] +366s desired=8 running=8 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:54:34] +382s desired=8 running=8 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:54:50] +397s desired=10 running=8 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:55:05] +413s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:55:21] +428s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:55:36] +444s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:55:52] +459s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:56:07] +475s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:56:23] +490s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:56:39] +506s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:56:54] +521s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:57:10] +537s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:57:25] +552s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:57:41] +568s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:57:56] +583s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:58:12] +599s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:58:27] +614s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:58:43] +630s desired=10 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:58:58] +645s desired=0 running=10 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']
+[scaling_run 22:59:13] +661s desired=0 running=0 visible=0 in_flight=0 done=1000 azs=['ap-south-1a', 'ap-south-1b']

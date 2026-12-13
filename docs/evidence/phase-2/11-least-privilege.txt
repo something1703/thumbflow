@@ -1,0 +1,217 @@
+## uc15-dev-worker-live-task / worker
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:GetQueueAttributes",
+                "sqs:DeleteMessage",
+                "sqs:ChangeMessageVisibility"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:sqs:ap-south-1:251929332238:uc15-dev-live",
+            "Sid": "ConsumeOwnQueue"
+        },
+        {
+            "Action": [
+                "s3:GetObjectVersion",
+                "s3:GetObjectTagging",
+                "s3:GetObject"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:s3:::uc15-dev-originals-251929332238/uploads/*",
+            "Sid": "ReadOriginals"
+        },
+        {
+            "Action": "s3:PutObject",
+            "Effect": "Allow",
+            "Resource": "arn:aws:s3:::uc15-dev-thumbnails-251929332238/t/*",
+            "Sid": "WriteThumbnails"
+        },
+        {
+            "Action": [
+                "dynamodb:UpdateItem",
+                "dynamodb:PutItem",
+                "dynamodb:GetItem"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:dynamodb:ap-south-1:251929332238:table/uc15-dev-images",
+            "Sid": "Ledger"
+        },
+        {
+            "Action": [
+                "kms:GenerateDataKey",
+                "kms:Decrypt"
+            ],
+            "Condition": {
+                "StringEquals": {
+                    "kms:ViaService": [
+                        "s3.ap-south-1.amazonaws.com",
+                        "dynamodb.ap-south-1.amazonaws.com"
+                    ]
+                }
+            },
+            "Effect": "Allow",
+            "Resource": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e",
+            "Sid": "ProjectKeyViaS3AndDynamoDB"
+        },
+        {
+            "Action": [
+                "ecs:UpdateTaskProtection",
+                "ecs:GetTaskProtection"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:ecs:ap-south-1:251929332238:task/uc15-dev/*",
+            "Sid": "ScaleInProtectionOwnCluster"
+        },
+        {
+            "Action": "ecs:DescribeTasks",
+            "Condition": {
+                "ArnEquals": {
+                    "ecs:cluster": "arn:aws:ecs:ap-south-1:251929332238:cluster/uc15-dev"
+                }
+            },
+            "Effect": "Allow",
+            "Resource": "arn:aws:ecs:ap-south-1:251929332238:task/uc15-dev/*",
+            "Sid": "DescribeOwnTask"
+        }
+    ]
+}
+## validate-policy findings
+[]
+
+## uc15-dev-worker-live-exec / parameters
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": "ssm:GetParameters",
+            "Effect": "Allow",
+            "Resource": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/*",
+            "Sid": "ReadWorkerParameters"
+        },
+        {
+            "Action": "kms:Decrypt",
+            "Condition": {
+                "StringEquals": {
+                    "kms:ViaService": "ssm.ap-south-1.amazonaws.com"
+                }
+            },
+            "Effect": "Allow",
+            "Resource": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e",
+            "Sid": "DecryptSecureStringsViaSsm"
+        }
+    ]
+}
+## validate-policy findings
+[]
+
+## uc15-dev-worker-backfill-task / worker
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:GetQueueAttributes",
+                "sqs:DeleteMessage",
+                "sqs:ChangeMessageVisibility"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:sqs:ap-south-1:251929332238:uc15-dev-backfill",
+            "Sid": "ConsumeOwnQueue"
+        },
+        {
+            "Action": [
+                "s3:GetObjectVersion",
+                "s3:GetObjectTagging",
+                "s3:GetObject"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:s3:::uc15-dev-originals-251929332238/uploads/*",
+            "Sid": "ReadOriginals"
+        },
+        {
+            "Action": "s3:PutObject",
+            "Effect": "Allow",
+            "Resource": "arn:aws:s3:::uc15-dev-thumbnails-251929332238/t/*",
+            "Sid": "WriteThumbnails"
+        },
+        {
+            "Action": [
+                "dynamodb:UpdateItem",
+                "dynamodb:PutItem",
+                "dynamodb:GetItem"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:dynamodb:ap-south-1:251929332238:table/uc15-dev-images",
+            "Sid": "Ledger"
+        },
+        {
+            "Action": [
+                "kms:GenerateDataKey",
+                "kms:Decrypt"
+            ],
+            "Condition": {
+                "StringEquals": {
+                    "kms:ViaService": [
+                        "s3.ap-south-1.amazonaws.com",
+                        "dynamodb.ap-south-1.amazonaws.com"
+                    ]
+                }
+            },
+            "Effect": "Allow",
+            "Resource": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e",
+            "Sid": "ProjectKeyViaS3AndDynamoDB"
+        },
+        {
+            "Action": [
+                "ecs:UpdateTaskProtection",
+                "ecs:GetTaskProtection"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:ecs:ap-south-1:251929332238:task/uc15-dev/*",
+            "Sid": "ScaleInProtectionOwnCluster"
+        },
+        {
+            "Action": "ecs:DescribeTasks",
+            "Condition": {
+                "ArnEquals": {
+                    "ecs:cluster": "arn:aws:ecs:ap-south-1:251929332238:cluster/uc15-dev"
+                }
+            },
+            "Effect": "Allow",
+            "Resource": "arn:aws:ecs:ap-south-1:251929332238:task/uc15-dev/*",
+            "Sid": "DescribeOwnTask"
+        }
+    ]
+}
+## validate-policy findings
+[]
+
+## uc15-dev-worker-backfill-exec / parameters
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": "ssm:GetParameters",
+            "Effect": "Allow",
+            "Resource": "arn:aws:ssm:ap-south-1:251929332238:parameter/uc15/dev/worker/*",
+            "Sid": "ReadWorkerParameters"
+        },
+        {
+            "Action": "kms:Decrypt",
+            "Condition": {
+                "StringEquals": {
+                    "kms:ViaService": "ssm.ap-south-1.amazonaws.com"
+                }
+            },
+            "Effect": "Allow",
+            "Resource": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e",
+            "Sid": "DecryptSecureStringsViaSsm"
+        }
+    ]
+}
+## validate-policy findings
+[]

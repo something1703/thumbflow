@@ -1,0 +1,77 @@
+{
+  "title": "uc15-dev-live: backlog vs tasks (step scaling on ApproximateNumberOfMessagesVisible)",
+  "region": "ap-south-1",
+  "width": 1200,
+  "height": 500,
+  "period": 60,
+  "stat": "Maximum",
+  "metrics": [
+    [
+      "AWS/SQS",
+      "ApproximateNumberOfMessagesVisible",
+      "QueueName",
+      "uc15-dev-live",
+      {
+        "label": "visible",
+        "color": "#e8590c"
+      }
+    ],
+    [
+      "AWS/SQS",
+      "ApproximateNumberOfMessagesNotVisible",
+      "QueueName",
+      "uc15-dev-live",
+      {
+        "label": "in flight",
+        "color": "#f08c00"
+      }
+    ],
+    [
+      "ECS/ContainerInsights",
+      "DesiredTaskCount",
+      "ServiceName",
+      "uc15-dev-worker-live",
+      "ClusterName",
+      "uc15-dev",
+      {
+        "label": "desired tasks",
+        "yAxis": "right",
+        "color": "#1c7ed6"
+      }
+    ],
+    [
+      "ECS/ContainerInsights",
+      "RunningTaskCount",
+      "ServiceName",
+      "uc15-dev-worker-live",
+      "ClusterName",
+      "uc15-dev",
+      {
+        "label": "running tasks",
+        "yAxis": "right",
+        "color": "#2f9e44"
+      }
+    ]
+  ],
+  "yAxis": {
+    "left": {
+      "label": "messages",
+      "min": 0
+    },
+    "right": {
+      "label": "tasks",
+      "min": 0
+    }
+  },
+  "annotations": {
+    "horizontal": [
+      {
+        "value": 0,
+        "label": "scale-out when visible > 0 (uc15-dev-live-drained)"
+      }
+    ]
+  },
+  "start": "2026-12-13T17:14:00Z",
+  "end": "2026-12-13T17:33:00Z",
+  "timezone": "+0530"
+}

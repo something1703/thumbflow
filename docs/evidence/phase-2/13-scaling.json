@@ -1,0 +1,412 @@
+{
+  "result": "PASS",
+  "summary": "1000/1000 DONE in 289s; desired peaked at 10; queue empty at +304s, desired back to 0 at +661s (357s after empty); tasks in 2 AZs; capacity {'FARGATE_SPOT': 7, 'FARGATE': 3}",
+  "run_id": "p2-scale-1",
+  "start": "2026-12-13T17:18:13Z",
+  "end": "2026-12-13T17:29:13Z",
+  "peak_desired": 10,
+  "tasks_seen": 10,
+  "azs": [
+    "ap-south-1a",
+    "ap-south-1b"
+  ],
+  "capacity_providers": {
+    "FARGATE_SPOT": 7,
+    "FARGATE": 3
+  },
+  "all_done_s": 289,
+  "queue_empty_s": 304,
+  "back_to_zero_s": 661,
+  "ledger": {
+    "DONE": 1000
+  },
+  "timeline": [
+    {
+      "t_s": 12,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 28,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 43,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 58,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 74,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 89,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 104,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 119,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 135,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 150,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 165,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 181,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 196,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 211,
+      "desired": 8,
+      "running": 0,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 227,
+      "desired": 8,
+      "running": 1,
+      "pending": 7,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 0
+    },
+    {
+      "t_s": 242,
+      "desired": 8,
+      "running": 6,
+      "pending": 2,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 96
+    },
+    {
+      "t_s": 258,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 1000,
+      "in_flight": 0,
+      "done": 373
+    },
+    {
+      "t_s": 273,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 280,
+      "in_flight": 32,
+      "done": 690
+    },
+    {
+      "t_s": 289,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 280,
+      "in_flight": 32,
+      "done": 1000
+    },
+    {
+      "t_s": 304,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 320,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 335,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 351,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 366,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 382,
+      "desired": 8,
+      "running": 8,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 397,
+      "desired": 10,
+      "running": 8,
+      "pending": 2,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 413,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 428,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 444,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 459,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 475,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 490,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 506,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 521,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 537,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 552,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 568,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 583,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 599,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 614,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 630,
+      "desired": 10,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 645,
+      "desired": 0,
+      "running": 10,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    },
+    {
+      "t_s": 661,
+      "desired": 0,
+      "running": 0,
+      "pending": 0,
+      "visible": 0,
+      "in_flight": 0,
+      "done": 1000
+    }
+  ]
+}
