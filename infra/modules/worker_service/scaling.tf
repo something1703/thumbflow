@@ -79,10 +79,12 @@ resource "aws_appautoscaling_policy" "scale_in" {
   }
 }
 
-# Scale in on visible + in-flight = 0 for 3 minutes, so busy tasks are never targeted (ADR-006).
+# Scale in on visible + in-flight + sent = 0 for 3 minutes, so busy tasks are never targeted (ADR-006). `sent` keeps a
+# steady trickle from reading as "drained": the SQS gauges are sampled once a minute and fast workers empty the queue
+# between samples, so visible + in-flight alone hits 0 under live traffic (ADR-034).
 resource "aws_cloudwatch_metric_alarm" "drained" {
   alarm_name          = "${var.name_prefix}-${var.lane}-drained"
-  alarm_description   = "Scale ${local.name} to zero: ${var.queue_name} empty and nothing in flight for 3 minutes."
+  alarm_description   = "Scale ${local.name} to zero: ${var.queue_name} empty, nothing in flight and nothing sent for 3 minutes."
   evaluation_periods  = 3
   datapoints_to_alarm = 3
   comparison_operator = "LessThanOrEqualToThreshold"
@@ -113,9 +115,20 @@ resource "aws_cloudwatch_metric_alarm" "drained" {
   }
 
   metric_query {
+    id = "sent"
+    metric {
+      namespace   = "AWS/SQS"
+      metric_name = "NumberOfMessagesSent"
+      dimensions  = { QueueName = var.queue_name }
+      stat        = "Sum"
+      period      = 60
+    }
+  }
+
+  metric_query {
     id          = "backlog"
-    expression  = "visible + in_flight"
-    label       = "Visible + in flight"
+    expression  = "visible + in_flight + FILL(sent, 0)"
+    label       = "Visible + in flight + sent"
     return_data = true
   }
 }

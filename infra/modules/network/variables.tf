@@ -31,7 +31,7 @@ variable "private_networking" {
 variable "interface_endpoints" {
   description = "Interface endpoint services created in private mode (verify against the ECS-on-Fargate VPC endpoint docs)."
   type        = list(string)
-  default     = ["ecr.api", "ecr.dkr", "logs", "sqs", "ssm", "ecs", "ssmmessages"]
+  default     = ["ecr.api", "ecr.dkr", "logs", "sqs", "ssm", "ecs"] # no ssmmessages: ECS Exec is off (ADR-031)
 }
 
 variable "kms_key_arn" {

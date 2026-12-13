@@ -66,8 +66,8 @@ run "scale_in_to_zero_on_drained_backlog" {
     error_message = "scale-in alarm: 3 of 3 minutes at <= 0"
   }
   assert {
-    condition     = one([for q in aws_cloudwatch_metric_alarm.drained.metric_query : q.expression if q.return_data == true]) == "visible + in_flight"
-    error_message = "scale-in must watch visible + in-flight, not visible alone"
+    condition     = one([for q in aws_cloudwatch_metric_alarm.drained.metric_query : q.expression if q.return_data == true]) == "visible + in_flight + FILL(sent, 0)"
+    error_message = "scale-in must watch visible + in-flight + sent, not visible alone (ADR-034)"
   }
   assert {
     condition     = aws_appautoscaling_target.this.min_capacity == 0 && aws_appautoscaling_target.this.max_capacity == 10

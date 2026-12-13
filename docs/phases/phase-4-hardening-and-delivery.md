@@ -58,7 +58,7 @@ FIS template + role per architecture §16. Dry run: 200-image upload with ≥ 2 
 - Write `docs/security.md`: threat list for untrusted uploads (oversize, decompression bomb, parser exploits, malware, SSRF via SVG — blocked by loader allowlist, path tricks — impossible with generated keys, confused deputy, public exposure) and the control for each with its evidence file.
 
 ### 4.8 Private networking mode (required — ADR-023)
-- Enable the interface endpoints and endpoint SG built behind `count` in Phase 1 (`ecr.api`, `ecr.dkr`, `logs`, `sqs`, `ssm`, `ecs`, `ssmmessages`; add `kms` only if task start needs it — test without first), private DNS on.
+- Enable the interface endpoints and endpoint SG built behind `count` in Phase 1 (`ecr.api`, `ecr.dkr`, `logs`, `sqs`, `ssm`, `ecs` — no `ssmmessages`, ECS Exec is off per ADR-031; add `kms` only if task start needs it — test without first), private DNS on.
 - Worker SG egress tightened in private mode: 443 to the endpoint SG and to the S3/DynamoDB gateway prefix lists only.
 - `private_networking = true` → `make up` → `make deploy` (network config change) → `make smoke`; confirm tasks have **no public IP** and the private route tables have **no** `0.0.0.0/0` route.
 - Prove isolation: ECS Exec into a task and show `curl https://example.com` times out while AWS API calls succeed.

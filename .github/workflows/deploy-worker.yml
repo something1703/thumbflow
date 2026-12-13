@@ -33,7 +33,8 @@ concurrency:
 
 env:
   ENV: ${{ inputs.env || 'dev' }}
-  FAULT_MODE: ${{ inputs.fault_mode || 'none' }}
+  # Not named FAULT_MODE: the worker settings read that name, so the test job would inherit it and hang.
+  REHEARSAL_FAULT_MODE: ${{ inputs.fault_mode || 'none' }}
   PYTHON_VERSION: "3.12"
   UC15_OUTPUTS_SOURCE: ssm # names come from /uc15/<env>/ci/outputs, never from the Terraform state (ADR-033)
 
@@ -72,7 +73,7 @@ jobs:
         name: immutable tag sha-<12> (rehearsal images get a -failall suffix)
         run: |
           tag="sha-${GITHUB_SHA::12}"
-          [ "$FAULT_MODE" = none ] || tag="${tag}-failall"
+          [ "$REHEARSAL_FAULT_MODE" = none ] || tag="${tag}-failall"
           repo="$(aws ssm get-parameter --name "/uc15/$ENV/ci/outputs" --query Parameter.Value --output text | jq -r .ecr_repository_urls.worker)"
           { echo "tag=$tag"; echo "repo=$repo"; } >> "$GITHUB_OUTPUT"
       - id: ecr
@@ -98,7 +99,7 @@ jobs:
           tags: ${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}
           build-args: |
             GIT_SHA=${{ github.sha }}
-            FAULT_MODE=${{ env.FAULT_MODE }}
+            FAULT_MODE=${{ env.REHEARSAL_FAULT_MODE }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: trivy (fail on fixable CRITICAL)
@@ -169,14 +170,14 @@ jobs:
           start=$(date +%s); echo "start=$start" >> "$GITHUB_ENV"
           args=(--env "$ENV" --tag "$TAG")
           [ "${{ inputs.experiment }}" = true ] && args+=(--experiment)
-          [ "$FAULT_MODE" = none ] || args+=(--expect-rollback --lane live)
+          [ "$REHEARSAL_FAULT_MODE" = none ] || args+=(--expect-rollback --lane live)
           uv run python deploy_worker.py "${args[@]}" | tee ../deploy.json
       - name: smoke (scale from zero, one upload -> DONE)
-        if: env.FAULT_MODE == 'none'
+        if: env.REHEARSAL_FAULT_MODE == 'none'
         working-directory: tools
         run: uv run python smoke.py --env "$ENV" --run-id "ci-${GITHUB_RUN_ID}" | tee ../smoke.json
       - name: build.json -> site bucket
-        if: env.FAULT_MODE == 'none'
+        if: env.REHEARSAL_FAULT_MODE == 'none'
         run: |
           site="$(aws ssm get-parameter --name "/uc15/$ENV/ci/outputs" --query Parameter.Value --output text | jq -r .site_bucket)"
           jq -n --arg commit "$GITHUB_SHA" --arg tag "$TAG" --arg digest "$DIGEST" --arg env "$ENV" \
@@ -198,6 +199,6 @@ jobs:
             echo "| image | \`$TAG\` · \`$DIGEST\` |"
             [ -f deploy.json ] && jq -r '.lanes[] | "| \(.service) | \(.task_definition // .rolled_back | tostring | split("/") | last) |"' deploy.json
             [ -f smoke.json ] && echo "| smoke | $(jq -r '.result + " in " + (.seconds_upload_to_done|tostring) + " s"' smoke.json) |"
-            [ "$FAULT_MODE" = none ] || echo "| rehearsal | FAULT_MODE=$FAULT_MODE, expected rollback |"
+            [ "$REHEARSAL_FAULT_MODE" = none ] || echo "| rehearsal | FAULT_MODE=$REHEARSAL_FAULT_MODE, expected rollback |"
             echo "| duration | $(( $(date +%s) - ${start:-$(date +%s)} )) s |"
           } >> "$GITHUB_STEP_SUMMARY"

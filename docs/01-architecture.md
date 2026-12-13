@@ -158,7 +158,7 @@ Scalable target: `ecs:service:DesiredCount`, min 0, max per §9.
 - **Scale-out alarm** `uc15-dev-<lane>-visible`: `AWS/SQS ApproximateNumberOfMessagesVisible` (QueueName), statistic `Maximum`, period 60 s, 1 of 1 datapoints, `GreaterThanThreshold 0`, `treat_missing_data = notBreaching`.
 - **Scale-out policy** (StepScaling, `ChangeInCapacity`, cooldown 60 s, aggregation `Maximum`), steps relative to threshold 0:
   `[0, 50) → +1`, `[50, 200) → +2`, `[200, 1000) → +4`, `[1000, ∞) → +8`.
-- **Scale-in alarm** `uc15-dev-<lane>-drained`: metric math `visible + notVisible` (both `Maximum`, 60 s), `LessThanOrEqualToThreshold 0` for **3 of 3** periods, `treat_missing_data = notBreaching`.
+- **Scale-in alarm** `uc15-dev-<lane>-drained`: metric math `visible + notVisible + FILL(sent, 0)` (gauges `Maximum`, `NumberOfMessagesSent` `Sum`, 60 s; ADR-034), `LessThanOrEqualToThreshold 0` for **3 of 3** periods, `treat_missing_data = notBreaching`.
 - **Scale-in policy** (StepScaling, `ExactCapacity`, one step with upper bound 0 → capacity 0).
 - Why scale-in watches `notVisible` too: messages in flight are being processed; scaling in on `visible = 0` alone would target busy tasks. Task scale-in protection is the second line of defence.
 - Known flaw we demonstrate in E3: the absolute metric ignores current capacity, so under steady load the scale-out alarm keeps adding tasks every cooldown even when existing tasks keep up.
