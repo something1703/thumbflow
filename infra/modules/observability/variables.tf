@@ -85,3 +85,9 @@ variable "runbook_url" {
   description = "Runbook link shown on the dashboard."
   type        = string
 }
+
+variable "error_rate_threshold_pct" {
+  description = "Worker error-rate alarm threshold, drawn on the dashboard (must match worker_service)."
+  type        = number
+  default     = 20
+}

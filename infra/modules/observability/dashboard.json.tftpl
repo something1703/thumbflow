@@ -59,6 +59,19 @@ ${jsonencode({
         }
       },
       {
+        type = "metric", x = i * 12, y = 35, width = 12, height = 6,
+        properties = {
+          title = "${lane.lane}: error rate % (deploy rollback alarm)", region = region, view = "timeSeries", period = 60,
+          metrics = [
+            [{ expression = "IF(total > 0, 100 * FILL(errors, 0) / total, 0)", label = "error rate %", id = "rate" }],
+            ["UC15/Pipeline", "Processed", "Lane", lane.lane, "Outcome", "Error", { stat = "Sum", id = "errors", visible = false }],
+            ["UC15/Pipeline", "Processed", "Lane", lane.lane, { stat = "Sum", id = "total", visible = false }],
+          ]
+          yAxis       = { left = { min = 0, max = 100 } }
+          annotations = { horizontal = [{ value = error_rate_threshold_pct, label = "rollback threshold", color = "#d62728" }] }
+        }
+      },
+      {
         type = "metric", x = i * 12, y = 29, width = 12, height = 6,
         properties = {
           title = "${lane.lane}: oldest message age (s) and bytes", region = region, view = "timeSeries", period = 60,
