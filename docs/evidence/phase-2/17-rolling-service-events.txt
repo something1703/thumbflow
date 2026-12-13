@@ -1,0 +1,43 @@
+# Live service events (aws ecs describe-services ... events), captured 2026-12-13T16:52:29Z, sorted by time
+# Rolling: deployment ecs-svc/2433420934911616749 (config demo, 22:02-22:05 IST) and ecs-svc/5239431132450841803 (CHAOS_HOOKS on, 22:13-22:15)
+# start new tasks first, then stop old ones (min 100 % / max 200 %). 22:15:57: scale-in blocked by task scale-in protection while a task held a message.
+
+2026-12-13T21:46:26.589000+05:30	(service uc15-dev-worker-live) (deployment ecs-svc/6531026746021668472) deployment completed.
+2026-12-13T21:46:26.590000+05:30	(service uc15-dev-worker-live) has reached a steady state.
+2026-12-13T21:52:43.165000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 16500b96a29c458e8aae495759415419).
+2026-12-13T21:53:22.303000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 0d74aa3685c542bfa57a653c11b43875).
+2026-12-13T21:54:08.460000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 793ab0ca9fde46098ac40a39ca2e21f1).
+2026-12-13T21:54:47.095000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task d6007c1434a44c3bb3250f802695eb8d).
+2026-12-13T21:55:18.315000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 8069bc8edd8e4a5b947ceebae72811d2).
+2026-12-13T21:56:05.253000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 17a4e5270f934ce5912b978d4e00e71b).
+2026-12-13T21:56:45.309000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task dbe1158d82b8426b93087965ed58d180).
+2026-12-13T21:57:40.666000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task f35db85f3cf14d26862225c9e53d9a40).
+2026-12-13T21:58:16.187000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 7397554efd694ee7afcb3a1b4cf5b0bc).
+2026-12-13T21:59:49.570000+05:30	(service uc15-dev-worker-live) (deployment ecs-svc/7209535610082756052) deployment completed.
+2026-12-13T21:59:49.571000+05:30	(service uc15-dev-worker-live) has reached a steady state.
+2026-12-13T22:00:42.342000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task c9a1245835d641cab25595ee42bcb0e2).
+2026-12-13T22:01:48.663000+05:30	(service uc15-dev-worker-live) has reached a steady state.
+2026-12-13T22:02:35.739000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 054d2be3a39b4af8a4406be20fc7834a).
+2026-12-13T22:02:57.262000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task b0eceba049d44015abfe52fc049e7da1).
+2026-12-13T22:03:48.048000+05:30	(service uc15-dev-worker-live) has stopped 1 running tasks: (task c9a1245835d641cab25595ee42bcb0e2).
+2026-12-13T22:04:09.574000+05:30	(service uc15-dev-worker-live) has stopped 1 running tasks: (task 7397554efd694ee7afcb3a1b4cf5b0bc).
+2026-12-13T22:04:51.568000+05:30	(service uc15-dev-worker-live) has stopped 1 running tasks: (task b0eceba049d44015abfe52fc049e7da1).
+2026-12-13T22:04:51.597000+05:30	(service uc15-dev-worker-live) has stopped 1 running tasks: (task 054d2be3a39b4af8a4406be20fc7834a).
+2026-12-13T22:05:11.548000+05:30	(service uc15-dev-worker-live) (deployment ecs-svc/2433420934911616749) deployment completed.
+2026-12-13T22:05:11.549000+05:30	(service uc15-dev-worker-live) has reached a steady state.
+2026-12-13T22:09:41.918000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task d24af2f6f05e49e09762a868b1e7c36f).
+2026-12-13T22:10:48.465000+05:30	(service uc15-dev-worker-live) has reached a steady state.
+2026-12-13T22:11:48.593000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 8ae9a3d9cda34590890d629e68d4d951).
+2026-12-13T22:12:54.487000+05:30	(service uc15-dev-worker-live) has reached a steady state.
+2026-12-13T22:13:21.676000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 9e5f3aabf48d4e1f8434c2d2b5b78e28).
+2026-12-13T22:13:42.508000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 428cd159d164432385fd3cbc90602886).
+2026-12-13T22:14:24.275000+05:30	(service uc15-dev-worker-live) has stopped 1 running tasks: (task 8ae9a3d9cda34590890d629e68d4d951).
+2026-12-13T22:14:45.110000+05:30	(service uc15-dev-worker-live) has stopped 1 running tasks: (task d24af2f6f05e49e09762a868b1e7c36f).
+2026-12-13T22:15:26.791000+05:30	(service uc15-dev-worker-live) (deployment ecs-svc/5239431132450841803) deployment completed.
+2026-12-13T22:15:26.792000+05:30	(service uc15-dev-worker-live) has reached a steady state.
+2026-12-13T22:15:57.939000+05:30	(service uc15-dev-worker-live) was unable to reach steady state because (taskSet ecs-svc/5239431132450841803) was unable to scale in due to (reason 1 tasks under protection)
+2026-12-13T22:15:57.959000+05:30	(service uc15-dev-worker-live) has stopped 1 running tasks: (task 9e5f3aabf48d4e1f8434c2d2b5b78e28).
+2026-12-13T22:16:07.576000+05:30	(service uc15-dev-worker-live) was unable to reach steady state because (taskSet ecs-svc/5239431132450841803) was unable to scale in due to (reason 1 tasks under protection)
+2026-12-13T22:16:35.080000+05:30	(service uc15-dev-worker-live) has stopped 1 running tasks: (task 428cd159d164432385fd3cbc90602886).
+2026-12-13T22:16:45.342000+05:30	(service uc15-dev-worker-live) has reached a steady state.
+2026-12-13T22:21:41.996000+05:30	(service uc15-dev-worker-live) has started 1 tasks: (task 11e0547bca484810b36057cb96d7dc16).
