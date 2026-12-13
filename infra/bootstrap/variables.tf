@@ -1,0 +1,42 @@
+variable "expected_account_id" {
+  description = "The only AWS account this stack may touch (provider allowed_account_ids)."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.expected_account_id))
+    error_message = "expected_account_id must be a 12-digit AWS account ID."
+  }
+}
+
+variable "region" {
+  description = "Home region for all project resources."
+  type        = string
+  default     = "ap-south-1"
+
+  validation {
+    condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9]$", var.region))
+    error_message = "region must look like ap-south-1."
+  }
+}
+
+variable "project" {
+  description = "Project prefix used in every resource name."
+  type        = string
+  default     = "uc15"
+}
+
+variable "github_repo" {
+  description = "GitHub repository allowed to assume the CI roles, as OWNER/REPO."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repo))
+    error_message = "github_repo must be OWNER/REPO."
+  }
+}
+
+variable "environments" {
+  description = "Env names the CI roles may deploy to (GitHub environments and resource name patterns)."
+  type        = list(string)
+  default     = ["dev", "staging"]
+}

@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+expected_account_id = "123456789012" # aws sts get-caller-identity --query Account
+region              = "ap-south-1"
+project             = "uc15"
+github_repo         = "OWNER/REPO"
+environments        = ["dev", "staging"]
