@@ -154,16 +154,18 @@ fi
 
 # 14 -------------------------------------------------------------- encrypted data works (CloudTrail kms:Decrypt via S3)
 if want 14; then
-  aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=Decrypt \
-    --start-time "$(date -u -v-2d +%FT%TZ)" --max-results 50 --output json \
-    | jq '[.Events[].CloudTrailEvent|fromjson|select(.userIdentity.arn|test("worker-live-task"))
-           |{eventTime, role: .userIdentity.sessionContext.sessionIssuer.userName, invokedBy: .userIdentity.invokedBy,
-             viaService: (.requestParameters.encryptionContext["aws:s3:arn"] // .requestParameters.encryptionContext["aws:dynamodb:tableName"]),
-             key: .resources[0].ARN}]' >"$E/14-kms-decrypt-cloudtrail.json"
-  n="$(jq '[.[]|select(.invokedBy=="s3.amazonaws.com")]|length' "$E/14-kms-decrypt-cloudtrail.json")"
-  [ "${n:-0}" -gt 0 ] && jcheck "$SMOKE" '.result=="PASS"' \
-    && result 14 PASS "$n kms:Decrypt by the worker task role invoked by s3.amazonaws.com; smoke PASS on SSE-KMS data" \
-    || result 14 FAIL "no Decrypt via S3 by the worker role in CloudTrail (see 14-kms-decrypt-cloudtrail.json)"
+  # Paginate: Logs Insights / log reads add many KMS events of their own. S3 calls KMS with the caller's forward
+  # access session, so CloudTrail shows invokedBy fas.s3.amazonaws.com and the worker task role as the identity.
+  aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=kms.amazonaws.com \
+    --start-time "$(date -u -v-1d +%FT%TZ)" --max-items 5000 --output json \
+    | jq '[.Events[].CloudTrailEvent|fromjson|select((.userIdentity.arn // "")|test("worker-(live|backfill)-task"))
+           |{eventTime, eventName, role: .userIdentity.sessionContext.sessionIssuer.userName, invokedBy: .userIdentity.invokedBy,
+             context: ((.requestParameters.encryptionContext // {})|keys), key: .resources[0].ARN}]' >"$E/14-kms-decrypt-cloudtrail.json"
+  n_s3="$(jq '[.[]|select(.eventName=="Decrypt" and (.invokedBy|test("s3.amazonaws.com$")))]|length' "$E/14-kms-decrypt-cloudtrail.json")"
+  n_ddb="$(jq '[.[]|select(.invokedBy=="dynamodb.amazonaws.com")]|length' "$E/14-kms-decrypt-cloudtrail.json")"
+  [ "${n_s3:-0}" -gt 0 ] && [ "${n_ddb:-0}" -gt 0 ] && jcheck "$SMOKE" '.result=="PASS"' \
+    && result 14 PASS "worker task role: $n_s3 kms:Decrypt via S3 (fas.s3), $n_ddb via DynamoDB; smoke PASS on SSE-KMS data" \
+    || result 14 FAIL "s3=$n_s3 dynamodb=$n_ddb (see 14-kms-decrypt-cloudtrail.json)"
 fi
 
 # 16 -------------------------------------------------------------- auto-healing
