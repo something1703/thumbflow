@@ -1,0 +1,4 @@
+fields @timestamp, image_id, lane, end_to_end_ms, processing_ms, bytes_out, attempts
+| filter event = "done"
+| sort end_to_end_ms desc
+| limit 20

@@ -45,3 +45,43 @@ variable "oldest_age_threshold_s" {
   type        = number
   default     = 300
 }
+
+variable "region" {
+  description = "Region for dashboard widgets."
+  type        = string
+}
+
+variable "cluster_name" {
+  description = "ECS cluster (dashboard task counts, task-replaced rule)."
+  type        = string
+}
+
+variable "cluster_arn" {
+  description = "ECS cluster ARN; the task-replaced rule matches only this cluster."
+  type        = string
+}
+
+variable "queue_names" {
+  description = "Work queue names keyed by lane."
+  type        = map(string)
+}
+
+variable "worker_services" {
+  description = "Per lane: ECS service name, log group and error-rate alarm name."
+  type = map(object({
+    service_name         = string
+    log_group_name       = string
+    error_rate_alarm_arn = string
+  }))
+}
+
+variable "slo_p95_ms" {
+  description = "Live-lane SLO: p95 EndToEndMs above this for 5 minutes alarms."
+  type        = number
+  default     = 10000
+}
+
+variable "runbook_url" {
+  description = "Runbook link shown on the dashboard."
+  type        = string
+}

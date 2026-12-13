@@ -1,0 +1,3 @@
+fields @timestamp, @logStream, event, in_flight, in_flight_completed, released, abandoned, since_stop_s
+| filter event in ["stop_requested", "drain_started", "drain_completed", "exit_with_abandoned_jobs"]
+| sort @timestamp asc

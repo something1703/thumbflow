@@ -175,10 +175,31 @@ variable "log_retention_days" {
   description = "CloudWatch Logs retention."
   type        = number
   default     = 14
+
+  validation {
+    condition     = var.log_retention_days == 14
+    error_message = "Log retention is fixed at 14 days."
+  }
 }
 
 variable "stop_timeout" {
   description = "Seconds between SIGTERM and SIGKILL (Fargate max 120); SHUTDOWN_GRACE_S must be lower."
   type        = number
   default     = 110
+}
+
+variable "alarm_topic_arn" {
+  description = "SNS topic the lane's alarms notify."
+  type        = string
+}
+
+variable "error_rate_threshold_pct" {
+  description = "Error-rate alarm (and deploy rollback) threshold, percent of processed messages per minute."
+  type        = number
+  default     = 20
+
+  validation {
+    condition     = var.error_rate_threshold_pct > 0 && var.error_rate_threshold_pct < 100
+    error_message = "error_rate_threshold_pct must be between 0 and 100."
+  }
 }

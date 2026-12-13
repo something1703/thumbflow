@@ -127,6 +127,17 @@ module "observability" {
   monthly_budget_usd = var.monthly_budget_usd
   dlq_names          = module.messaging.dlq_names
   live_queue_name    = module.messaging.queue_names["live"]
+  queue_names        = module.messaging.queue_names
+  region             = var.region
+  cluster_name       = module.compute.cluster_name
+  cluster_arn        = module.compute.cluster_arn
+  slo_p95_ms         = var.slo_p95_ms
+  runbook_url        = "https://github.com/${var.github_repo}/blob/main/docs/06-runbook.md"
+  worker_services = { for lane, w in module.worker_service : lane => {
+    service_name         = w.service_name
+    log_group_name       = w.log_group_name
+    error_rate_alarm_arn = w.error_rate_alarm_arn
+  } }
 }
 
 module "worker_service" {
@@ -143,6 +154,7 @@ module "worker_service" {
   capacity_strategy  = each.value.capacity
   max_tasks          = each.value.max_tasks
   scaling_mode       = var.scaling_mode
+  alarm_topic_arn    = module.observability.alerts_topic_arn
   queue_name         = module.messaging.queue_names[each.key]
   queue_arn          = module.messaging.queue_arns[each.key]
   kms_key_arn        = module.security.kms_key_arn

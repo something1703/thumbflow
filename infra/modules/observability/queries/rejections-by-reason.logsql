@@ -1,0 +1,3 @@
+filter event = "rejected"
+| stats count(*) as rejected by reason_code, lane
+| sort rejected desc

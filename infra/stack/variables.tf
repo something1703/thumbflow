@@ -101,6 +101,11 @@ variable "log_retention_days" {
   description = "Retention for every log group."
   type        = number
   default     = 14
+
+  validation {
+    condition     = var.log_retention_days == 14
+    error_message = "Log retention is fixed at 14 days (CLAUDE.md cost hygiene, Phase 3 criterion 9)."
+  }
 }
 
 variable "force_destroy" {
@@ -127,5 +132,21 @@ variable "worker_concurrency" {
   validation {
     condition     = var.worker_concurrency >= 1 && var.worker_concurrency <= 8
     error_message = "worker_concurrency must be 1-8 (0.5 vCPU / 1 GiB tasks)."
+  }
+}
+
+variable "github_repo" {
+  description = "OWNER/REPO, used for links (runbook on the dashboard)."
+  type        = string
+}
+
+variable "slo_p95_ms" {
+  description = "Live-lane SLO for p95 upload-to-thumbnail time, ms (slo-latency alarm, dashboard line)."
+  type        = number
+  default     = 10000
+
+  validation {
+    condition     = var.slo_p95_ms >= 1000
+    error_message = "slo_p95_ms must be at least 1000 ms."
   }
 }

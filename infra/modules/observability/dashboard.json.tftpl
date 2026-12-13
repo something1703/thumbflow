@@ -1,0 +1,74 @@
+${jsonencode({
+  widgets = concat(
+    [
+      {
+        type = "text", x = 0, y = 0, width = 24, height = 2,
+        properties = {
+          markdown = "## ${name_prefix} pipeline\nS3 upload → SQS → ECS Fargate workers → thumbnails + DynamoDB. Scaling on `ApproximateNumberOfMessagesVisible`; rolling deploys roll back on the lane error-rate alarm. [Runbook](${runbook_url}) · saved Logs Insights queries: `${name_prefix}/*`"
+        }
+      },
+      {
+        type = "alarm", x = 0, y = 2, width = 24, height = 3,
+        properties = { title = "Alarm states", alarms = alarm_arns, sortBy = "stateUpdatedTimestamp", states = [] }
+      },
+    ],
+    flatten([for i, lane in lanes : [
+      {
+        type = "metric", x = i * 12, y = 5, width = 12, height = 6,
+        properties = {
+          title = "${lane.lane}: queue depth", region = region, view = "timeSeries", stat = "Maximum", period = 60,
+          metrics = [
+            ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", lane.queue, { label = "visible" }],
+            [".", "ApproximateNumberOfMessagesNotVisible", ".", ".", { label = "in flight" }],
+            [".", "ApproximateNumberOfMessagesVisible", ".", lane.dlq, { label = "DLQ", color = "#d62728" }],
+          ]
+        }
+      },
+      {
+        type = "metric", x = i * 12, y = 11, width = 12, height = 6,
+        properties = {
+          title = "${lane.lane}: queue vs tasks", region = region, view = "timeSeries", period = 60,
+          metrics = [
+            ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", lane.queue, { stat = "Maximum", label = "visible" }],
+            ["ECS/ContainerInsights", "DesiredTaskCount", "ClusterName", cluster, "ServiceName", lane.service, { stat = "Maximum", yAxis = "right", label = "desired" }],
+            [".", "RunningTaskCount", ".", ".", ".", ".", { stat = "Maximum", yAxis = "right", label = "running" }],
+          ]
+          yAxis = { left = { min = 0, label = "messages" }, right = { min = 0, label = "tasks" } }
+        }
+      },
+      {
+        type = "metric", x = i * 12, y = 17, width = 12, height = 6,
+        properties = {
+          title = "${lane.lane}: throughput by outcome (per minute)", region = region, view = "timeSeries", stacked = true, stat = "Sum", period = 60,
+          metrics = [for o in ["Done", "Rejected", "Duplicate", "Error", "LeaseLost"] :
+            ["UC15/Pipeline", "Processed", "Lane", lane.lane, "Outcome", o, { label = o }]
+          ]
+        }
+      },
+      {
+        type = "metric", x = i * 12, y = 23, width = 12, height = 6,
+        properties = {
+          title = "${lane.lane}: latency (ms)", region = region, view = "timeSeries", period = 60,
+          metrics = [
+            ["UC15/Pipeline", "EndToEndMs", "Lane", lane.lane, { stat = "p50", label = "end-to-end p50" }],
+            [".", ".", ".", ".", { stat = "p95", label = "end-to-end p95" }],
+            [".", ".", ".", ".", { stat = "p99", label = "end-to-end p99" }],
+            [".", "ProcessingMs", ".", ".", { stat = "p95", label = "processing p95" }],
+          ]
+          annotations = lane.lane == "live" ? { horizontal = [{ value = slo_p95_ms, label = "SLO p95" }] } : {}
+        }
+      },
+      {
+        type = "metric", x = i * 12, y = 29, width = 12, height = 6,
+        properties = {
+          title = "${lane.lane}: oldest message age (s) and bytes", region = region, view = "timeSeries", period = 60,
+          metrics = [
+            ["AWS/SQS", "ApproximateAgeOfOldestMessage", "QueueName", lane.queue, { stat = "Maximum", label = "oldest age s" }],
+            ["UC15/Pipeline", "BytesIn", "Lane", lane.lane, { stat = "Sum", yAxis = "right", label = "bytes in" }],
+            [".", "BytesOut", ".", ".", { stat = "Sum", yAxis = "right", label = "bytes out" }],
+          ]
+        }
+      },
+    ]])
+  )
+})}

@@ -97,6 +97,13 @@ resource "aws_ecs_service" "this" {
     rollback = true
   }
 
+  # Alarm-based rollback (ADR-026): ECS watches the lane's error rate during the deployment and its bake time.
+  alarms {
+    alarm_names = [aws_cloudwatch_metric_alarm.error_rate.alarm_name]
+    enable      = true
+    rollback    = true
+  }
+
   lifecycle {
     # CI owns the running revision, autoscaling owns the count (ADR-007).
     ignore_changes = [task_definition, desired_count]

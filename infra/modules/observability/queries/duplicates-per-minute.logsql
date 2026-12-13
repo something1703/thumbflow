@@ -1,0 +1,3 @@
+filter event = "duplicate"
+| stats count(*) as duplicates by bin(1m), lane
+| sort bin(1m) asc

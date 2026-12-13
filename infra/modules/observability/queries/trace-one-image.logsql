@@ -1,0 +1,3 @@
+fields @timestamp, lane, event, message_id, attempts, reason_code, error
+| filter image_id = "PASTE-IMAGE-ID"
+| sort @timestamp asc

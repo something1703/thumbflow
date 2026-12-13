@@ -27,3 +27,13 @@ output "scaling_alarm_names" {
   description = "Scale-out and scale-in alarm names."
   value       = { out = aws_cloudwatch_metric_alarm.visible.alarm_name, in = aws_cloudwatch_metric_alarm.drained.alarm_name }
 }
+
+output "error_rate_alarm_name" {
+  description = "Error-rate alarm watched by deployments (rollback)."
+  value       = aws_cloudwatch_metric_alarm.error_rate.alarm_name
+}
+
+output "error_rate_alarm_arn" {
+  description = "Error-rate alarm ARN (dashboard alarm widget)."
+  value       = aws_cloudwatch_metric_alarm.error_rate.arn
+}

@@ -17,4 +17,6 @@ module "stack" {
   force_destroy      = var.force_destroy
   worker_image_tag   = var.worker_image_tag
   worker_concurrency = var.worker_concurrency
+  github_repo        = var.github_repo
+  slo_p95_ms         = var.slo_p95_ms
 }

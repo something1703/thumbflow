@@ -30,6 +30,7 @@ variables {
   security_group_ids    = ["sg-1"]
   assign_public_ip      = true
   log_group_prefix      = "/uc15/test"
+  alarm_topic_arn       = "arn:aws:sns:ap-south-1:123456789012:uc15-test-alerts"
 }
 
 run "scale_out_steps_match_architecture" {
@@ -126,4 +127,28 @@ run "backlog_mode_not_yet" {
     scaling_mode = "backlog_per_task"
   }
   expect_failures = [aws_appautoscaling_target.this]
+}
+
+run "error_rate_alarm_rolls_back_deploys" {
+  command = plan
+
+  assert {
+    condition     = one(aws_ecs_service.this.alarms).rollback && one(aws_ecs_service.this.alarms).enable && toset(one(aws_ecs_service.this.alarms).alarm_names) == toset(["uc15-test-worker-live-error-rate"])
+    error_message = "the service must roll back on its own error-rate alarm"
+  }
+
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.error_rate.threshold == 20 && aws_cloudwatch_metric_alarm.error_rate.evaluation_periods == 2 && aws_cloudwatch_metric_alarm.error_rate.datapoints_to_alarm == 2 && aws_cloudwatch_metric_alarm.error_rate.treat_missing_data == "notBreaching"
+    error_message = "error-rate alarm: > 20 %, 2 of 2 minutes, missing = notBreaching (an idle lane must never block a deploy)"
+  }
+
+  assert {
+    condition     = toset([for q in aws_cloudwatch_metric_alarm.error_rate.metric_query : q.id if q.return_data == true]) == toset(["rate"])
+    error_message = "only the rate expression returns data"
+  }
+
+  assert {
+    condition     = one([for q in aws_cloudwatch_metric_alarm.error_rate.metric_query : q.metric[0].dimensions if q.id == "errors"]) == tomap({ Lane = "live", Outcome = "Error" })
+    error_message = "errors must be Processed{Lane, Outcome=Error} (EMF dimension set from 02-contracts §8)"
+  }
 }

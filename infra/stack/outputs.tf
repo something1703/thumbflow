@@ -95,5 +95,11 @@ output "worker_services" {
     execution_role_arn  = w.execution_role_arn
     log_group_name      = w.log_group_name
     scaling_alarm_names = w.scaling_alarm_names
+    error_rate_alarm    = w.error_rate_alarm_name
   } }
+}
+
+output "dashboard_name" {
+  description = "CloudWatch dashboard."
+  value       = module.observability.dashboard_name
 }

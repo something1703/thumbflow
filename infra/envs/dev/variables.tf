@@ -135,3 +135,9 @@ variable "worker_concurrency" {
   type        = number
   default     = 2
 }
+
+variable "slo_p95_ms" {
+  description = "Live-lane SLO for p95 upload-to-thumbnail time, ms."
+  type        = number
+  default     = 10000
+}
