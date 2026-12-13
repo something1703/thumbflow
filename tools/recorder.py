@@ -31,6 +31,8 @@ from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
+import boto3
+
 from runlib import (
     LANES,
     ClientLog,
@@ -43,6 +45,7 @@ from runlib import (
     now_ms,
     put_bytes,
     put_json,
+    queue_name,
     resolve_targets,
     run_dir,
     run_key,
@@ -220,7 +223,6 @@ def record_loop(
 
 def metric_queries(targets: Targets, period: int = 60) -> list[dict[str, Any]]:
     """GetMetricData queries for the 1-minute series: autoscaler view, tasks, latency percentiles."""
-    from runlib import queue_name
 
     queue = queue_name(targets.queue_urls["live"])
     service = targets.services["live"]
@@ -700,8 +702,6 @@ class Clients:
 
 
 def make_clients(targets: Targets) -> Clients:
-    import boto3
-
     session = boto3.Session(region_name=targets.region)
     return Clients(
         sqs=session.client("sqs"),

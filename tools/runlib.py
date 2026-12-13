@@ -21,6 +21,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from uc15 import stack_outputs
+
 ROOT = Path(__file__).resolve().parent.parent
 RUN_ID_RE = re.compile(r"^[a-z0-9-]{3,40}$")
 IMAGE_PREFIX_RE = re.compile(r"uploads/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/")
@@ -171,8 +173,6 @@ class Targets:
 
 
 def resolve_targets(env: str) -> Targets:
-    from uc15 import stack_outputs
-
     return Targets.from_outputs(env, stack_outputs(env))
 
 

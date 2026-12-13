@@ -17,6 +17,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import boto3
+
 from runlib import ROOT, Targets, resolve_targets
 from runlib import log as _log
 
@@ -82,7 +84,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("action", choices=["pause", "resume"])
     parser.add_argument("--env", default="dev")
     args = parser.parse_args(argv)
-    import boto3
 
     targets = resolve_targets(args.env)
     aas, ecs = boto3.client("application-autoscaling"), boto3.client("ecs")

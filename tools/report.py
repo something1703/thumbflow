@@ -32,12 +32,14 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
+import boto3
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.figure import Figure
 from matplotlib.transforms import Bbox
 
-from runlib import ROOT, iso_to_ms, percentile, run_key, runs_dir
+from recorder import compute_summary
+from runlib import ROOT, iso_to_ms, percentile, resolve_targets, run_key, runs_dir
 from runlib import log as _log
 
 TOKENS = {
@@ -109,10 +111,6 @@ def load_run(run_id: str, env: str) -> Run:
         if path.exists():
             fetched[name] = path.read_text()
     if "timeline.json" not in fetched:
-        import boto3
-
-        from runlib import resolve_targets
-
         bucket = resolve_targets(env).runs_bucket
         s3 = boto3.client("s3")
         for name in ("timeline.json", "summary.json", "images.csv", "reconcile.json"):
@@ -130,8 +128,6 @@ def load_run(run_id: str, env: str) -> Run:
     if "summary.json" in fetched:
         summary = json.loads(fetched["summary.json"])
     else:
-        from recorder import compute_summary
-
         summary = compute_summary(timeline, parse_images_csv(fetched.get("images.csv", "")))
     return Run(
         run_id,

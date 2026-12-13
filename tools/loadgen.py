@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import boto3
 import httpx
 
 from runlib import (
@@ -41,6 +42,7 @@ from runlib import (
     now_ms,
     percentile,
     read_manifest,
+    resolve_targets,
     run_dir,
     run_key,
     validate_run_id,
@@ -463,9 +465,6 @@ def remote_command(argv: list[str]) -> list[str]:
 
 def run_remote(args: argparse.Namespace, argv: list[str], api_base: str, runs_bucket: str) -> int:
     """Run this tool as the ECS task `<prefix>-loadgen` (task definition from Terraform), wait for it."""
-    import boto3
-
-    from runlib import resolve_targets
 
     if args.corpus_dir:
         raise SystemExit("--remote cannot use --corpus-dir (the container reads the corpus from S3)")
@@ -587,8 +586,6 @@ def resolve_runtime(args: argparse.Namespace) -> tuple[str, str]:
     api_base = args.api_base or os.environ.get("UC15_API_BASE") or ""
     bucket = args.runs_bucket or os.environ.get("UC15_RUNS_BUCKET") or ""
     if not (api_base and bucket):
-        from runlib import resolve_targets
-
         targets = resolve_targets(args.env)
         bucket = bucket or targets.runs_bucket
         if not api_base:
@@ -638,8 +635,6 @@ def phase_params(
 
 
 async def amain(args: argparse.Namespace, api_base: str, bucket: str) -> int:
-    import boto3
-
     s3 = boto3.client("s3")
     shape = shape_of(args)
     source = LocalCorpus(args.corpus_dir) if args.corpus_dir else S3Corpus(s3, bucket)

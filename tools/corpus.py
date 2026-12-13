@@ -24,6 +24,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import boto3
+from PIL import Image, ImageDraw
+from PIL import Image as PILImage
+
 from runlib import ROOT, CorpusEntry, log, put_bytes, read_manifest, resolve_targets, write_manifest
 
 if TYPE_CHECKING:
@@ -59,7 +63,6 @@ def dimensions(mp: float, aspect: tuple[int, int]) -> tuple[int, int]:
 
 def make_image(rng: random.Random, width: int, height: int) -> Image.Image:
     """Photo-like blobs (low-res noise scaled up) plus shapes: compresses well, looks varied."""
-    from PIL import Image, ImageDraw
 
     cell = 24
     small = (max(4, width // cell), max(4, height // cell))
@@ -81,8 +84,6 @@ def make_image(rng: random.Random, width: int, height: int) -> Image.Image:
 
 
 def exif_bytes(has_gps: bool, orientation: int) -> bytes:
-    from PIL import Image
-
     exif = Image.Exif()
     exif[0x010F] = "UC15-Corpus"
     exif[0x0110] = "synthetic"
@@ -106,7 +107,6 @@ def encode(image: Image.Image, fmt: str, exif: bytes, quality: int = 85) -> byte
 
 def encode_within_limit(image: Image.Image, fmt: str, exif: bytes) -> tuple[bytes, tuple[int, int]]:
     """Encode; while the file exceeds MAX_BYTES shrink the pixel count (valid corpus files must pass)."""
-    from PIL import Image as PILImage
 
     current = image
     while True:
@@ -280,8 +280,6 @@ def main(argv: list[str] | None = None) -> int:
     names = SETS if args.which == "all" else (args.which,)
     built = {name: generate(name, args.out, args.count, args.seed, args.force) for name in names}
     if not args.no_upload:
-        import boto3
-
         bucket = resolve_targets(args.env).runs_bucket
         s3 = boto3.client("s3")
         for name, entries in built.items():

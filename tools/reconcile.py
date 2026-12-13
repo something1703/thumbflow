@@ -23,6 +23,9 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import unquote_plus
+
+import boto3
 
 from runlib import (
     IMAGE_PREFIX_RE,
@@ -61,7 +64,6 @@ def lost_count(accepted: int, done: int, rejected: int, in_dlq: int, failed: int
 
 def image_ids_from_body(body: str) -> list[str]:
     """Image ids named by a queue message body (S3 event, GuardDuty result or backfill message)."""
-    from urllib.parse import unquote_plus
 
     try:
         document = json.loads(body)
@@ -347,8 +349,6 @@ def mark_failed(table: Any, image_ids: Iterable[str]) -> int:
 
 
 def run_redrive(args: argparse.Namespace, targets: Targets) -> int:
-    import boto3
-
     sqs = boto3.client("sqs")
     table = boto3.resource("dynamodb").Table(targets.table_name)
     dlq_url = targets.dlq_urls[args.lane]
@@ -376,8 +376,6 @@ def run_redrive(args: argparse.Namespace, targets: Targets) -> int:
 
 
 def run_check(args: argparse.Namespace, targets: Targets) -> int:
-    import boto3
-
     sqs, s3 = boto3.client("sqs"), boto3.client("s3")
     table = boto3.resource("dynamodb").Table(targets.table_name)
     document = reconcile(
