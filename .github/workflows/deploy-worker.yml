@@ -119,6 +119,11 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
           name="${REPO#*/}"
+          # Scan-on-push registers the scan a few seconds after the push; the waiter fails at once on ScanNotFound.
+          for _ in $(seq 24); do
+            aws ecr describe-image-scan-findings --repository-name "$name" --image-id imageTag="$TAG" >/dev/null 2>&1 && break
+            sleep 5
+          done
           aws ecr wait image-scan-complete --repository-name "$name" --image-id imageTag="$TAG"
           critical="$(aws ecr describe-image-scan-findings --repository-name "$name" --image-id imageTag="$TAG" \
             --query 'imageScanFindings.findingSeverityCounts.CRITICAL' --output text)"
