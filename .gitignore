@@ -1,0 +1,47 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+infra/envs/*/terraform.tfvars
+infra/bootstrap/terraform.tfvars
+# keep: .terraform.lock.hcl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node / web
+node_modules/
+web/dist/
+.vite/
+
+# Secrets and local env
+.env
+.env.*
+*.pem
+
+# Generated data — never commit (root-anchored so tools/corpus and tools/recorder source dirs are NOT ignored)
+/corpus/
+/runs/
+/.out/
+tools/**/out/
+*.eicar
+eicar*
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

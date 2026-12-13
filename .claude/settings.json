@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(terraform destroy:*)",
+      "Bash(make destroy:*)",
+      "Bash(make bootstrap:*)",
+      "Bash(terraform -chdir=infra/bootstrap apply:*)",
+      "Bash(terraform -chdir=infra/bootstrap destroy:*)",
+      "Bash(terraform state rm:*)",
+      "Bash(terraform force-unlock:*)",
+      "Bash(aws s3 rb:*)",
+      "Bash(aws s3 rm:*)",
+      "Bash(aws s3api delete-bucket:*)",
+      "Bash(aws dynamodb delete-table:*)",
+      "Bash(aws sqs purge-queue:*)",
+      "Bash(aws sqs delete-queue:*)",
+      "Bash(aws ecr delete-repository:*)",
+      "Bash(aws service-quotas request-service-quota-increase:*)",
+      "Bash(aws iam create-user:*)",
+      "Bash(aws iam create-access-key:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.aws/credentials)",
+      "Bash(aws ec2 create-nat-gateway:*)",
+      "Bash(aws ec2 run-instances:*)"
+    ]
+  }
+}
