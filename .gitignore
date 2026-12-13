@@ -45,3 +45,4 @@ eicar*
 .idea/
 .vscode/*
 !.vscode/extensions.json
+infra/envs/*/backend.hcl

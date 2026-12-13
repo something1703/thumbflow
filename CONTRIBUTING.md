@@ -2,13 +2,12 @@
 
 These rules apply to humans and to the coding agent from the **first commit** (ADR-028). They exist so the Git history tells the story of the build phase by phase.
 
-## Branching: trunk-based with short-lived branches
+## Branching: trunk-based, committing to `main` (ADR-029)
 
-- `main` is always deployable and protected (from Phase 3: PR required, checks required, no force-push; before that, by convention).
-- One branch per task in `PROGRESS.md`, named `<type>/p<phase>-<task>-<short-name>`:
-  - `feat/p2-6-runner-drain`, `fix/p1-7-queue-policy`, `docs/p5-viva-bank`, `ci/p3-2-trivy-gate`, `infra/p4-3-private-endpoints`, `test/p2-3-ledger-race`
-- Branches live hours to a day or two. Rebase on `main` before opening the PR; do not merge `main` into branches.
-- Merge with a **merge commit or rebase-merge** (not squash) so meaningful commits survive.
+- `main` is always deployable. Work is committed **directly to `main`** in small Conventional Commits, one per task or logical change.
+- Safety comes from automation, not branches: pre-commit hooks (gitleaks, ruff, terraform fmt/validate/tflint/checkov) run before every commit; from Phase 3, CI runs on every push and deploys are gated by tests, scans and rollback alarms.
+- A short-lived branch is still fine for risky or experimental work; merge it back quickly.
+- Never force-push `main`.
 - Tag each passed phase gate: `v0.1.0` (Phase 1) … `v0.5.0` (Phase 5), `v1.0.0` for the evaluated version.
 
 ## Commits: Conventional Commits
@@ -27,9 +26,9 @@ Bad: `update`, `fix stuff`, `final`, one giant commit per phase.
 
 Rules: one logical change per commit; tests in the same commit as the code they test; docs in the same commit as the behaviour they describe; never commit secrets, state, generated corpora or the EICAR string (gitleaks blocks most of this).
 
-## Pull requests
+## Pull requests (optional, for branch work)
 
-Use `.github/pull_request_template.md`. Every PR states the task, what changed, how it was verified (commands + results), AWS resources created/changed/destroyed (paste the plan summary), cost impact, and rubric criteria touched. The plan comment from CI must be read before merging any `infra/**` change.
+When a branch is used, open a PR with `.github/pull_request_template.md`. Every PR states the task, what changed, how it was verified (commands + results), AWS resources created/changed/destroyed (paste the plan summary), cost impact, and rubric criteria touched. The plan comment from CI must be read before merging any `infra/**` change.
 
 ## Code style
 

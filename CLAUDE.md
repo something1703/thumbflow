@@ -83,7 +83,7 @@ Makefile                  the single entry point for humans and for you
 1. Run `/preflight` (or do its steps by hand): confirm AWS identity, account, region, tool versions. **Never** touch AWS if the account ID differs from `expected_account_id` in `infra/envs/dev/terraform.tfvars`.
 2. Read `PROGRESS.md` → find the current phase and the first unchecked task.
 3. Read that phase file and the docs sections it links. Do not skim the "Pitfalls" section.
-4. For each task: **create the task branch (`CONTRIBUTING.md`) → plan briefly → implement → test locally → validate → (apply if infra) → verify with the acceptance command → commit (Conventional Commits) → open/merge the PR → tick it in `PROGRESS.md` with one line of evidence.**
+4. For each task: **plan briefly → implement → test locally → validate → (apply if infra) → verify with the acceptance command → commit to `main` (Conventional Commits, ADR-029) → tick it in `PROGRESS.md` with one line of evidence.**
 5. Phases are sequential. Do not start Phase N+1 until every acceptance criterion of Phase N passes and its evidence is saved in `docs/evidence/phase-N/`. Use `/verify-phase N` to check.
 6. If the docs are wrong or AWS behaves differently than described: do not silently diverge. Fix forward, then record what changed and why as an ADR in `docs/03-decisions.md` and a note in `PROGRESS.md`.
 7. End every session by updating `PROGRESS.md` ("Last session" block): what was done, what is next, any open risks.
@@ -124,7 +124,7 @@ Makefile                  the single entry point for humans and for you
 - React + Vite + TypeScript, pnpm, D3 modules for charts, hand-written SVG for the map, plain CSS with custom properties. **No UI component libraries and no Tailwind templates** — the look is specified in `docs/04-ui-spec.md` and must not drift toward generic dashboards.
 
 **Git**
-- Follow `CONTRIBUTING.md` from the first commit: one short-lived branch per task, Conventional Commits, PR per task (self-reviewed with the PR template before CI exists), merge without squashing, tag `v0.<phase>.0` at each phase gate. Never force-push `main`. The history is graded (rubric C8).
+- Follow `CONTRIBUTING.md`: commit directly to `main` (ADR-029), Conventional Commits, one commit per task or logical change, tag `v0.<phase>.0` at each phase gate. No AI attribution lines in commits or PRs. Never force-push `main`. The history is graded (rubric C8).
 
 **Deployment strategies** (ADR-026): workers deploy **rolling** (circuit breaker + alarm rollback); the upload API deploys **canary** through a Lambda alias and CodeDeploy. Never point the API integration at `$LATEST`.
 

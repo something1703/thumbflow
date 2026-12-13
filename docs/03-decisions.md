@@ -194,3 +194,11 @@ Each decision states what we chose, what we rejected, and the consequence. These
 - Rubric: C8 "Meaningful commit history & branching strategy"
 - Decision: `main` is always deployable. Every task is a branch `type/phase-task-short-name` (e.g. `feat/p2-ledger-claim`), merged by pull request (squash disabled — keep the meaningful commits) after checks pass. Conventional Commits. Tags `v0.<phase>.0` at each phase gate. Before CI exists (Phases 1–2) the same branch + PR flow is used and the agent self-reviews against the phase checklist in the PR description. Rules in `CONTRIBUTING.md`.
 - Consequences: a readable history that mirrors the phases; every change traceable to a task in `PROGRESS.md`.
+
+## ADR-029: Commit directly to `main` (trunk without task branches)
+- Status: accepted (amends ADR-028)
+- Rubric: C8 "Meaningful commit history & branching strategy"
+- Context: The team found a branch + local merge per task slow and noisy for a small team working sequentially through phases.
+- Decision: commit straight to `main` in small Conventional Commits, one per task or logical change, each referencing its `PROGRESS.md` item. `main` stays deployable: pre-commit hooks (gitleaks, fmt, validate, tflint, checkov, ruff) run before every commit, and from Phase 3 CI runs on every push. Phase-gate tags (`v0.<phase>.0`) are unchanged. Short-lived branches remain allowed for risky or experimental work.
+- Alternatives: branch + PR per task (ADR-028) — more review ceremony than a sequential team needs; long-lived feature branches — merge pain, hides progress.
+- Consequences: history is linear and readable phase by phase; the branching strategy we describe in the viva is "trunk-based, committing to trunk, protected by hooks and CI".
