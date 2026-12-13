@@ -3,14 +3,14 @@
 Single source of truth for where the build is. The agent updates this file at the end of every task and every session. One line of evidence per ticked task (command + key result, or a path under `docs/evidence/`). Rubric criteria (C1–C9, see `docs/00-project-overview.md`) are noted per task so coverage is visible.
 
 ## Last session
-- Date:
-- Done:
-- Next:
-- Open risks / questions for the human:
+- Date: 2026-12-13
+- Done: read the whole kit + ESE_UseCases.xlsx (UC15 confirmed, rubric mapped). Preflight: tools installed (tflint, checkov, gitleaks, pre-commit, exiftool, Python 3.12). Phase 1 **code** complete and committed to `main`: scaffold + hooks, preflight.sh, bootstrap, stack + dev/staging roots, all 7 Phase 1 modules, terraform tests, `make status` v1. Offline gates green: validate (3 roots), tflint, checkov 244/0, `terraform test` 10/10 (mutation-checked), ruff/mypy --strict/pytest 3/3, gitleaks clean. Switched to committing directly to `main` (ADR-029).
+- Next: (1) human creates `/uc15/dev/secure/alert-email` SecureString; (2) human approves `make bootstrap`; (3) `backend.hcl` from bootstrap output → `make init plan up` (dev); (4) re-encrypt SecureString under the CMK, confirm SNS email; (5) run acceptance 1.13 + `/verify-phase 1`; (6) diagram v0 (1.14).
+- Open risks / questions for the human: AWS access is an IAM user with a long-lived key (`default` profile) — contradicts CLAUDE.md §6; fine for the rubric (no keys in the repo) but SSO is recommended. GitHub repo not created yet (needed for `github_repo` in bootstrap OIDC trust and for pushing).
 
 ## Human inputs needed
-- [ ] AWS account ID for `expected_account_id`
-- [ ] AWS CLI profile name (SSO recommended) and confirmation of region `ap-south-1`
+- [x] AWS account ID for `expected_account_id` — 251929332238 (in git-ignored tfvars)
+- [x] AWS CLI profile name and region — `default` (IAM user, see risks), `ap-south-1`
 - [ ] GitHub repository `OWNER/REPO` + `gh auth login`
 - [ ] Alert email stored as SecureString (`/uc15/dev/secure/alert-email`) — and confirm the SNS email
 - [ ] Monthly budget in USD (default 25)
@@ -36,19 +36,19 @@ Single source of truth for where the build is. The agent updates this file at th
 ---
 
 ## Phase 1 — Foundation · gate: ☐ · tag `v0.1.0`
-- [ ] 1.1 Repo scaffold, tooling, first commit, branch-per-task from here (C8) —
-- [ ] 1.2 Preflight and region check —
-- [ ] 1.3 Bootstrap stack — human-approved apply (C3, C5) —
-- [ ] 1.4 `infra/stack` + `envs/dev` + `envs/staging` (validate/plan only) (C3) —
-- [ ] 1.5 Network: 2 AZs, public + private subnets, gateway endpoints, flow logs (C2) —
-- [ ] 1.5a Security module: KMS key, Parameter Store, SecureString email (C5) —
-- [ ] 1.6 Storage (originals SSE-KMS + Bucket Key) —
-- [ ] 1.7 Messaging + S3 → SQS notification —
-- [ ] 1.8 Metadata table (CMK) —
-- [ ] 1.9 ECR repositories —
-- [ ] 1.10 Observability baseline (SNS, budget, DLQ alarms) (C6, C7) —
-- [ ] 1.11 Terraform tests —
-- [ ] 1.12 `make status` v1 —
+- [x] 1.1 Repo scaffold, tooling, first commit (C8) — `a405a2e`; pre-commit installed; trunk commits per ADR-029
+- [ ] 1.2 Preflight and region check — `tools/preflight.sh` written (`make preflight`); region service-availability evidence pending
+- [ ] 1.3 Bootstrap stack — human-approved apply (C3, C5) — code `5e36fa7` (checkov 87/0); **awaiting approval + github_repo**
+- [ ] 1.4 `infra/stack` + `envs/dev` + `envs/staging` (validate/plan only) (C3) — code `2833404`, both roots validate; plan needs state bucket
+- [ ] 1.5 Network: 2 AZs, public + private subnets, gateway endpoints, flow logs (C2) — code `4bb78c3`, not applied
+- [ ] 1.5a Security module: KMS key, Parameter Store, SecureString email (C5) — code `4bb78c3`, not applied
+- [ ] 1.6 Storage (originals SSE-KMS + Bucket Key) — code `93dd5e7`, not applied
+- [ ] 1.7 Messaging + S3 → SQS notification — code `93dd5e7`, not applied
+- [ ] 1.8 Metadata table (CMK) — code `486eeb0`, not applied
+- [ ] 1.9 ECR repositories — code `486eeb0`, not applied
+- [ ] 1.10 Observability baseline (SNS, budget, DLQ alarms) (C6, C7) — code `486eeb0`, not applied
+- [x] 1.11 Terraform tests — `make test-tf`: messaging 5/5, storage 5/5 (mock provider; mutations caught)
+- [ ] 1.12 `make status` v1 — code + tests `6171e1d` (pytest 3/3); real-AWS output pending apply
 - [ ] 1.13 Event path verified on AWS —
 - [ ] 1.14 Architecture diagram v0 (C1) —
 - [ ] Gate: `/verify-phase 1` all PASS → `docs/evidence/phase-1/SUMMARY.md`
@@ -123,3 +123,7 @@ Single source of truth for where the build is. The agent updates this file at th
 
 ## Deviations log
 (Every deviation from the docs, with the ADR number that records it.)
+- 2026-12-13 — Commit directly to `main` instead of branch + PR per task (human request) → ADR-029; CONTRIBUTING.md and CLAUDE.md §5/§7 updated.
+- 2026-12-13 — AWS provider 6.x deprecates GSI `hash_key`/`range_key`; `by_run` uses `key_schema` blocks (same index shape as architecture §6).
+- 2026-12-13 — Env backends take the bucket from a git-ignored `backend.hcl` (from bootstrap output) so `backend.tf` holds no account-specific name.
+- 2026-12-13 — Budget notifications go through the CMK-encrypted SNS topic (key policy grants budgets/cloudwatch/events) — the Phase 1 pitfall's "SNS with a policy" option.
