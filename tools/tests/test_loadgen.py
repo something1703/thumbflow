@@ -5,6 +5,7 @@ import json
 import random
 import re
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -526,10 +527,6 @@ def test_amain_runs_phases_appends_the_client_log_and_uploads_it(
 
 def test_loadgen_imports_without_the_uc15_module() -> None:
     """The container image ships loadgen.py and runlib.py only; uc15.py (terraform lookup) must stay lazy."""
-    import subprocess
-    import sys
-    from pathlib import Path
-
     tools = Path(__file__).resolve().parents[1]
     code = "import sys; sys.modules['uc15'] = None; import loadgen, runlib"
     done = subprocess.run(
