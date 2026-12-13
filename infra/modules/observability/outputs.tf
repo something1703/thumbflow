@@ -1,0 +1,17 @@
+output "alerts_topic_arn" {
+  description = "SNS topic every alarm notifies."
+  value       = aws_sns_topic.alerts.arn
+}
+
+output "alarm_names" {
+  description = "Alarm names created by this module."
+  value = concat(
+    [for a in aws_cloudwatch_metric_alarm.dlq_not_empty : a.alarm_name],
+    [aws_cloudwatch_metric_alarm.live_oldest_age.alarm_name],
+  )
+}
+
+output "budget_name" {
+  description = "Monthly budget name."
+  value       = aws_budgets_budget.monthly.name
+}
