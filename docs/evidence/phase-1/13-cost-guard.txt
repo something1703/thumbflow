@@ -41,4 +41,4 @@
         }
     }
 ]
-email	PendingConfirmation
+email	arn:aws:sns:ap-south-1:251929332238:uc15-dev-alerts:f6dee68f-7666-42c3-a863-6932a07f3cc0

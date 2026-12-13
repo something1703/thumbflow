@@ -5,16 +5,16 @@ Single source of truth for where the build is. The agent updates this file at th
 ## Last session
 - Date: 2026-12-13
 - Done: project named **Thumbflow**, public repo https://github.com/something1703/thumbflow (main pushed). Alert-email SecureString created (now on the CMK). Bootstrap applied (16; existing OIDC provider of another project reused read-only, ADR-030). Dev stack applied (91 resources, no NAT, no interface endpoints). `tools/verify_phase1.sh` run against AWS: criteria 01–12 and 14–21 pass, evidence in `docs/evidence/phase-1/`. Diagram v0 drawn.
-- Next: human confirms the SNS subscription email → rerun `tools/verify_phase1.sh 13` → `/verify-phase 1` → tag `v0.1.0` → Phase 2 (worker).
-- Open risks / questions for the human: (1) SNS email PendingConfirmation — no alarm/budget email until confirmed. (2) AWS access is an IAM user key (`default` profile), not SSO. (3) The GitHub OIDC provider belongs to another project (`EdgeVault-demo`); if it is deleted our CI roles break (ADR-030). (4) The live-DLQ alarm stays ALARM for a few minutes after the check; it must be OK before any deploy that watches it.
+- Next: Phase 1 gate passed (21/21, tag `v0.1.0`). Phase 2 — worker and autoscaling.
+- Open risks / questions for the human: (1) SNS email confirmed. (2) AWS access is an IAM user key (`default` profile), not SSO. (3) The GitHub OIDC provider belongs to another project (`EdgeVault-demo`); if it is deleted our CI roles break (ADR-030). (4) The live-DLQ alarm stays ALARM for a few minutes after the check; it must be OK before any deploy that watches it.
 
 ## Human inputs needed
 - [x] AWS account ID for `expected_account_id` — 251929332238 (in git-ignored tfvars)
 - [x] AWS CLI profile name and region — `default` (IAM user, see risks), `ap-south-1`
-- [ ] GitHub repository `OWNER/REPO` + `gh auth login`
-- [ ] Alert email stored as SecureString (`/uc15/dev/secure/alert-email`) — and confirm the SNS email
-- [ ] Monthly budget in USD (default 25)
-- [ ] Approval for bootstrap apply (1.3)
+- [x] GitHub repository `OWNER/REPO` + `gh auth login` — `something1703/thumbflow` (public)
+- [x] Alert email stored as SecureString (`/uc15/dev/secure/alert-email`) — and confirm the SNS email — confirmed 2026-12-13
+- [x] Monthly budget in USD (default 25) — default kept
+- [x] Approval for bootstrap apply (1.3) — "run everything", 2026-12-13
 - [ ] Approval + date for the staging parity run (3.9)
 - [ ] Demo-week dates for `private_networking = true` (4.8 / 5E)
 - [ ] Pricing Calculator estimate, cost allocation tags, Well-Architected Tool review (5E)
@@ -35,7 +35,7 @@ Single source of truth for where the build is. The agent updates this file at th
 
 ---
 
-## Phase 1 — Foundation · gate: ☐ · tag `v0.1.0`
+## Phase 1 — Foundation · gate: ☑ 2026-12-13 · tag `v0.1.0`
 - [x] 1.1 Repo scaffold, tooling, first commit (C8) — `a405a2e`; pre-commit installed; trunk commits per ADR-029
 - [x] 1.2 Preflight and region check — `make preflight` passes; Fargate/Spot ACTIVE, ARM64, GuardDuty S3, Batch Ops, FIS stop-task available; quota 8 vCPU vs need 7 → `docs/evidence/phase-1/02a-region-check.txt`, `02b-preflight.txt`
 - [x] 1.3 Bootstrap stack — human-approved apply (C3, C5) — 16 added; state bucket `uc15-tfstate-<acct>`, roles uc15-gha-{plan,deploy,apply}; existing OIDC provider reused (ADR-030) → `docs/evidence/phase-1/bootstrap-outputs.json`, `14-ci-identity.txt`
@@ -46,12 +46,12 @@ Single source of truth for where the build is. The agent updates this file at th
 - [x] 1.7 Messaging + S3 → SQS notification — test event seen + deleted; 4 d / 14 d / maxReceiveCount 3; SourceArn+SourceAccount → `docs/evidence/phase-1/04-s3-test-event.json`, `09-retention.txt`, `11-queue-policy.json`
 - [x] 1.8 Metadata table (CMK) — on-demand, stream, `by_run`, TTL, PITR, SSE KMS → `docs/evidence/phase-1/12-table-shape.txt`
 - [x] 1.9 ECR repositories — `uc15-dev/worker`, `uc15-dev/loadgen` (immutable, scan on push) applied
-- [ ] 1.10 Observability baseline (SNS, budget, DLQ alarms) (C6, C7) — budget + 3 alarms applied, DLQ alarm fired OK→ALARM; **SNS email awaiting human confirmation** → `docs/evidence/phase-1/13-cost-guard.txt`
+- [x] 1.10 Observability baseline (SNS, budget, DLQ alarms) (C6, C7) — budget + 3 alarms applied, DLQ alarm fired OK→ALARM; SNS email confirmed → `docs/evidence/phase-1/13-cost-guard.txt`
 - [x] 1.11 Terraform tests — `make test-tf`: messaging 5/5, storage 5/5 (mock provider; mutations caught)
 - [x] 1.12 `make status` v1 — 4 queues + 3 alarms against real AWS → `docs/evidence/phase-1/15-make-status.txt`
 - [x] 1.13 Event path verified on AWS — `tools/verify_phase1.sh`: 1 record/upload with key+size+versionId, prefix filter, `a+b%2Bc.jpg` decodes, DLQ after 3 receives + alarm → `docs/evidence/phase-1/05`–`08`
 - [x] 1.14 Architecture diagram v0 (C1) — `docs/architecture.svg`
-- [ ] Gate: `/verify-phase 1` all PASS → `docs/evidence/phase-1/SUMMARY.md`
+- [x] Gate: `/verify-phase 1` all PASS (21/21) → `docs/evidence/phase-1/SUMMARY.md`
 
 ## Phase 2 — Worker and autoscaling · gate: ☐ · tag `v0.2.0`
 - [ ] 2.1 Config, logging, metrics, ids —

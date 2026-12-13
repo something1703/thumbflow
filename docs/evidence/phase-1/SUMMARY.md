@@ -16,7 +16,7 @@ Produced by `tools/verify_phase1.sh` (criterion numbers follow `docs/phases/phas
 | 10 | BPA, encryption, TLS-only, versioning | PASS | 10-bucket-hardening.txt |
 | 11 | Queue policy: SourceArn + SourceAccount | PASS | 11-queue-policy.json |
 | 12 | Table: on-demand, stream, by_run, TTL, PITR | PASS | 12-table-shape.txt |
-| 13 | Budget + confirmed SNS email | **PENDING** — subscription awaiting human confirmation | 13-cost-guard.txt |
+| 13 | Budget + confirmed SNS email | PASS | 13-cost-guard.txt |
 | 14 | OIDC provider + exact `sub` per CI role | PASS | 14-ci-identity.txt, bootstrap-outputs.json |
 | 15 | `make status` against real AWS | PASS | 15-make-status.txt |
 | 16 | CMK, rotation, originals + table on CMK | PASS | 16-kms.txt |
