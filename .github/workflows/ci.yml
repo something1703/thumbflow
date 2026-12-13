@@ -1,0 +1,215 @@
+# CI on every PR and every push to main (trunk-based, ADR-029/032). `ci-ok` is the single required check.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_VERSION: 1.15.6
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      worker: ${{ steps.f.outputs.worker }}
+      tools: ${{ steps.f.outputs.tools }}
+      infra: ${{ steps.f.outputs.infra }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            worker: ['services/worker/**', '.github/workflows/ci.yml']
+            tools: ['tools/**', '.github/workflows/ci.yml']
+            infra: ['infra/**', '.tflint.hcl', '.github/workflows/ci.yml']
+
+  python-worker:
+    needs: changes
+    if: needs.changes.outputs.worker == 'true'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --python "$PYTHON_VERSION"
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run mypy --strict src
+      - name: pytest (coverage gate 85 %; DynamoDB Local container for the claim race)
+        run: |
+          uv run pytest -q --cov --cov-fail-under=85 --cov-report=term | tee pytest.txt
+          { echo '### worker tests'; echo '```'; tail -25 pytest.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  python-tools:
+    needs: changes
+    if: needs.changes.outputs.tools == 'true'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --python "$PYTHON_VERSION"
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy --strict ./*.py
+      - run: uv run pytest -q tests
+
+  container:
+    needs: changes
+    if: needs.changes.outputs.worker == 'true'
+    runs-on: ubuntu-24.04-arm # native arm64: same platform as the Graviton tasks
+    permissions:
+      contents: read
+      security-events: write # SARIF upload to code scanning
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: build linux/arm64 (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: services/worker
+          platforms: linux/arm64
+          load: true
+          tags: thumbflow-worker:ci-${{ github.sha }}
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: trivy (fail on fixable CRITICAL)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: thumbflow-worker:ci-${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+      - name: trivy SARIF (all severities, for code scanning)
+        if: always()
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: thumbflow-worker:ci-${{ github.sha }}
+          format: sarif
+          output: trivy.sarif
+          skip-setup-trivy: true
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('trivy.sarif') != ''
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-worker
+
+  terraform:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - uses: terraform-linters/setup-tflint@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --quiet checkov
+      - run: terraform fmt -check -recursive infra
+      - name: validate every root
+        run: |
+          for d in infra/bootstrap infra/envs/dev infra/envs/staging; do
+            echo "== $d"; terraform -chdir="$d" init -backend=false -input=false >/dev/null && terraform -chdir="$d" validate
+          done
+      - run: tflint --init && tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl"
+      - run: checkov -d infra --framework terraform --quiet --compact --skip-download --skip-path '\.terraform'
+      - name: terraform test per module
+        run: |
+          for t in infra/modules/*/tests; do m=${t%/tests}
+            echo "== $m"; terraform -chdir="$m" init -backend=false -input=false >/dev/null && terraform -chdir="$m" test
+          done
+
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks (full history of this ref)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.0/gitleaks_8.24.0_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git --redact --verbose --exit-code 1 .
+
+  plan:
+    # The plan role trusts pull_request tokens only (bootstrap); pushes to main are planned by infra.yml.
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.infra == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, staging]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: terraform plan (${{ matrix.env }})
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          tools/ci_tfvars.sh ${{ matrix.env }}
+          D=infra/envs/${{ matrix.env }}
+          terraform -chdir="$D" init -input=false -backend-config=backend.hcl >/dev/null
+          set +e; terraform -chdir="$D" plan -lock=false -no-color -input=false -detailed-exitcode > plan.txt 2>&1; rc=$?; set -e
+          summary="$(grep -E '^(Plan:|No changes\.)' plan.txt | head -1)"
+          {
+            echo "#### terraform plan · \`${{ matrix.env }}\` · ${summary:-plan failed}"
+            echo "commit \`${GITHUB_SHA::12}\` · run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo; echo "<details><summary>full plan</summary>"; echo; echo '```'
+            sed -n '/Terraform will perform\|No changes\|Error/,$p' plan.txt | head -c 60000
+            echo '```'; echo '</details>'
+          } > comment.md
+          echo "### ${{ matrix.env }}: ${summary:-plan failed}" >> "$GITHUB_STEP_SUMMARY"
+          [ $rc -ne 1 ] || { tail -40 plan.txt; exit 1; }
+      - name: sticky PR comment
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: plan-${{ matrix.env }}
+          path: comment.md
+
+  ci-ok:
+    # The one required status check: passes only if every job that ran passed (skipped = not relevant).
+    if: always()
+    needs: [changes, python-worker, python-tools, container, terraform, secrets, plan]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: all required jobs succeeded or were skipped
+        run: |
+          echo '${{ toJSON(needs) }}' | jq -e 'to_entries | all(.value.result == "success" or .value.result == "skipped")'

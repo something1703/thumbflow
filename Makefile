@@ -62,7 +62,7 @@ lint-tf:
 lint-py:
 	$(UV_TOOLS) ruff check tools
 	$(UV_TOOLS) ruff format --check tools
-	$(UV_TOOLS) mypy --strict tools/status.py
+	cd tools && uv run --python 3.12 mypy --strict *.py
 	$(UV_WORKER) ruff check src tests
 	$(UV_WORKER) ruff format --check src tests
 	$(UV_WORKER) mypy --strict src
@@ -70,8 +70,8 @@ lint-py:
 test: test-tf test-py ## terraform test (mock provider) + pytest
 
 test-tf:
-	@for m in messaging storage worker_service; do \
-	  echo "== terraform test modules/$$m"; terraform -chdir=infra/modules/$$m init -backend=false -input=false >/dev/null && terraform -chdir=infra/modules/$$m test || exit 1; done
+	@for t in infra/modules/*/tests; do m=$${t%/tests}; \
+	  echo "== terraform test $$m"; terraform -chdir=$$m init -backend=false -input=false >/dev/null && terraform -chdir=$$m test || exit 1; done
 
 test-py:
 	$(UV_TOOLS) pytest -q tools/tests

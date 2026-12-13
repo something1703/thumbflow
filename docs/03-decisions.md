@@ -218,3 +218,11 @@ Each decision states what we chose, what we rejected, and the consequence. These
 - Decision: keep the read-only root filesystem and set `enable_execute_command = false`. The task role therefore has no `ssmmessages:*` permissions (the one wildcard-resource grant in §9 disappears). Debugging uses structured logs, `make run-local` against the real dev queue, and the `hang` chaos hook for health-check behaviour.
 - Alternatives: writable root filesystem to allow ECS Exec (weaker container hardening for a convenience feature); a debug-only task definition with Exec enabled (extra surface, rarely needed).
 - Consequences: smaller task-role policy; no shell access into running tasks. Phase 2 auto-healing evidence uses the `hang` hook (02-contracts §7), which the phase file already prefers over `kill -STOP`.
+
+## ADR-032: Phase 3 gates on a trunk-based repository
+- Status: accepted (applies ADR-029 to Phase 3)
+- Rubric: C4 automation, C8 branching strategy
+- Context: Phase 3 assumed branch + PR for every change ("PR required" on `main`), but ADR-029 moved the team to committing straight to `main`. The pipeline still has to gate every change.
+- Decision: CI (`ci.yml`) runs on every push to `main` and on every PR; one aggregate job `ci-ok` is the only required status check. Branch protection on `main`: required `ci-ok` (for PRs), no force pushes, no deletions, conversation resolution; `enforce_admins = false`, so the maintainers keep pushing directly. Short-lived PR branches are used for risky changes and for the PR-gate demonstration (plan comments for dev and staging). Terraform `apply` always runs from `infra.yml` behind the `dev`/`staging` environment approval, whichever way the change reached `main`. `terraform.tfvars` stay git-ignored; CI regenerates them from the committed examples plus repository variables (`tools/ci_tfvars.sh`); the first-revision image tag moved to a committed `seed.auto.tfvars`.
+- Alternatives: require PRs for everyone (contradicts ADR-029); no branch protection (force-push/deletion of the graded history possible).
+- Consequences: a broken push to `main` is caught by CI after the fact rather than before (pre-commit hooks narrow the gap); the PR path keeps the full gate for anything risky.
