@@ -118,3 +118,14 @@ variable "worker_image_tag" {
     error_message = "worker_image_tag must be sha-<git sha>; never latest."
   }
 }
+
+variable "worker_concurrency" {
+  description = "Images processed in parallel per worker task (Parameter Store; running tasks pick it up on replacement)."
+  type        = number
+  default     = 2
+
+  validation {
+    condition     = var.worker_concurrency >= 1 && var.worker_concurrency <= 8
+    error_message = "worker_concurrency must be 1-8 (0.5 vCPU / 1 GiB tasks)."
+  }
+}

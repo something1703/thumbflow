@@ -129,3 +129,9 @@ variable "worker_image_tag" {
   description = "Worker image tag for the first task definition revision (sha-<git sha>, from make push)."
   type        = string
 }
+
+variable "worker_concurrency" {
+  description = "Images processed in parallel per worker task."
+  type        = number
+  default     = 2
+}

@@ -1,0 +1,23 @@
+# 2.10 Config without a rebuild: WORKER_CONCURRENCY 2 -> 3 via Terraform + force-new-deployment (2026-12-13T16:32:16Z)
+## before: running tasks
+arn:aws:ecs:ap-south-1:251929332238:task/uc15-dev/7397554efd694ee7afcb3a1b4cf5b0bc	arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:2	sha256:e58f617684651b6b0fa8cb913f752271b5e1ad9ab41cafee9ecc37b4cc708db7
+arn:aws:ecs:ap-south-1:251929332238:task/uc15-dev/c9a1245835d641cab25595ee42bcb0e2	arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:2	sha256:e58f617684651b6b0fa8cb913f752271b5e1ad9ab41cafee9ecc37b4cc708db7
+/uc15/dev/worker/WORKER_CONCURRENCY	2	1
+## terraform apply -var worker_concurrency=3
+module.stack.module.security.aws_ssm_parameter.config["worker/WORKER_CONCURRENCY"]: Modifying... [id=/uc15/dev/worker/WORKER_CONCURRENCY]
+module.stack.module.security.aws_ssm_parameter.config["worker/WORKER_CONCURRENCY"]: Modifications complete after 0s [id=/uc15/dev/worker/WORKER_CONCURRENCY]
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+/uc15/dev/worker/WORKER_CONCURRENCY	3	2
+## aws ecs update-service --force-new-deployment (same task definition, same image)
+ecs-svc/2433420934911616749	arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:2	IN_PROGRESS
+stable after 168 s
+
+## after: the service had drained to 0 during the rollout (queue empty 3 min), so the proof is each task's worker_started log
+## (time, task, WORKER_CONCURRENCY read at start, image digest, capacity) — same digest e58f6176 before and after; no new task definition
+2026-12-13T16:28:31.415Z 7397554efd694ee7afcb3a1b4cf5b0bc WORKER_CONCURRENCY=2 sha256:e58f617684651b6b0fa8cb913f752271b5e1ad9ab41cafee9ecc37b4cc708db7 FARGATE_SPOT
+2026-12-13T16:30:59.363Z c9a1245835d641cab25595ee42bcb0e2 WORKER_CONCURRENCY=2 sha256:e58f617684651b6b0fa8cb913f752271b5e1ad9ab41cafee9ecc37b4cc708db7 FARGATE
+2026-12-13T16:32:55.703Z 054d2be3a39b4af8a4406be20fc7834a WORKER_CONCURRENCY=3 sha256:e58f617684651b6b0fa8cb913f752271b5e1ad9ab41cafee9ecc37b4cc708db7 FARGATE_SPOT
+2026-12-13T16:33:13.285Z b0eceba049d44015abfe52fc049e7da1 WORKER_CONCURRENCY=3 sha256:e58f617684651b6b0fa8cb913f752271b5e1ad9ab41cafee9ecc37b4cc708db7 FARGATE
+## revert to the contract default (2) via Terraform (plan: 0 add, 1 change, 0 destroy)
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+/uc15/dev/worker/WORKER_CONCURRENCY	2	3

@@ -34,7 +34,7 @@ locals {
     "worker/TABLE_NAME"           = module.metadata.table_name
     "worker/SPEC_VERSION"         = "1"
     "worker/IMAGE_ENGINE"         = "vips"
-    "worker/WORKER_CONCURRENCY"   = "2"
+    "worker/WORKER_CONCURRENCY"   = tostring(var.worker_concurrency)
     "worker/VIPS_CONCURRENCY"     = "1"
     "worker/VIPS_BLOCK_UNTRUSTED" = "1"
     "worker/MAX_BYTES"            = "15728640"

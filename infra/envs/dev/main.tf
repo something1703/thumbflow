@@ -16,4 +16,5 @@ module "stack" {
   log_retention_days = var.log_retention_days
   force_destroy      = var.force_destroy
   worker_image_tag   = var.worker_image_tag
+  worker_concurrency = var.worker_concurrency
 }
