@@ -71,6 +71,7 @@ class Runner:
         self.protection = protection
         self.task_id = task_id
         self.stopping = threading.Event()
+        self.stop_requested_at: float | None = None
         self.hung = threading.Event()
         self.heartbeat = Heartbeat(
             sqs, settings.queue_url, ledger, settings.heartbeat_s, settings.visibility_timeout_s, self.hung
@@ -82,6 +83,7 @@ class Runner:
     # ---------------------------------------------------------------- loop
     def request_stop(self, *_: object) -> None:
         if not self.stopping.is_set():
+            self.stop_requested_at = time.monotonic()
             log.info("stop_requested")
         self.stopping.set()
 
@@ -147,8 +149,18 @@ class Runner:
                 self.release(message)
                 released += 1
         running = [f for f, _ in pending if not f.cancelled()]
-        log.info("drain_started", in_flight=len(running), released=released, grace_s=self.s.shutdown_grace_s)
-        _, not_done = wait(running, timeout=self.s.shutdown_grace_s)
+        # The grace period counts from SIGTERM, not from here: the main loop may first finish a long poll of up to
+        # RECEIVE_WAIT_S, and ECS sends SIGKILL stopTimeout seconds after SIGTERM regardless.
+        since_stop = time.monotonic() - self.stop_requested_at if self.stop_requested_at is not None else 0.0
+        budget = max(0.0, self.s.shutdown_grace_s - since_stop)
+        log.info(
+            "drain_started",
+            in_flight=len(running),
+            released=released,
+            grace_s=round(budget, 1),
+            since_stop_s=round(since_stop, 1),
+        )
+        _, not_done = wait(running, timeout=budget)
         self.protection.release()
         self.heartbeat.stop()
         log.info(

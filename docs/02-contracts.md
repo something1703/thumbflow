@@ -145,7 +145,7 @@ The worker reads plain environment variables. In ECS they are populated from **S
 | `MAX_BYTES` / `MAX_PIXELS` | `15728640` / `50000000` | |
 | `VISIBILITY_TIMEOUT_S` / `HEARTBEAT_S` | `120` / `30` | heartbeat extends visibility and lease |
 | `RECEIVE_BATCH` / `RECEIVE_WAIT_S` | `10` / `20` | |
-| `SHUTDOWN_GRACE_S` | `100` | must be < task `stopTimeout` (110) |
+| `SHUTDOWN_GRACE_S` | `100` | drain budget counted from SIGTERM (the final long poll of up to `RECEIVE_WAIT_S` spends part of it); must be < task `stopTimeout` (110) |
 | `PROTECTION_MINUTES` | `10` | task scale-in protection window while busy |
 | `CHAOS_HOOKS` | `off` | `on` only in experiments: honours `x-amz-meta-chaos: crash` (unhandled error after claim → DLQ path, E5) and `x-amz-meta-chaos: hang` (main loop blocks, heartbeat stops → health check fails → auto-healing, Phase 2 / live demo) |
 | `FAULT_MODE` | `none` | **build arg**, not runtime config. `fail_all` = worker image that fails every job (E7, rolling rollback); `api_5xx` = upload-API build that returns 500 (E7b, canary rollback). Never deployed outside those runs |

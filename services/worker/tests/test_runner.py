@@ -187,6 +187,28 @@ def test_sigterm_drain_finishes_in_flight_and_releases_prefetched(
     assert Path(world.settings.heartbeat_file).exists()
 
 
+def test_drain_grace_counts_from_sigterm_not_from_drain_start(aws: None, tmp_path: Path) -> None:
+    """SIGTERM can land during a 20 s long poll; ECS kills at stopTimeout after SIGTERM, so the grace must shrink."""
+    world = make_world(tmp_path, shutdown_grace_s=2)
+    upload_event(world, tmp_path, lambda p: fixtures.tiny_jpeg(p, (64, 64)))
+    slow = SlowProcessor(world.processor(), delay=4.0)
+    runner = world.runner(processor=slow)
+    thread = threading.Thread(target=runner.run)
+    thread.start()
+    assert slow.started.acquire(timeout=10)
+    runner.request_stop()
+    assert runner.stop_requested_at is not None
+    runner.stop_requested_at -= 1.5  # as if the final long poll had already used 1.5 s of the 2 s grace
+    t0 = time.monotonic()
+    thread.join(timeout=30)
+    assert not thread.is_alive()
+    assert time.monotonic() - t0 < 1.5  # waited ~0.5 s (what was left), not the full 2 s from drain start
+    assert slow.finished == 0  # the 4 s job was abandoned; its lease/visibility expire and it is redelivered
+    deadline = time.monotonic() + 10  # let the orphaned job thread end while AWS is still mocked
+    while slow.finished == 0 and time.monotonic() < deadline:
+        time.sleep(0.1)
+
+
 def test_hang_blocks_main_loop_and_freezes_heartbeat(world: World, tmp_path: Path) -> None:
     class Hang(Exception):
         pass
