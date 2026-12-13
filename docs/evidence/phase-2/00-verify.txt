@@ -1,0 +1,17 @@
+01   PASS  ruff, ruff format, mypy --strict, pytest (Total coverage: 95.70%)
+02   PASS  linux/arm64, uid 10001, pyvips.3.2.0.libvips.8.18.8
+03   PASS  smoke from 0 tasks: DONE, t_done,t_picked,t_queued,t_uploaded,t_written, arm64, FARGATE_SPOT
+04   PASS  input had_gps=true; exiftool finds no GPS/EXIF in md.jpg
+05   PASS  duplicate log + Outcome=Duplicate metric (1.0); LastModified unchanged
+06   PASS  CORRUPT, TOO_MANY_PIXELS, UNSUPPORTED_FORMAT; queue + DLQ empty
+07   PASS  3 receives crashed (attempts 1-3) -> DLQ -> alarm ALARM at 2026-12-13T22:28:56.254000+05:30, SNS delivered 3; redrive with hooks off -> DONE on attempt 4; alert email received (human-confirmed)
+08   PASS  stop-task on busy task bcd1a49a: drain in_flight_completed=2 released=1 abandoned=0 in 0.4 s; 200/200 DONE
+09   PASS  1000/1000 DONE in 289s; desired peaked at 10; queue empty at +304s, desired back to 0 at +661s (357s after empty); tasks in 2 AZs; capacity {'FARGATE_SPOT': 7, 'FARGATE': 3}
+15   PASS  tasks in ap-south-1a and ap-south-1b
+10   PASS  plan clean while service runs uc15-dev-worker-live:3
+11   PASS  4 inline policies, 0 errors / security warnings
+12   PASS  both services 0/0, all queues and DLQs empty
+13   PASS  20 secrets under /uc15/dev/worker/, env only AWS_REGION,LANE; demo 2->3 same digest
+14   PASS  worker task role: 19 kms:Decrypt via S3 (fas.s3), 31 via DynamoDB; smoke PASS on SSE-KMS data
+16   PASS  hung task 46cbdef4 -> health UNHEALTHY -> stopped (Task failed container health checks); image DONE on attempt 2 by task 11e0547b
+17   PASS  100/200, circuit breaker + rollback; new tasks started before old stopped (17-rolling-service-events.txt)

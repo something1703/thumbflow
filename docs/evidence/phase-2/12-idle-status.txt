@@ -1,0 +1,21 @@
+UC15 status · env dev · 2026-12-13 23:05:28 IST
+
+  QUEUE                              VISIBLE  IN FLIGHT    DELAYED
+  uc15-dev-live                            0          0          0
+  uc15-dev-live-dlq                        0          0          0
+  uc15-dev-backfill                        0          0          0
+  uc15-dev-backfill-dlq                    0          0          0
+
+  SERVICE                          DESIRED  RUNNING  PENDING  ROLLOUT      TASKS   MODE          LAST SCALING ACTIVITY
+  uc15-dev-worker-live                   0        0        0  COMPLETED    0..10   step_visible  22:58:50 Successful: Setting desired count to 0.
+  uc15-dev-worker-backfill               0        0        0  COMPLETED    0..4    step_visible  -
+
+  ALARM                            STATE              UPDATED
+  uc15-dev-backfill-dlq-not-empty  OK                 2026-12-13 20:14:28
+! uc15-dev-backfill-drained        ALARM              2026-12-13 21:48:02
+  uc15-dev-backfill-visible        OK                 2026-12-13 21:46:50
+  uc15-dev-live-dlq-not-empty      OK                 2026-12-13 22:41:56
+! uc15-dev-live-drained            ALARM              2026-12-13 22:58:49
+  uc15-dev-live-oldest-age         OK                 2026-12-13 20:15:54
+  uc15-dev-live-visible            OK                 2026-12-13 22:56:39
+desired/running: 0 0 0 0  | queues visible/in-flight: 0 0 0 0 0 0 0 0

@@ -1,5 +1,221 @@
 [
   {
+    "eventTime": "2026-12-13T17:22:22Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:22Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:22Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:22Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:15Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:15Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:15Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:15Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:11Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:11Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:05Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:05Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:05Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "fas.s3.amazonaws.com",
+    "context": [
+      "aws:s3:arn"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:02Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "fas.s3.amazonaws.com",
+    "context": [
+      "aws:s3:arn"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:02Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:02Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:01Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:01Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "fas.s3.amazonaws.com",
+    "context": [
+      "aws:s3:arn"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:01Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "dynamodb.amazonaws.com",
+    "context": [
+      "aws:dynamodb:subscriberId",
+      "aws:dynamodb:tableName"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
+    "eventTime": "2026-12-13T17:22:01Z",
+    "eventName": "Decrypt",
+    "role": "uc15-dev-worker-live-task",
+    "invokedBy": "fas.s3.amazonaws.com",
+    "context": [
+      "aws:s3:arn"
+    ],
+    "key": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+  },
+  {
     "eventTime": "2026-12-13T17:12:40Z",
     "eventName": "Decrypt",
     "role": "uc15-dev-worker-live-task",

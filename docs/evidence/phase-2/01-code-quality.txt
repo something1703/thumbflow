@@ -2,8 +2,8 @@ uv run --project tools --python 3.12 ruff check tools
 All checks passed!
 uv run --project tools --python 3.12 ruff format --check tools
 11 files already formatted
-uv run --project tools --python 3.12 mypy --strict tools/status.py
-Success: no issues found in 1 source file
+cd tools && uv run --python 3.12 mypy --strict *.py
+Success: no issues found in 10 source files
 uv run --directory services/worker --python 3.12 ruff check src tests
 All checks passed!
 uv run --directory services/worker --python 3.12 ruff format --check src tests
@@ -12,7 +12,7 @@ uv run --directory services/worker --python 3.12 mypy --strict src
 Success: no issues found in 23 source files
 uv run --project tools --python 3.12 pytest -q tools/tests
 ......                                                                   [100%]
-6 passed in 1.87s
+6 passed in 1.97s
 uv run --directory services/worker --python 3.12 pytest -q --cov --cov-fail-under=85
 ........................................................................ [ 51%]
 ....................................................................     [100%]

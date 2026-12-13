@@ -1,18 +1,18 @@
-## deployed image: 251929332238.dkr.ecr.ap-south-1.amazonaws.com/uc15-dev/worker:sha-8c35ec2f7b0d
-Name:      251929332238.dkr.ecr.ap-south-1.amazonaws.com/uc15-dev/worker:sha-8c35ec2f7b0d
+## deployed image: 251929332238.dkr.ecr.ap-south-1.amazonaws.com/uc15-dev/worker:sha-7257d93923df
+Name:      251929332238.dkr.ecr.ap-south-1.amazonaws.com/uc15-dev/worker:sha-7257d93923df
 MediaType: application/vnd.oci.image.index.v1+json
-Digest:    sha256:e58f617684651b6b0fa8cb913f752271b5e1ad9ab41cafee9ecc37b4cc708db7
+Digest:    sha256:dbcdada69997f9de8a3502cbb1955ea78db64da3acd899bc6c48c21a1684fcd5
 
 Manifests:
-  Name:        251929332238.dkr.ecr.ap-south-1.amazonaws.com/uc15-dev/worker:sha-8c35ec2f7b0d@sha256:78d4adeb3c74fe7f7ff29276da62cab93360689d5668789e4704725775ba43bf
+  Name:        251929332238.dkr.ecr.ap-south-1.amazonaws.com/uc15-dev/worker:sha-7257d93923df@sha256:d76e65b227c495fd4d08fc73b4d99669fbc578e3fb0c58d5aa8378b537566329
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    linux/arm64
 
-  Name:        251929332238.dkr.ecr.ap-south-1.amazonaws.com/uc15-dev/worker:sha-8c35ec2f7b0d@sha256:052addaf4f3187d92998f6d120b7ba99806fffbe79b7761aba0323f7ed0b93ba
+  Name:        251929332238.dkr.ecr.ap-south-1.amazonaws.com/uc15-dev/worker:sha-7257d93923df@sha256:a4f417f6054f2908633ad8460dce5900d666e05530d7eae8a26c9f1b6661969b
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    unknown/unknown
   Annotations:
-    vnd.docker.reference.digest: sha256:78d4adeb3c74fe7f7ff29276da62cab93360689d5668789e4704725775ba43bf
+    vnd.docker.reference.digest: sha256:d76e65b227c495fd4d08fc73b4d99669fbc578e3fb0c58d5aa8378b537566329
     vnd.docker.reference.type:   attestation-manifest
 ## uid inside the image
 10001

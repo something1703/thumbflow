@@ -4,9 +4,9 @@ Single source of truth for where the build is. The agent updates this file at th
 
 ## Last session
 - Date: 2026-12-13
-- Done: project named **Thumbflow**, public repo https://github.com/something1703/thumbflow (main pushed). Alert-email SecureString created (now on the CMK). Bootstrap applied (16; existing OIDC provider of another project reused read-only, ADR-030). Dev stack applied (91 resources, no NAT, no interface endpoints). `tools/verify_phase1.sh` run against AWS: criteria 01–12 and 14–21 pass, evidence in `docs/evidence/phase-1/`. Diagram v0 drawn.
-- Next: Phase 1 gate passed (21/21, tag `v0.1.0`). Phase 2 — worker and autoscaling.
-- Open risks / questions for the human: (1) SNS email confirmed. (2) AWS access is an IAM user key (`default` profile), not SSO. (3) The GitHub OIDC provider belongs to another project (`EdgeVault-demo`); if it is deleted our CI roles break (ADR-030). (4) The live-DLQ alarm stays ALARM for a few minutes after the check; it must be OK before any deploy that watches it.
+- Done: Phase 2 gate passed (17/17, tag `v0.2.0`): worker deployed (`sha-7257d93923df`), smoke from 0 in 201 s, failure paths on AWS (rejects, duplicate, DLQ + email + redrive, drain, auto-healing), 1,000-image scaling run (peak 10 tasks, 2 AZs, back to 0). Phase 3 started: `ci.yml` green on main, `tools/github_setup.sh` written (ADR-032: trunk-based gates).
+- Next: Phase 3 — run github_setup.sh, observability (error-rate alarm, dashboard, queries, auto-heal alert), deploy-worker.yml and infra.yml, rollback rehearsal.
+- Open risks / questions for the human: (1) AWS access is an IAM user key (`default` profile), not SSO. (2) The GitHub OIDC provider belongs to another project (`EdgeVault-demo`, ADR-030). (3) Budget `uc15-dev-monthly` counts the whole account (other projects ~$100 this month), so its alerts are noise until it is filtered to `Project=uc15`. (4) Staging parity run (3.9) needs approval: it bills interface endpoints hourly.
 
 ## Human inputs needed
 - [x] AWS account ID for `expected_account_id` — 251929332238 (in git-ignored tfvars)
@@ -53,7 +53,7 @@ Single source of truth for where the build is. The agent updates this file at th
 - [x] 1.14 Architecture diagram v0 (C1) — `docs/architecture.svg`
 - [x] Gate: `/verify-phase 1` all PASS (21/21) → `docs/evidence/phase-1/SUMMARY.md`
 
-## Phase 2 — Worker and autoscaling · gate: ☐ · tag `v0.2.0`
+## Phase 2 — Worker and autoscaling · gate: ☑ 2026-12-13 · tag `v0.2.0`
 - [x] 2.1 Config, logging, metrics, ids — c24f98c; pydantic-settings validators, JSON logs, EMF (unknown names raise), UUIDv7/v5 ids
 - [x] 2.2 Message parsing — c24f98c; shapes A–D + TestEvent, hypothesis fuzz: `parse()` never raises
 - [x] 2.3 Ledger — 781caef; conditional claim race: 25 rounds on DynamoDB Local, exactly one winner
@@ -65,10 +65,10 @@ Single source of truth for where the build is. The agent updates this file at th
 - [x] 2.9 worker_service module (Parameter Store secrets, rolling, step scaling) (C2, C4, C5) — 81fc50e; `terraform test` 6/6 incl. step boundaries (mutation-checked); ECS Exec off (ADR-031)
 - [x] 2.10 First deploy + `make deploy` + config-without-rebuild demo — cea0936, b8829d0; `make plan` clean after deploy; docs/evidence/phase-2/10-config-without-rebuild.txt (concurrency 2→3, same digest)
 - [x] 2.11 `make smoke` v1 — PASS from 0 tasks in 201 s (566 ms processing), arm64/Spot, no GPS; docs/evidence/phase-2/11-smoke.json
-- [ ] 2.12 Failure paths on AWS (duplicate, rejects, DLQ, drain, auto-healing) (C6) —
-- [ ] 2.13 First scaling run (1,000 images, both AZs) —
+- [x] 2.12 Failure paths on AWS (duplicate, rejects, DLQ, drain, auto-healing) (C6) — 12a–12e evidence; DLQ alarm email received; drain 0 abandoned; hung task replaced by ECS
+- [x] 2.13 First scaling run (1,000 images, both AZs) — 560af88; 1000/1000 in 289 s, peak 10 tasks in 2 AZs, back to 0 in 357 s; docs/evidence/phase-2/13-graphs/
 - [x] 2.14 `make status` v2 — 27b2d90; desired/running/pending, rollout, bounds, mode, last scaling activity
-- [ ] Gate: `/verify-phase 2`
+- [x] Gate: `/verify-phase 2` — 17/17 PASS, docs/evidence/phase-2/SUMMARY.md
 
 ## Phase 3 — CI/CD and observability · gate: ☐ · tag `v0.3.0`
 - [ ] 3.1 `tools/github_setup.sh` (variables, environments, branch protection) (C3, C8) —
