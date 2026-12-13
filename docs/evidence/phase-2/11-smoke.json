@@ -1,0 +1,114 @@
+{
+  "result": "PASS",
+  "failures": [],
+  "image_id": "01a27043-787d-737e-852f-426ec0d6db81",
+  "seconds_upload_to_done": 201.2,
+  "item": {
+    "attempts": 1,
+    "bytes_out": 147726,
+    "created_at": "2026-12-13T16:39:58.858Z",
+    "end_to_end_ms": 199291,
+    "engine": "vips",
+    "format": "jpeg",
+    "had_gps": true,
+    "height": 1200,
+    "image_id": "01a27043-787d-737e-852f-426ec0d6db81",
+    "lane": "live",
+    "megapixels": 1.92,
+    "orientation": 1,
+    "processing_ms": 566,
+    "queue_wait_ms": 197550,
+    "run_id": "smoke",
+    "spec_version": 1,
+    "src_bucket": "uc15-dev-originals-251929332238",
+    "src_bytes": 219863,
+    "src_content_type": "image/jpeg",
+    "src_etag": "257edf907ec852f68142e4d0b5bfe533",
+    "src_key": "uploads/01a27043-787d-737e-852f-426ec0d6db81/original.jpg",
+    "src_version_id": "dxPNoA8JHUMsiqu0AyNvRiDCxGgrd898",
+    "status": "DONE",
+    "t_done": 1797179999489,
+    "t_picked": 1797179998858,
+    "t_queued": 1797179801307,
+    "t_uploaded": 1797179800198,
+    "t_written": 1797179999489,
+    "updated_at": "2026-12-13T16:39:59.489Z",
+    "version": 2,
+    "width": 1600,
+    "worker_arch": "arm64",
+    "worker_az": "ap-south-1b",
+    "worker_capacity": "FARGATE_SPOT",
+    "worker_task": "d24af2f6f05e49e09762a868b1e7c36f"
+  },
+  "outputs": {
+    "lg.jpg": {
+      "key": "t/01a27043-787d-737e-852f-426ec0d6db81/v1/lg.jpg",
+      "bytes": 107698,
+      "w": 1080,
+      "h": 810
+    },
+    "lg.webp": {
+      "key": "t/01a27043-787d-737e-852f-426ec0d6db81/v1/lg.webp",
+      "bytes": 7492,
+      "w": 1080,
+      "h": 810
+    },
+    "md.jpg": {
+      "key": "t/01a27043-787d-737e-852f-426ec0d6db81/v1/md.jpg",
+      "bytes": 24665,
+      "w": 480,
+      "h": 360
+    },
+    "md.webp": {
+      "key": "t/01a27043-787d-737e-852f-426ec0d6db81/v1/md.webp",
+      "bytes": 2428,
+      "w": 480,
+      "h": 360
+    },
+    "sm.jpg": {
+      "key": "t/01a27043-787d-737e-852f-426ec0d6db81/v1/sm.jpg",
+      "bytes": 4739,
+      "w": 160,
+      "h": 160
+    },
+    "sm.webp": {
+      "key": "t/01a27043-787d-737e-852f-426ec0d6db81/v1/sm.webp",
+      "bytes": 704,
+      "w": 160,
+      "h": 160
+    }
+  },
+  "headers": {
+    "lg.jpg": {
+      "ContentType": "image/jpeg",
+      "CacheControl": "public, max-age=31536000, immutable",
+      "bytes": "107698"
+    },
+    "lg.webp": {
+      "ContentType": "image/webp",
+      "CacheControl": "public, max-age=31536000, immutable",
+      "bytes": "7492"
+    },
+    "md.jpg": {
+      "ContentType": "image/jpeg",
+      "CacheControl": "public, max-age=31536000, immutable",
+      "bytes": "24665"
+    },
+    "md.webp": {
+      "ContentType": "image/webp",
+      "CacheControl": "public, max-age=31536000, immutable",
+      "bytes": "2428"
+    },
+    "sm.jpg": {
+      "ContentType": "image/jpeg",
+      "CacheControl": "public, max-age=31536000, immutable",
+      "bytes": "4739"
+    },
+    "sm.webp": {
+      "ContentType": "image/webp",
+      "CacheControl": "public, max-age=31536000, immutable",
+      "bytes": "704"
+    }
+  },
+  "exiftool_gps_or_exif_lines_in_md_jpg": []
+}
