@@ -1,0 +1,50 @@
+{
+  "result": "PASS",
+  "summary": "stop-task on busy task bcd1a49a: drain in_flight_completed=2 released=1 abandoned=0 in 0.4 s; 200/200 DONE",
+  "run_id": "p2-drain-2",
+  "task_id": "bcd1a49ab41f460eb0d7dc7a9f2e79c6",
+  "stopped_at": "2026-12-13T17:12:14Z",
+  "ledger_at_stop": {
+    "DONE": 19
+  },
+  "ledger_final": {
+    "DONE": 200
+  },
+  "drain_logs": [
+    {
+      "ts": "2026-12-13T17:12:15.950Z",
+      "level": "INFO",
+      "event": "stop_requested",
+      "lane": "live"
+    },
+    {
+      "ts": "2026-12-13T17:12:16.087Z",
+      "level": "INFO",
+      "event": "drain_started",
+      "lane": "live",
+      "in_flight": 2,
+      "released": 1,
+      "grace_s": 99.9,
+      "since_stop_s": 0.1
+    },
+    {
+      "ts": "2026-12-13T17:12:16.532Z",
+      "level": "INFO",
+      "event": "drain_completed",
+      "lane": "live",
+      "in_flight_completed": 2,
+      "released": 1,
+      "abandoned": 0,
+      "seconds": 0.4,
+      "received_total": 50,
+      "completed_total": 49
+    }
+  ],
+  "task_stop": {
+    "stopCode": "UserInitiated",
+    "stoppedReason": "Phase 2 graceful-stop test",
+    "stoppingAt": "2026-12-13 22:42:15.054000+05:30",
+    "stoppedAt": "2026-12-13 22:42:51.743000+05:30"
+  },
+  "container_exit_code": 0
+}
