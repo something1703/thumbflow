@@ -60,6 +60,42 @@ def exif_gps(path: Path) -> list[str]:
     return [line for line in out.splitlines() if "GPS" in line or "[EXIF]" in line]
 
 
+REQUIRED_FIELDS = (
+    "t_uploaded",
+    "t_queued",
+    "t_picked",
+    "t_written",
+    "t_done",
+    "worker_arch",
+    "worker_capacity",
+    "worker_az",
+    "worker_task",
+    "end_to_end_ms",
+    "processing_ms",
+    "queue_wait_ms",
+)
+
+
+def item_failures(item: dict[str, Any], version_id: str) -> list[str]:
+    """What is wrong with the ledger item of a finished smoke image (empty = PASS)."""
+    failures: list[str] = []
+    outputs = item.get("outputs", {})
+    if item["status"] != "DONE":
+        failures.append(f"status {item['status']} {item.get('reason_code')}")
+    if sorted(outputs) != sorted(EXPECTED):
+        failures.append(f"outputs {sorted(outputs)}")
+    for field in REQUIRED_FIELDS:
+        if field not in item:
+            failures.append(f"missing {field}")
+    if item.get("worker_arch") != "arm64":
+        failures.append(f"worker_arch {item.get('worker_arch')}")
+    if item.get("had_gps") is not True:
+        failures.append("input not recorded as had_gps=true")
+    if item.get("src_version_id") != version_id:
+        failures.append("processed a different object version")
+    return failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env", default="dev")
@@ -85,36 +121,21 @@ def main() -> int:
     )
     log(f"uploaded s3://{originals}/{key} ({len(body)} bytes, version {put['VersionId']})")
 
-    item = wait_for_terminal(table, image_id, args.timeout)
+    try:
+        item = wait_for_terminal(table, image_id, args.timeout)
+    except TimeoutError as exc:
+        # Exit codes: 0 PASS, 1 FAIL (wrong result), 3 TIMEOUT (nothing terminal: scaling or worker stuck).
+        timeout = {
+            "result": "TIMEOUT",
+            "failures": [str(exc)],
+            "image_id": image_id,
+            "timeout_s": args.timeout,
+        }
+        sys.stdout.write(json.dumps(timeout, indent=2) + "\n")
+        return 3
     elapsed = round(time.time() - t0, 1)
-    failures: list[str] = []
-    if item["status"] != "DONE":
-        failures.append(f"status {item['status']} {item.get('reason_code')}")
     outputs = item.get("outputs", {})
-    if sorted(outputs) != sorted(EXPECTED):
-        failures.append(f"outputs {sorted(outputs)}")
-    for field in (
-        "t_uploaded",
-        "t_queued",
-        "t_picked",
-        "t_written",
-        "t_done",
-        "worker_arch",
-        "worker_capacity",
-        "worker_az",
-        "worker_task",
-        "end_to_end_ms",
-        "processing_ms",
-        "queue_wait_ms",
-    ):
-        if field not in item:
-            failures.append(f"missing {field}")
-    if item.get("worker_arch") != "arm64":
-        failures.append(f"worker_arch {item.get('worker_arch')}")
-    if item.get("had_gps") is not True:
-        failures.append("input not recorded as had_gps=true")
-    if item.get("src_version_id") != put["VersionId"]:
-        failures.append("processed a different object version")
+    failures = item_failures(item, put["VersionId"])
 
     headers: dict[str, dict[str, str]] = {}
     for name, meta in outputs.items():

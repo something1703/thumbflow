@@ -246,3 +246,13 @@ def test_run_loop_survives_receive_errors(world: World, monkeypatch: pytest.Monk
 
     monkeypatch.setattr(runner, "receive", broken)
     assert runner.run() == 0 and calls["n"] == 1
+
+
+def test_fault_mode_fail_all_fails_every_job_retryably(aws: None, tmp_path: Path) -> None:
+    world = make_world(tmp_path, fault_mode="fail_all")
+    image_id = upload_event(world, tmp_path)
+    handle_all(world, world.runner())
+    item = world.item(image_id)
+    assert item["status"] == "PROCESSING" and "FAULT_MODE=fail_all" in item["last_error"]
+    assert item["lease_expires_at"] < time.time() * 1000  # released: a healthy revision can claim it later
+    assert world.in_flight() == 1 and world.outcomes() == ["Error"]

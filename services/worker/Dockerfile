@@ -22,6 +22,8 @@ RUN uv sync --frozen --no-dev --no-editable \
 
 FROM ${PYTHON_IMAGE} AS runtime
 ARG GIT_SHA=unknown
+# Rollback rehearsal only (Phase 3.8): FAULT_MODE=fail_all makes every job fail. Default images are always "none".
+ARG FAULT_MODE=none
 LABEL org.opencontainers.image.title="thumbflow-worker" \
       org.opencontainers.image.source="https://github.com/something1703/thumbflow" \
       org.opencontainers.image.revision="${GIT_SHA}"
@@ -32,7 +34,8 @@ ENV PATH=/opt/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     VIPS_BLOCK_UNTRUSTED=1 \
     HOME=/tmp \
-    GIT_SHA=${GIT_SHA}
+    GIT_SHA=${GIT_SHA} \
+    FAULT_MODE=${FAULT_MODE}
 # ECS task volumes start root-owned unless the image declares the path as a VOLUME, in which case Fargate copies the
 # image's ownership and mode. /tmp is the only writable path under readonlyRootFilesystem, so hand it to the worker.
 RUN chown 10001:10001 /tmp && chmod 1777 /tmp

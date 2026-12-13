@@ -88,6 +88,8 @@ def main() -> int:
         signal.signal(signal.SIGINT, runner.request_stop)
         if settings.chaos_hooks:
             log.warning("chaos_hooks_enabled")
+        if settings.fault_mode != "none":
+            log.warning("fault_mode_enabled", fault_mode=settings.fault_mode)
         code = runner.run()
         exit_now(code, runner.abandoned)
     return code

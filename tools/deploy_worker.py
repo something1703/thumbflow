@@ -4,7 +4,9 @@ Steps per lane: latest ACTIVE revision of the family -> swap the container image
 revision -> update-service (rolling, circuit breaker) -> wait services-stable. Terraform ignores
 task_definition (ADR-007), so `make plan` stays clean afterwards.
 
-Usage: python tools/deploy_worker.py --env dev --tag sha-<12> [--lane live --lane backfill] [--force]
+Refuses to roll out while the environment's CHAOS_HOOKS parameter is "on", unless --experiment (Phase 3.4).
+
+Usage: python tools/deploy_worker.py --env dev --tag sha-<12> [--lane L ...] [--force] [--experiment]
 """
 
 from __future__ import annotations
@@ -58,6 +60,10 @@ def next_revision(described: dict[str, Any], tags: list[dict[str, str]], image: 
     return spec
 
 
+class RolledBack(SystemExit):
+    """ECS rolled the deployment back (circuit breaker or the error-rate alarm)."""
+
+
 def deploy_lane(ecs: Any, cluster: str, lane: dict[str, Any], image: str, *, force: bool) -> dict[str, Any]:
     service, family = lane["service_name"], lane["task_family"]
     current = ecs.describe_task_definition(taskDefinition=family, include=["TAGS"])
@@ -82,7 +88,10 @@ def deploy_lane(ecs: Any, cluster: str, lane: dict[str, Any], image: str, *, for
     svc = ecs.describe_services(cluster=cluster, services=[service])["services"][0]
     primary = next(d for d in svc["deployments"] if d["status"] == "PRIMARY")
     if primary["taskDefinition"] != arn or primary.get("rolloutState") == "FAILED":
-        raise SystemExit(f"{service}: rolled back or failed ({primary.get('rolloutStateReason')})")
+        raise RolledBack(
+            f"{service}: rolled back to {primary['taskDefinition'].rsplit('/', 1)[1]} "
+            f"({primary.get('rolloutStateReason')})"
+        )
     return {
         "service": service,
         "from_image": old_image,
@@ -94,6 +103,17 @@ def deploy_lane(ecs: Any, cluster: str, lane: dict[str, Any], image: str, *, for
     }
 
 
+def chaos_guard(ssm: Any, env: str, *, experiment: bool) -> str | None:
+    """A refusal message when chaos hooks are on and this is not an experiment, else None."""
+    value = ssm.get_parameter(Name=f"/uc15/{env}/worker/CHAOS_HOOKS")["Parameter"]["Value"].strip().lower()
+    if value == "on" and not experiment:
+        return (
+            f"refused: /uc15/{env}/worker/CHAOS_HOOKS is 'on'. Turn chaos_hooks off in Terraform, "
+            "or pass --experiment (workflow input experiment=true) for a deliberate experiment."
+        )
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env", default="dev")
@@ -102,9 +122,21 @@ def main() -> int:
     parser.add_argument(
         "--force", action="store_true", help="force a new deployment even if the image is unchanged"
     )
+    parser.add_argument(
+        "--experiment", action="store_true", help="allow a rollout while CHAOS_HOOKS=on (experiments only)"
+    )
+    parser.add_argument(
+        "--expect-rollback",
+        action="store_true",
+        help="rollback rehearsal (Phase 3.8): succeed only if ECS rolls the new revision back",
+    )
     args = parser.parse_args()
     if not args.tag.startswith("sha-"):
         parser.error("tag must be sha-<git sha>")
+    refusal = chaos_guard(boto3.client("ssm"), args.env, experiment=args.experiment)
+    if refusal:
+        log(refusal)
+        return 2
 
     out = stack_outputs(args.env)
     image = f"{out['ecr_repository_urls']['worker']}:{args.tag}"
@@ -113,11 +145,20 @@ def main() -> int:
     ecr.describe_images(repositoryName=repo, imageIds=[{"imageTag": args.tag}])  # fails fast if not pushed
 
     ecs = boto3.client("ecs")
-    results = [
-        deploy_lane(ecs, out["cluster_name"], out["worker_services"][lane], image, force=args.force)
-        for lane in (args.lane or ["live", "backfill"])
-    ]
+    results: list[dict[str, Any]] = []
+    for lane in args.lane or ["live", "backfill"]:
+        try:
+            lane_out = out["worker_services"][lane]
+            results.append(deploy_lane(ecs, out["cluster_name"], lane_out, image, force=args.force))
+        except RolledBack as exc:
+            log(str(exc))
+            if not args.expect_rollback:
+                raise
+            results.append({"service": out["worker_services"][lane]["service_name"], "rolled_back": str(exc)})
     sys.stdout.write(json.dumps({"image": image, "lanes": results}, indent=2) + "\n")
+    if args.expect_rollback and not all("rolled_back" in r for r in results):
+        log("expected a rollback, but the new revision stayed: the error-rate alarm did not trip")
+        return 1
     return 0
 
 

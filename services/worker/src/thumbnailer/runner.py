@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from thumbnailer import logging as jlog
-from thumbnailer.errors import ChaosHang, is_retryable
+from thumbnailer.errors import ChaosHang, Retryable, is_retryable
 from thumbnailer.heartbeat import Heartbeat
 from thumbnailer.ledger import Claimed, Contended, Duplicate, Ledger, now_ms, num
 from thumbnailer.messages import Job, TestEvent, Unknown, parse, with_delivery
@@ -259,6 +259,8 @@ class Runner:
             self.heartbeat.attach(job.receipt_handle, job.image_id, owner)
             log.info("claimed", attempts=claim.attempts, source=job.source, version_id=job.version_id)
             try:
+                if self.s.fault_mode == "fail_all":
+                    raise Retryable("FAULT_MODE=fail_all (rollback rehearsal image)")
                 outcome = self.processor.run(job, claim.attempts, received_ms)
             except ChaosHang:
                 raise

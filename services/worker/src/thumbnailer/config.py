@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     shutdown_grace_s: int = Field(default=100, ge=1)
     protection_minutes: int = Field(default=10, ge=1, le=2880)
     chaos_hooks: bool = False
+    # Baked into rehearsal images only (Dockerfile ARG FAULT_MODE, Phase 3.8): every job fails with a retryable error,
+    # so the error-rate alarm trips and ECS rolls the deployment back. Never set through Parameter Store.
+    fault_mode: Literal["none", "fail_all"] = "none"
     metrics_namespace: str = "UC15/Pipeline"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 

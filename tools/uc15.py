@@ -12,6 +12,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+import boto3
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,7 +21,14 @@ GPS = {1: "N", 2: (12.0, 58.0, 30.0), 3: "E", 4: (77.0, 35.0, 40.0)}
 
 @cache
 def stack_outputs(env: str) -> dict[str, Any]:
-    """The env root's `stack` output (terraform must be initialised for the env)."""
+    """The env root's `stack` output (terraform must be initialised for the env).
+
+    With UC15_OUTPUTS_SOURCE=ssm (CI), read the names-only view `/uc15/<env>/ci/outputs` instead (ADR-033).
+    """
+    if os.environ.get("UC15_OUTPUTS_SOURCE") == "ssm":
+        value = boto3.client("ssm").get_parameter(Name=f"/uc15/{env}/ci/outputs")["Parameter"]["Value"]
+        ssm_data: dict[str, Any] = json.loads(value)
+        return ssm_data
     out = subprocess.run(
         ["terraform", f"-chdir={ROOT / 'infra' / 'envs' / env}", "output", "-json", "stack"],
         check=True,
