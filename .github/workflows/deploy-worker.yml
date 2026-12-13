@@ -153,6 +153,16 @@ jobs:
         with:
           role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+      - name: least privilege - the deploy role must be refused IAM and Terraform-apply actions
+        run: |
+          if aws iam list-roles --max-items 1 >/dev/null 2>iam.err; then
+            echo "::error::deploy role can call iam:ListRoles"; exit 1
+          fi
+          grep -q AccessDenied iam.err && echo "iam:ListRoles -> AccessDenied (expected)"
+          if aws ec2 describe-vpcs --max-items 1 >/dev/null 2>ec2.err; then
+            echo "::error::deploy role can call ec2:DescribeVpcs"; exit 1
+          fi
+          grep -q UnauthorizedOperation ec2.err && echo "ec2:DescribeVpcs -> UnauthorizedOperation (expected)"
       - name: rolling deploy to both lanes (refused while CHAOS_HOOKS=on unless experiment)
         working-directory: tools
         run: |

@@ -63,8 +63,8 @@ run "dashboard_and_queries" {
   command = plan
 
   assert {
-    condition     = aws_cloudwatch_dashboard.pipeline.dashboard_name == "uc15-test-pipeline" && length(jsondecode(aws_cloudwatch_dashboard.pipeline.dashboard_body).widgets) == 12
-    error_message = "dashboard: text + alarm widget + 5 widgets per lane"
+    condition     = aws_cloudwatch_dashboard.pipeline.dashboard_name == "uc15-test-pipeline" && length(jsondecode(aws_cloudwatch_dashboard.pipeline.dashboard_body).widgets) == 14
+    error_message = "dashboard: text + alarm widget + 6 widgets per lane"
   }
 
   assert {

@@ -7,6 +7,8 @@ resource "aws_cloudwatch_dashboard" "pipeline" {
     cluster     = var.cluster_name
     runbook_url = var.runbook_url
     slo_p95_ms  = var.slo_p95_ms
+
+    error_rate_threshold_pct = var.error_rate_threshold_pct
     alarm_arns = concat(
       [for a in aws_cloudwatch_metric_alarm.dlq_not_empty : a.arn],
       [aws_cloudwatch_metric_alarm.live_oldest_age.arn, aws_cloudwatch_metric_alarm.slo_latency.arn],

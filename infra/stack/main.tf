@@ -3,7 +3,9 @@ data "aws_caller_identity" "current" {}
 locals {
   name_prefix      = "${var.project}-${var.env}"
   log_group_prefix = "/${var.project}/${var.env}"
-  account_id       = data.aws_caller_identity.current.account_id
+  # Worker error-rate alarm (deploy rollback) and its dashboard line use one value (architecture §15).
+  error_rate_threshold_pct = 20
+  account_id               = data.aws_caller_identity.current.account_id
 
   # Worker settings (02-contracts §7) -> Parameter Store /<project>/<env>/worker/... (ADR-025).
   # Container env var -> Parameter Store key, per lane (only LANE and AWS_REGION are plain env).
@@ -132,7 +134,9 @@ module "observability" {
   cluster_name       = module.compute.cluster_name
   cluster_arn        = module.compute.cluster_arn
   slo_p95_ms         = var.slo_p95_ms
-  runbook_url        = "https://github.com/${var.github_repo}/blob/main/docs/06-runbook.md"
+
+  error_rate_threshold_pct = local.error_rate_threshold_pct
+  runbook_url              = "https://github.com/${var.github_repo}/blob/main/docs/06-runbook.md"
   worker_services = { for lane, w in module.worker_service : lane => {
     service_name         = w.service_name
     log_group_name       = w.log_group_name
@@ -144,21 +148,23 @@ module "worker_service" {
   source   = "../modules/worker_service"
   for_each = local.worker_lanes
 
-  name_prefix        = local.name_prefix
-  lane               = each.key
-  region             = var.region
-  account_id         = local.account_id
-  cluster_name       = module.compute.cluster_name
-  cluster_arn        = module.compute.cluster_arn
-  image_uri          = "${module.compute.repository_urls["worker"]}:${var.worker_image_tag}"
-  capacity_strategy  = each.value.capacity
-  max_tasks          = each.value.max_tasks
-  scaling_mode       = var.scaling_mode
-  alarm_topic_arn    = module.observability.alerts_topic_arn
-  queue_name         = module.messaging.queue_names[each.key]
-  queue_arn          = module.messaging.queue_arns[each.key]
-  kms_key_arn        = module.security.kms_key_arn
-  parameter_path_arn = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/${var.project}/${var.env}/worker/*"
+  name_prefix       = local.name_prefix
+  lane              = each.key
+  region            = var.region
+  account_id        = local.account_id
+  cluster_name      = module.compute.cluster_name
+  cluster_arn       = module.compute.cluster_arn
+  image_uri         = "${module.compute.repository_urls["worker"]}:${var.worker_image_tag}"
+  capacity_strategy = each.value.capacity
+  max_tasks         = each.value.max_tasks
+  scaling_mode      = var.scaling_mode
+  alarm_topic_arn   = module.observability.alerts_topic_arn
+
+  error_rate_threshold_pct = local.error_rate_threshold_pct
+  queue_name               = module.messaging.queue_names[each.key]
+  queue_arn                = module.messaging.queue_arns[each.key]
+  kms_key_arn              = module.security.kms_key_arn
+  parameter_path_arn       = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/${var.project}/${var.env}/worker/*"
   secrets = merge(
     { for name in local.worker_secret_names : name => module.security.parameter_arns["worker/${name}"] },
     { QUEUE_URL = module.security.parameter_arns["worker/${each.key}/QUEUE_URL"] },
