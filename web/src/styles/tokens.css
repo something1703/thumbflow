@@ -1,0 +1,49 @@
+/* Design tokens: docs/04-ui-spec.md §1. One accent (--signal) for things that need attention, nothing else. */
+:root {
+  --paper: #f3f1ec;
+  --ink: #121212;
+  --ink-2: #5b5a56;
+  --rule: #d6d2c8;
+  --panel: #e9e6df;
+  --signal: #e8590c;
+  --ok: #1e6b45;
+
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* type scale 12 / 14 / 16 / 20 / 28 / 44 px, in rem so presentation mode can scale it */
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-28: 1.75rem;
+  --fs-44: 2.75rem;
+
+  --u: 0.5rem; /* 8 px grid */
+  --radius: 2px;
+  --hair: 1px solid var(--rule);
+  --ink-line: 1px solid var(--ink);
+}
+
+:root[data-theme='dark'] {
+  --paper: #0f0f0e;
+  --ink: #eceae4;
+  --ink-2: #a3a09a;
+  --rule: #2c2b28;
+  --panel: #181816;
+  --signal: #ff6b1a;
+  --ok: #5bc08a;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* Presentation mode: type scale x1.25 (every size is rem), hover-only details hidden. */
+:root[data-present='1'] {
+  font-size: 20px;
+}
+:root:not([data-present='1']) {
+  font-size: 16px;
+}

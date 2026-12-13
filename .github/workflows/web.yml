@@ -1,0 +1,129 @@
+# Web UI delivery (Thumbflow, docs/04-ui-spec.md). Static site: build in CI, sync to the site bucket, invalidate
+# index.html. The site bucket also holds config.json (written by Terraform, environment values) and build.json (written
+# by deploy-worker.yml, the deployed chain); this workflow never touches either of them.
+name: web
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment
+        type: choice
+        options: [dev, staging]
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ inputs.env || 'dev' }}
+  cancel-in-progress: false
+
+env:
+  ENV: ${{ inputs.env || 'dev' }}
+  NODE_VERSION: "22"
+  UC15_OUTPUTS_SOURCE: ssm # names come from /uc15/<env>/ci/outputs, never from the Terraform state (ADR-033)
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json # the pnpm version is pinned by "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: "build (production, without fixtures or environment files)"
+        run: pnpm build
+      - name: the production bundle must not contain fixture data
+        run: |
+          if ls dist | grep -E '^(config|build)\.json$|^runs$'; then echo "::error::fixture files in the production bundle"; exit 1; fi
+          if grep -rl 'fixture-e2-burst' dist; then echo "::error::fixture run id in the production bundle"; exit 1; fi
+      - name: "smoke tests (Playwright on the fixture build, no AWS)"
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: web/test-results/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist/
+          retention-days: 7
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: names
+        name: "site bucket and distribution from /uc15/<env>/ci/outputs"
+        run: |
+          out="$(aws ssm get-parameter --name "/uc15/$ENV/ci/outputs" --query Parameter.Value --output text)"
+          site="$(jq -r '.site_bucket // empty' <<<"$out")"
+          dist="$(jq -r '.distribution_id // empty' <<<"$out")"
+          [ -n "$site" ] || { echo "::error::site_bucket missing from /uc15/$ENV/ci/outputs"; exit 1; }
+          [ -n "$dist" ] || { echo "::error::distribution_id missing from /uc15/$ENV/ci/outputs (add it to ci_outputs in infra/stack)"; exit 1; }
+          { echo "site=$site"; echo "dist=$dist"; } >> "$GITHUB_OUTPUT"
+      - name: sync
+        env:
+          SITE: ${{ steps.names.outputs.site }}
+        run: |
+          # config.json and build.json belong to Terraform and to deploy-worker.yml: never uploaded, never deleted here.
+          # 1) hashed assets: content-addressed, cache for a year
+          aws s3 sync dist/assets "s3://$SITE/assets" --delete \
+            --cache-control "public,max-age=31536000,immutable"
+          # 2) everything else except index.html and the two environment files (favicon etc.): revalidate each time
+          aws s3 sync dist "s3://$SITE/" --delete \
+            --exclude "assets/*" --exclude index.html --exclude config.json --exclude build.json --exclude "runs/*" \
+            --cache-control "no-cache"
+          # 3) index.html last, so a visitor never gets a page that points to assets that are not there yet
+          aws s3 cp dist/index.html "s3://$SITE/index.html" \
+            --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+      - name: invalidate index.html
+        env:
+          DIST: ${{ steps.names.outputs.dist }}
+        run: |
+          aws cloudfront create-invalidation --distribution-id "$DIST" --paths /index.html --query Invalidation.Id --output text
+      - name: job summary
+        if: always()
+        env:
+          SITE: ${{ steps.names.outputs.site }}
+        run: |
+          {
+            echo "## Web deploy · \`$ENV\`"
+            echo "| | |"; echo "|---|---|"
+            echo "| commit | \`$GITHUB_SHA\` |"
+            echo "| bucket | \`${SITE:-unknown}\` |"
+            echo "| files | $(find dist -type f | wc -l) |"
+            echo "| size | $(du -sh dist | cut -f1) |"
+            echo "| left alone | \`config.json\` (Terraform), \`build.json\` (deploy-worker), \`runs/\` (recorder) |"
+          } >> "$GITHUB_STEP_SUMMARY"

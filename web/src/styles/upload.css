@@ -1,0 +1,140 @@
+.upload-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: calc(var(--u) * 4);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .upload-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dropzone {
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  text-align: center;
+  padding: calc(var(--u) * 6) calc(var(--u) * 3);
+  border: 2px dashed var(--ink-2);
+  border-radius: var(--radius);
+  cursor: pointer;
+  position: relative;
+}
+.dropzone:hover,
+.dropzone.over {
+  border-color: var(--ink);
+  background: var(--panel);
+}
+.dropzone.disabled {
+  cursor: not-allowed;
+  border-color: var(--rule);
+  color: var(--ink-2);
+}
+.dropzone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.dropzone:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.dz-title {
+  font-size: var(--fs-16);
+  font-weight: 500;
+}
+.dz-sub {
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+/* journey receipt: a printed ticket */
+.receipt {
+  margin: calc(var(--u) * 3) 0 calc(var(--u) * 2);
+  padding: calc(var(--u) * 2) calc(var(--u) * 3);
+  background: var(--panel);
+  border: var(--hair);
+  border-top: 2px dashed var(--ink-2);
+  border-bottom: 2px dashed var(--ink-2);
+  font-size: var(--fs-14);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.r-head {
+  font-weight: 500;
+}
+.r-row {
+  display: block;
+}
+.r-row.pending {
+  color: var(--ink-2);
+}
+.r-row.attention {
+  color: var(--signal);
+  font-weight: 500;
+}
+
+.before-after {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 2);
+}
+.before-after figure {
+  margin: 0;
+}
+.before-after img,
+.before-after .ph {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+  background: var(--panel);
+  border: var(--hair);
+  min-height: 120px;
+}
+.before-after .ph {
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.before-after figcaption {
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+  padding-top: 4px;
+}
+.before-after .gps {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: var(--u);
+  border-top: var(--hair);
+  font-size: var(--fs-12);
+}
+
+.share {
+  border: var(--hair);
+  padding: calc(var(--u) * 2);
+}
+.share .qr {
+  display: block;
+  margin: var(--u) 0;
+  border: var(--hair);
+}
+.qr-bg {
+  fill: var(--paper);
+}
+.qr-fg {
+  fill: var(--ink);
+}
+.share .inline {
+  display: flex;
+  gap: var(--u);
+}
+.share .inline input {
+  flex: 1;
+}
+.share form {
+  margin-top: calc(var(--u) * 2);
+}

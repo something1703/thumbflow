@@ -1,0 +1,283 @@
+.map-layout {
+  display: grid;
+  gap: calc(var(--u) * 3);
+  grid-template-columns: minmax(0, 1fr);
+}
+.map-layout.with-panel {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+@media (max-width: 1100px) {
+  .map-layout.with-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.metro {
+  margin: 0;
+  border: var(--hair);
+  padding: var(--u) calc(var(--u) * 2);
+}
+.metro svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.metro figcaption {
+  border-top: var(--hair);
+  padding-top: var(--u);
+}
+.key-dot {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.line {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+.line.main {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.line.siding {
+  stroke: var(--ink-2);
+  stroke-width: 3;
+  stroke-dasharray: 7 6;
+}
+.line.siding.attention {
+  stroke: var(--signal);
+}
+.line.siding.thin {
+  stroke-width: 2;
+}
+.line.backfill {
+  stroke: var(--ink-2);
+  stroke-width: 2.5;
+}
+.line-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+.dot {
+  fill: var(--ink);
+}
+
+.station {
+  cursor: pointer;
+  outline: none;
+}
+.st-dot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3.5;
+}
+.st-dot.dashed {
+  stroke-dasharray: 4 3;
+  stroke-width: 2.5;
+}
+.station.side .st-dot {
+  stroke-width: 2.5;
+  stroke: var(--ink-2);
+}
+.station.attention .st-dot {
+  stroke: var(--signal);
+}
+.st-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.st-label {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+.station.side .st-label {
+  font-weight: 400;
+  font-size: 13px;
+}
+.st-count,
+.st-label {
+  /* a paper-coloured halo keeps text legible where a line passes behind it (backfill joins under Workers) */
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.st-count {
+  font-size: 13px;
+  fill: var(--ink-2);
+}
+.station.attention .st-count {
+  fill: var(--signal);
+  font-weight: 500;
+}
+.station:hover .st-dot,
+.station:focus-visible .st-dot,
+.station.selected .st-dot {
+  fill: var(--ink);
+}
+.station.selected .st-dot {
+  stroke-width: 4.5;
+}
+.station:focus-visible .st-label {
+  text-decoration: underline;
+}
+
+.slots {
+  margin-top: calc(var(--u) * 3);
+}
+.slots header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--u);
+  margin-bottom: var(--u);
+  flex-wrap: wrap;
+}
+.slots header p {
+  margin: 0;
+  font-size: var(--fs-12);
+}
+.slot-grid {
+  list-style: none;
+  margin: 0 0 var(--u);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.slot {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  transition: background-color 0.15s linear;
+}
+.slot-running {
+  background: var(--ink);
+}
+.slot-pending {
+  border-style: dashed;
+  border-color: var(--ink);
+}
+.slot-draining {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+.slot-empty {
+  border-color: var(--rule);
+  border-style: solid;
+}
+.legend .slot {
+  width: 12px;
+  height: 12px;
+  margin-right: -8px;
+}
+
+.panel {
+  border: var(--ink-line);
+  padding: calc(var(--u) * 2);
+  align-self: start;
+  position: sticky;
+  top: calc(var(--u) * 8);
+}
+.panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--u);
+  margin-bottom: var(--u);
+}
+.panel h2 {
+  font-size: var(--fs-20);
+}
+.panel h3.label {
+  margin-top: calc(var(--u) * 2);
+}
+.az-split {
+  list-style: none;
+  margin: 0 0 var(--u);
+  padding: 0;
+}
+.az-split li {
+  display: grid;
+  grid-template-columns: 7.5em 1fr auto;
+  gap: var(--u);
+  align-items: center;
+  padding: 2px 0;
+}
+.az-bar {
+  display: flex;
+  gap: 3px;
+}
+.az-bar i {
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+}
+
+.ticker {
+  position: sticky;
+  bottom: 0;
+  margin-top: calc(var(--u) * 3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px calc(var(--u) * 3);
+  padding: var(--u) 0;
+  background: var(--paper);
+  border-top: var(--ink-line);
+  font-size: var(--fs-12);
+  min-height: 3.2em;
+  align-content: flex-start;
+}
+.ticker b {
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-right: 4px;
+}
+.ticker .attention {
+  font-weight: 500;
+}
+
+/* replay controls (also used on the Timeline) */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  flex-wrap: wrap;
+  padding: var(--u) 0 calc(var(--u) * 2);
+}
+.controls .speeds {
+  display: inline-flex;
+}
+.controls .speeds button {
+  border-radius: 0;
+  margin-left: -1px;
+  font-family: var(--mono);
+  font-size: var(--fs-12);
+}
+.controls .scrub {
+  flex: 1;
+  min-width: 160px;
+  accent-color: var(--ink);
+}
+.controls.compact {
+  padding-top: 0;
+}
+.controls .jump {
+  display: inline-flex;
+  gap: var(--u);
+}
+.pos {
+  font-size: var(--fs-12);
+}
