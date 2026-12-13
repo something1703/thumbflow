@@ -1,0 +1,39 @@
+{
+  "result": "PASS",
+  "image_id": "01a27043-787d-737e-852f-426ec0d6db81",
+  "replayed_message_id": "29c508d8-42d9-4016-951b-6913e11bd644",
+  "duplicate_log_events": [
+    {
+      "ts": "2026-12-13T16:42:07.087Z",
+      "level": "INFO",
+      "event": "duplicate",
+      "message_id": "29c508d8-42d9-4016-951b-6913e11bd644",
+      "lane": "live",
+      "image_id": "01a27043-787d-737e-852f-426ec0d6db81",
+      "reason": "done"
+    }
+  ],
+  "outputs_last_modified_before": {
+    "lg.jpg": "2026-12-13T16:40:00+00:00",
+    "lg.webp": "2026-12-13T16:40:00+00:00",
+    "md.jpg": "2026-12-13T16:40:00+00:00",
+    "md.webp": "2026-12-13T16:40:00+00:00",
+    "sm.jpg": "2026-12-13T16:40:00+00:00",
+    "sm.webp": "2026-12-13T16:40:00+00:00"
+  },
+  "outputs_last_modified_after": {
+    "lg.jpg": "2026-12-13T16:40:00+00:00",
+    "lg.webp": "2026-12-13T16:40:00+00:00",
+    "md.jpg": "2026-12-13T16:40:00+00:00",
+    "md.webp": "2026-12-13T16:40:00+00:00",
+    "sm.jpg": "2026-12-13T16:40:00+00:00",
+    "sm.webp": "2026-12-13T16:40:00+00:00"
+  },
+  "unchanged": true,
+  "ledger_status_after": "DONE",
+  "attempts_after": 1,
+  "live_queue_after_visible_inflight": [
+    0,
+    0
+  ]
+}

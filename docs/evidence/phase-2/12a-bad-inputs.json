@@ -1,0 +1,37 @@
+{
+  "result": "PASS",
+  "inputs": {
+    "truncated_jpeg": {
+      "image_id": "01a27048-438d-737c-9dee-c51818874024",
+      "status": "REJECTED",
+      "reason_code": "CORRUPT",
+      "reason_detail": "decode failed: unable to call thumbnail\n  VipsJpeg: premature end of JPEG image",
+      "attempts": 1,
+      "expected": "REJECTED/CORRUPT"
+    },
+    "pixel_bomb_png": {
+      "image_id": "01a27048-446a-7633-a5c1-fe1781a0312a",
+      "status": "REJECTED",
+      "reason_code": "TOO_MANY_PIXELS",
+      "reason_detail": "20000x20000 exceeds 50000000 pixels",
+      "attempts": 1,
+      "expected": "REJECTED/TOO_MANY_PIXELS"
+    },
+    "text_as_jpg": {
+      "image_id": "01a27048-44b8-7074-9080-c0fd48ae913b",
+      "status": "REJECTED",
+      "reason_code": "UNSUPPORTED_FORMAT",
+      "reason_detail": "magic bytes are not JPEG, PNG or WebP",
+      "attempts": 1,
+      "expected": "REJECTED/UNSUPPORTED_FORMAT"
+    }
+  },
+  "live_queue_after_visible_inflight": [
+    0,
+    0
+  ],
+  "live_dlq_after_visible_inflight": [
+    0,
+    0
+  ]
+}

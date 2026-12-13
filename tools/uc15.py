@@ -50,3 +50,33 @@ def jpeg_with_gps(size: tuple[int, int] = (1600, 1200), seed: int = 0) -> bytes:
     buffer = io.BytesIO()
     image.save(buffer, "JPEG", quality=88, exif=exif.tobytes())
     return buffer.getvalue()
+
+
+TERMINAL = frozenset({"DONE", "REJECTED", "FAILED"})
+
+
+def run_counts(table: Any, run_id: str) -> dict[str, int]:
+    """Ledger items of one run by status (GSI by_run; eventually consistent)."""
+    counts: dict[str, int] = {}
+    kwargs: dict[str, Any] = {
+        "IndexName": "by_run",
+        "KeyConditionExpression": "run_id = :r",
+        "ExpressionAttributeValues": {":r": run_id},
+        "ProjectionExpression": "#s",
+        "ExpressionAttributeNames": {"#s": "status"},
+    }
+    while True:
+        page = table.query(**kwargs)
+        for item in page["Items"]:
+            counts[str(item["status"])] = counts.get(str(item["status"]), 0) + 1
+        if "LastEvaluatedKey" not in page:
+            return counts
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+
+
+def queue_depth(sqs: Any, url: str) -> tuple[int, int]:
+    """(visible, in flight) for a queue."""
+    attrs = sqs.get_queue_attributes(
+        QueueUrl=url, AttributeNames=["ApproximateNumberOfMessages", "ApproximateNumberOfMessagesNotVisible"]
+    )["Attributes"]
+    return int(attrs["ApproximateNumberOfMessages"]), int(attrs["ApproximateNumberOfMessagesNotVisible"])
