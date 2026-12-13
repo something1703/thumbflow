@@ -31,3 +31,18 @@ module "chaos" {
   log_group_prefix         = local.log_group_prefix
   log_retention_days       = var.log_retention_days
 }
+
+module "loadgen" {
+  source = "../modules/loadgen"
+
+  name_prefix        = local.name_prefix
+  account_id         = local.account_id
+  region             = var.region
+  repository_url     = module.compute.repository_urls["loadgen"]
+  repository_arn     = module.compute.repository_arns["loadgen"]
+  image_tag          = var.loadgen_image_tag
+  runs_bucket_arn    = module.storage.bucket_arns["runs"]
+  kms_key_arn        = module.security.kms_key_arn
+  log_group_prefix   = local.log_group_prefix
+  log_retention_days = var.log_retention_days
+}

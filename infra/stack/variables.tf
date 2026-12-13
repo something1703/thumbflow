@@ -162,3 +162,9 @@ variable "extra_cors_origins" {
   type        = list(string)
   default     = []
 }
+
+variable "loadgen_image_tag" {
+  description = "Loadgen image tag (sha-<git sha>) pushed by `make push-loadgen`; \"unbuilt\" until the first push."
+  type        = string
+  default     = "unbuilt"
+}

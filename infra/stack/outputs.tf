@@ -132,3 +132,11 @@ output "site_url" {
   description = "CloudFront base URL (null while cdn_distribution is off, ADR-035); the API is <site_url>/api."
   value       = module.delivery.base_url
 }
+
+output "loadgen" {
+  description = "Loadgen one-off task for `make load-remote`."
+  value = {
+    task_family    = module.loadgen.task_family
+    log_group_name = module.loadgen.log_group_name
+  }
+}
