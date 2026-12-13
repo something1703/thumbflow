@@ -63,7 +63,7 @@ module "security" {
   env                   = var.env
   region                = var.region
   account_id            = local.account_id
-  parameters            = local.worker_parameters
+  parameters            = merge(local.worker_parameters, local.web_parameters)
   alert_email_parameter = "${local.log_group_prefix}/secure/alert-email"
   # Worker roles use the key via S3/DynamoDB/SSM only (ADR-024); named in the key policy as well as their IAM policy.
   # Reference each output explicitly: iterating the whole module object would make the key depend on the task

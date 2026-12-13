@@ -181,3 +181,15 @@ variable "spec_version" {
     error_message = "spec_version must be 1 or 2."
   }
 }
+
+variable "web_host" {
+  description = "Serve the UI from one small Fargate task with a public IP while CloudFront is unavailable (ADR-038)."
+  type        = bool
+  default     = false
+}
+
+variable "web_image_tag" {
+  description = "UI host image tag (sha-<git sha>) pushed by `make push-web`; \"unbuilt\" until the first push."
+  type        = string
+  default     = "unbuilt"
+}

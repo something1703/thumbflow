@@ -1,7 +1,7 @@
 ---
 title: Security gate
 experiment: E9
-run_ids: []
+run_ids: [e9-gate-on-01]
 ---
 
 ## Question
@@ -18,7 +18,7 @@ The EICAR file is rejected with `MALWARE` and never read by a worker; clean imag
 | Pass | malicious object blocked and recorded; clean images processed; latency cost quantified |
 
 ## Conclusion
-Not written yet. This experiment needs the human's approval before it runs.
+Pass. EICAR uploaded through the public API was REJECTED/MALWARE (scan THREATS_FOUND) about 2 s after upload and an administrator GetObject returned AccessDenied (docs/evidence/phase-4/gate-eicar.txt). In a 500-image burst with the gate on, 469 were accepted (31 got API 429) and all 469 ended DONE: 0 lost. Processing p50/p95 was 0.94 s / 1.76 s. End-to-end p95 of about 4.5 min is dominated by scaling from zero tasks, not by the scan. Cost: $0.014 per 1,000 images.
 
 ## What we changed because of it
-Pending the recorded run.
+Documented that GuardDuty only scans objects uploaded after the protection plan is active and that S3 notification changes take minutes to propagate; uploads made during that window stayed in PROCESSING until redriven.

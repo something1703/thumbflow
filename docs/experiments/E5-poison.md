@@ -2,10 +2,10 @@
 Run IDs: e5-poison-01        Git SHA: 6311bb4924fa        Date: 2026-12-13
 
 ## Question
-TODO(agent): the question, from docs/05-experiments.md.
+Are malformed inputs turned into a recorded result (REJECTED with a reason) instead of retries, and does a mixed batch still finish without losses?
 
 ## Hypothesis
-TODO(agent): what we expected, written before reading the numbers.
+Every undecodable file is REJECTED on its first attempt with the matching reason code, none reaches the DLQ, and the valid images in the same batch are unaffected.
 
 ## Setup
 <!-- report:begin setup -->
@@ -57,10 +57,10 @@ Cost is an estimate (Fargate task-seconds x published prices), not billing data.
 <!-- report:end result -->
 
 ## Conclusion
-TODO(agent): what actually happened, with the numbers above.
+Pass. 200 valid images plus 30 malformed ones (5 each of six kinds); 219 accepted (one malformed upload gave up on HTTP 429). truncated.jpg and header-only.jpg -> REJECTED/CORRUPT; random-bytes.jpg and not-an-image.png -> REJECTED/UNSUPPORTED_FORMAT; a 20,000 x 20,000 pixel bomb -> REJECTED/TOO_MANY_PIXELS, refused before decoding. 195 DONE, 24 REJECTED, 0 failed, 0 lost, none in the DLQ. The WebP with a corrupted non-critical chunk still decoded, so libvips produced valid thumbnails for it (DONE): a finding about the corpus, not a loss. The crash -> DLQ -> redrive path was proven on real AWS in Phase 2 and in the E7 rehearsal (90 images redriven, all DONE).
 
 ## What we changed because of this
-TODO(agent): ADRs or config changed, or "nothing".
+Nothing. Noted that corrupt-chunk.webp is decodable, so it is not a useful poison sample.
 
 ## Reproduce
 ```

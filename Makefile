@@ -131,3 +131,16 @@ pause: ## Emergency stop: max capacity 0 and desired count 0 on every worker ser
 
 resume: ## Restore scaling bounds (max from Terraform settings)
 	@$(UV_TOOLS) python tools/capacity.py resume --env $(ENV)
+
+push-web: ## Build and push the UI host image (linux/arm64, sha-<git sha>) to ECR; set web_image_tag to the printed tag (ADR-038)
+	@repo=$$(aws ecr describe-repositories --repository-names uc15-$(ENV)/web --query 'repositories[0].repositoryUri' --output text) && \
+	tag=sha-$$(git rev-parse --short=12 HEAD) && \
+	aws ecr get-login-password | docker login --username AWS --password-stdin $${repo%%/*} >/dev/null && \
+	docker buildx build --platform linux/arm64 --provenance=false -f web/Dockerfile.host -t $${repo}:$${tag} --push web && \
+	echo "web_image_tag = \"$${tag}\""
+
+web-url: ## Public URL of the UI host task (ADR-038)
+	@task=$$(aws ecs list-tasks --cluster uc15-$(ENV) --service-name uc15-$(ENV)-web --query 'taskArns[0]' --output text) && \
+	eni=$$(aws ecs describe-tasks --cluster uc15-$(ENV) --tasks $$task --query "tasks[0].attachments[0].details[?name=='networkInterfaceId'].value" --output text) && \
+	ip=$$(aws ec2 describe-network-interfaces --network-interface-ids $$eni --query 'NetworkInterfaces[0].Association.PublicIp' --output text) && \
+	echo "http://$$ip:8080"

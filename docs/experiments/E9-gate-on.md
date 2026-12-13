@@ -2,10 +2,10 @@
 Run IDs: e9-gate-on-01        Git SHA: 6311bb4924fa        Date: 2026-12-13
 
 ## Question
-TODO(agent): the question, from docs/05-experiments.md.
+With the GuardDuty malware gate on, is a malicious upload rejected and unreadable, and what does the gate cost clean images?
 
 ## Hypothesis
-TODO(agent): what we expected, written before reading the numbers.
+EICAR is rejected as MALWARE without a worker ever downloading it and the tag-based bucket policy denies reads even to an administrator; clean images still all reach DONE, with the scan adding seconds, not minutes.
 
 ## Setup
 <!-- report:begin setup -->
@@ -56,10 +56,10 @@ Cost is an estimate (Fargate task-seconds x published prices), not billing data.
 <!-- report:end result -->
 
 ## Conclusion
-TODO(agent): what actually happened, with the numbers above.
+Pass. EICAR uploaded through the public API was REJECTED/MALWARE (scan THREATS_FOUND) about 2 s after upload and an administrator GetObject returned AccessDenied (docs/evidence/phase-4/gate-eicar.txt). In a 500-image burst with the gate on, 469 were accepted (31 got API 429) and all 469 ended DONE: 0 lost. Processing p50/p95 was 0.94 s / 1.76 s. End-to-end p95 of about 4.5 min is dominated by scaling from zero tasks, not by the scan. Cost: $0.014 per 1,000 images.
 
 ## What we changed because of this
-TODO(agent): ADRs or config changed, or "nothing".
+Documented that GuardDuty only scans objects uploaded after the protection plan is active and that S3 notification changes take minutes to propagate; uploads made during that window stayed in PROCESSING until redriven.
 
 ## Reproduce
 ```

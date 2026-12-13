@@ -19,7 +19,7 @@ The worker error-rate alarm fires within minutes of the bad revision taking traf
 | Pass | rollback without human action; reconcile `lost = 0` |
 
 ## Conclusion
-Not written yet. This report is completed after the recorded run (Phase 5D).
+Pass (rehearsal, not a recorded run). A worker release built to fail every job was deployed through the normal pipeline under a steady trickle. The error-rate alarm tripped, ECS logged "deployment failed: alarm detected" and rolled back to the previous task definition with no human action. 1,166 of 1,166 images ended DONE (90 of them via a DLQ redrive): 0 lost. Evidence: docs/evidence/phase-3/06-rollback.json.
 
 ## What we changed because of it
-Pending the recorded run.
+Nothing.

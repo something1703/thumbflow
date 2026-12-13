@@ -6,7 +6,7 @@ variable "name_prefix" {
 variable "repositories" {
   description = "ECR repositories to create under <name_prefix>/."
   type        = list(string)
-  default     = ["worker", "loadgen"]
+  default     = ["worker", "loadgen", "web"]
 }
 
 variable "keep_images" {

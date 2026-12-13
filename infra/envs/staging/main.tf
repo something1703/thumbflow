@@ -15,6 +15,8 @@ module "stack" {
   cdn_distribution   = var.cdn_distribution
   extra_cors_origins = var.extra_cors_origins
   loadgen_image_tag  = var.loadgen_image_tag
+  web_host           = var.web_host
+  web_image_tag      = var.web_image_tag
   max_tasks_live     = var.max_tasks_live
   max_tasks_backfill = var.max_tasks_backfill
   monthly_budget_usd = var.monthly_budget_usd
