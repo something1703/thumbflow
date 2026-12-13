@@ -81,9 +81,9 @@
   <tr><td>Upload API</td><td><a href="https://o7w04vpx0a.execute-api.ap-south-1.amazonaws.com">https://o7w04vpx0a.execute-api.ap-south-1.amazonaws.com</a><br><span class="small">POST /v1/uploads &middot; GET /v1/images/{id} &middot; GET /v1/stats</span></td><td><span class="pill ok">live</span></td></tr>
   <tr><td>Live pipeline stats</td><td><a href="https://o7w04vpx0a.execute-api.ap-south-1.amazonaws.com/v1/stats">https://o7w04vpx0a.execute-api.ap-south-1.amazonaws.com/v1/stats</a></td><td><span class="pill ok">live</span></td></tr>
   <tr><td>Realtime WebSocket</td><td><code>wss://jyoddplf04.execute-api.ap-south-1.amazonaws.com/dev</code></td><td><span class="pill ok">live</span></td></tr>
-  <tr><td>Web UI (CloudFront)</td><td>Not yet public &mdash; see note</td><td><span class="pill wip">blocked</span></td></tr>
+  <tr><td>Web UI</td><td><a href="http://65.1.2.47:8080">http://65.1.2.47:8080</a><br><span class="dim">one Fargate task; the IP changes if the task is replaced &mdash; <code>make web-url</code> prints the current one</span></td><td><span class="pill ok">live</span></td></tr>
 </table>
-<div class="box warn"><b>Why the web UI has no public URL yet.</b> AWS refused to create the CloudFront distribution with &ldquo;Your account must be verified before you can add new CloudFront resources&rdquo;. This is an account-level hold that only the account owner can lift, through an AWS Support case. The UI is built, tested (143 unit tests, 16 browser tests) and synced by CI to a <i>private</i> S3 bucket; publishing that bucket directly would break the project's &ldquo;no public buckets&rdquo; rule. Everything else the distribution needs (origin access control, SPA routing function, security headers, <code>config.json</code>) is already deployed. Once verified, setting <code>cdn_distribution = true</code> and applying gives the UI an <code>https://&hellip;cloudfront.net</code> address (ADR-035). Until then the UI runs locally against the live API.</div>
+<div class="box warn"><b>Why the UI runs on a Fargate task instead of CloudFront.</b> AWS refused to create the CloudFront distribution with &ldquo;Your account must be verified before you can add new CloudFront resources&rdquo;. This is an account-level hold that only the account owner can lift, through an AWS Support case. The UI is built, tested (143 unit tests, 16 browser tests) and synced by CI to a <i>private</i> S3 bucket; publishing that bucket directly would break the project's &ldquo;no public buckets&rdquo; rule. Everything else the distribution needs (origin access control, SPA routing function, security headers, <code>config.json</code>) is already deployed. Once verified, setting <code>cdn_distribution = true</code> and applying gives the UI an <code>https://&hellip;cloudfront.net</code> address (ADR-035). Until then the UI is served by one small Fargate task with a public IP (ADR-038): it routes <code>/api</code>, <code>/runs</code> and <code>/t</code> exactly as the distribution will, reads only the paths CloudFront would expose, and costs about $0.009 an hour. It uses plain HTTP and no fixed hostname, so it is a demo address until CloudFront is verified.</div>
 
 <h2>3. How an image flows</h2>
 <h3>Normal path (brief-literal)</h3>
@@ -199,7 +199,7 @@
 
 <h2>10. Limitations and next steps</h2>
 <ul>
-  <li>Web UI public hosting waits on AWS account verification for CloudFront.</li>
+  <li>The UI is served over plain HTTP from one Fargate task (ADR-038); HTTPS and a stable name wait on AWS account verification for CloudFront.</li>
   <li>Scale-from-zero reacts after 1&ndash;3 minutes because SQS metrics are published per minute; a minimum of one warm task, or the backlog-per-task mode, trades a little cost for faster first response.</li>
   <li>The upload API is limited by the account's Lambda concurrency quota of 10 (new-account default) and the stage throttle (25 requests/s, burst 50); a 64-way burst sees HTTP 429/503 and must retry. Requesting a concurrency quota increase is the fix.</li>
   <li>Six experiments remain to be run (above), plus the staging apply and the private-networking demo.</li>

@@ -6,7 +6,7 @@ Users upload photos; a decoupled AWS pipeline turns them into thumbnails and sca
 
 Course use case UC15 (IT317E). Region `ap-south-1`. Repository: `something1703/thumbflow`.
 
-> **Status.** Phase 1 (foundation, tag `v0.1.0`) and Phase 2 (worker and autoscaling, tag `v0.2.0`) have passed their gates. The Phase 3 to 5 components described here exist in the repository (pipelines, upload API, malware gate, realtime layer, web UI, proof tooling); [`PROGRESS.md`](PROGRESS.md) is the source of truth for which gates have passed. Measured results are in the [proof section](#proof-experiments-and-evidence); the full project report is [docs/Thumbflow-Project-Report.pdf](docs/Thumbflow-Project-Report.pdf).
+> **Status.** Phase 1 (foundation, tag `v0.1.0`) and Phase 2 (worker and autoscaling, tag `v0.2.0`) have passed their gates. The Phase 3 to 5 components described here exist in the repository (pipelines, upload API, malware gate, realtime layer, web UI, proof tooling); [`PROGRESS.md`](PROGRESS.md) is the source of truth for which gates have passed. Measured results are in the [proof section](#proof-experiments-and-evidence); the full project report is [docs/Thumbflow-Project-Report.pdf](docs/Thumbflow-Project-Report.pdf). Live UI (dev): http://65.1.2.47:8080 (one Fargate task, ADR-038; `make web-url` if the address has changed).
 
 ## Why this exists
 
@@ -53,6 +53,7 @@ How an image moves through the system:
 | Backfill lane | S3 Batch Operations → enqueue Lambda → separate queue, DLQ and service | always created, scales to 0 | 013, 020 |
 | Second scaling mode | `backlog_per_task` target tracking | `scaling_mode` | 006 |
 | Realtime layer and web UI | WebSocket fan-out of ledger changes, `GET /v1/stats`, React UI with five screens | always on | 016, 018 |
+| UI host | The UI on one 0.25 vCPU Fargate task with a public IP while CloudFront is unavailable; `make web-url` prints its address | `web_host`; true in dev | 038 |
 | FIS chaos | Template that stops 50 % of live worker tasks | `chaos_hooks`, off | 021 |
 | Private networking | Tasks in private subnets, VPC interface endpoints, no internet route | `private_networking`; true in staging and demo week | 023 |
 | Customer-managed KMS key, Parameter Store | One CMK for originals, tables, SecureString, logs, alerts; all configuration in `/uc15/<env>/...` | always on | 024, 025 |

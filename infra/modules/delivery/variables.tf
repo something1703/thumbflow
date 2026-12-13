@@ -124,8 +124,8 @@ variable "extra_cors_origins" {
   default     = []
 
   validation {
-    condition     = alltrue([for o in var.extra_cors_origins : can(regex("^https?://[a-z0-9.:-]+$", o))])
-    error_message = "extra_cors_origins entries must be bare origins such as http://localhost:5173."
+    condition     = alltrue([for o in var.extra_cors_origins : can(regex("^https?://([a-z0-9.:-]+|\\*:[0-9]+)$", o))])
+    error_message = "extra_cors_origins entries must be bare origins such as http://localhost:5173, or http://*:<port> for the UI host task (ADR-038)."
   }
 }
 

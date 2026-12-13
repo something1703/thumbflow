@@ -3,10 +3,10 @@
 Single source of truth for where the build is. The agent updates this file at the end of every task and every session. One line of evidence per ticked task (command + key result, or a path under `docs/evidence/`). Rubric criteria (C1–C9, see `docs/00-project-overview.md`) are noted per task so coverage is visible.
 
 ## Last session
-- Date: 2026-12-13
-- Done: Phase 2 gate passed (17/17, tag `v0.2.0`): worker deployed (`sha-7257d93923df`), smoke from 0 in 201 s, failure paths on AWS (rejects, duplicate, DLQ + email + redrive, drain, auto-healing), 1,000-image scaling run (peak 10 tasks, 2 AZs, back to 0). Phase 3 started: `ci.yml` green on main, `tools/github_setup.sh` written (ADR-032: trunk-based gates).
-- Next: Phase 3 — run github_setup.sh, observability (error-rate alarm, dashboard, queries, auto-heal alert), deploy-worker.yml and infra.yml, rollback rehearsal.
-- Open risks / questions for the human: (1) AWS access is an IAM user key (`default` profile), not SSO. (2) The GitHub OIDC provider belongs to another project (`EdgeVault-demo`, ADR-030). (3) Budget `uc15-dev-monthly` counts the whole account (other projects ~$100 this month), so its alerts are noise until it is filtered to `Project=uc15`. (4) Staging parity run (3.9) needs approval: it bills interface endpoints hourly.
+- Date: 2026-12-14
+- Done: Phases 3 and 4 built and applied on dev (pipelines, upload API canary, GuardDuty gate, backfill, realtime, loadgen, web UI). Trimmed proof (ADR-037): E2 burst 1,220/1,220 DONE, 0 -> 8 -> 10 -> 0 tasks, $0.0075 per 1,000; E5 every undecodable file REJECTED with its reason code; E7 alarm rollback 1,166/1,166; E9 EICAR rejected and unreadable, 469/469 clean DONE. Zero lost in every run. Project report PDF `docs/Thumbflow-Project-Report.pdf`. UI served publicly from one Fargate task (ADR-038), `make web-url`; an upload from it reached DONE.
+- Next: teardown after evaluation (`terraform destroy` on dev, with evidence, docs/08-cost.md section 6); optionally the six experiments not run (ADR-037).
+- Open risks / questions for the human: (1) CloudFront needs AWS account verification (Support case, account owner). (2) Lambda concurrency quota is 10, which limits upload bursts (quota increase, account owner). (3) The malware gate stayed on: the gate-off apply was not approved. (4) 6 messages from the pre-activation EICAR uploads sit in the live DLQ. (5) AWS access is an IAM user key, not SSO; the OIDC provider belongs to another project (ADR-030).
 
 ## Human inputs needed
 - [x] AWS account ID for `expected_account_id` — 251929332238 (in git-ignored tfvars)
