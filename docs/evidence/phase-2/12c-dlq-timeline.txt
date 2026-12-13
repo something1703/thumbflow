@@ -1,0 +1,27 @@
+# Crash -> DLQ (CHAOS_HOOKS=on, x-amz-meta-chaos: crash), image 01a2704b-e7ce-7aa2-903c-47d11b7836c7 uploaded 2026-12-13T16:45:52Z
+## watcher timeline (ledger status/attempts, live and DLQ visible/in-flight, DLQ alarm)
++    0s status=PROCESSING attempts=1 live=(0, 1) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  134s status=PROCESSING attempts=1 live=(1, 0) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  144s status=PROCESSING attempts=1 live=(0, 1) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  154s status=PROCESSING attempts=1 live=(1, 0) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  369s status=PROCESSING attempts=2 live=(1, 0) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  380s status=PROCESSING attempts=2 live=(0, 1) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  400s status=PROCESSING attempts=2 live=(1, 0) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  421s status=PROCESSING attempts=2 live=(0, 1) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  492s status=PROCESSING attempts=3 live=(0, 1) dlq=(0, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  615s status=PROCESSING attempts=3 live=(0, 1) dlq=(1, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  626s status=PROCESSING attempts=3 live=(0, 0) dlq=(1, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  636s status=PROCESSING attempts=3 live=(0, 1) dlq=(1, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  646s status=PROCESSING attempts=3 live=(0, 0) dlq=(1, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  740s status=PROCESSING attempts=3 live=(0, 1) dlq=(1, 0) dlq_alarm=['OK'] last_error=ChaosCrash: chaos hook: crash after claim
++  781s status=PROCESSING attempts=3 live=(0, 1) dlq=(1, 0) dlq_alarm=['ALARM'] last_error=ChaosCrash: chaos hook: crash after claim
+
+## worker logs for the message (claimed + unhandled_error per receive)
+{"ts":"2026-12-13T16:45:53.812Z","level":"INFO","event":"claimed","message_id":"8c635aca-d2df-4c72-963c-db3d5b99f59a","lane":"live","image_id":"01a2704b-e7ce-7aa2-903c-47d11b7836c7","attempts":1,"source":"s3","version_id":"1JAZOCR
+{"ts":"2026-12-13T16:45:53.898Z","level":"ERROR","event":"unhandled_error","message_id":"8c635aca-d2df-4c72-963c-db3d5b99f59a","lane":"live","receive_count":1,"error":"Traceback (most recent call last):\n  File \"/opt/venv/lib/pyt
+{"ts":"2026-12-13T16:52:01.168Z","level":"INFO","event":"claimed","message_id":"8c635aca-d2df-4c72-963c-db3d5b99f59a","lane":"live","image_id":"01a2704b-e7ce-7aa2-903c-47d11b7836c7","attempts":2,"source":"s3","version_id":"1JAZOCR
+{"ts":"2026-12-13T16:52:01.296Z","level":"ERROR","event":"unhandled_error","message_id":"8c635aca-d2df-4c72-963c-db3d5b99f59a","lane":"live","receive_count":2,"error":"Traceback (most recent call last):\n  File \"/opt/venv/lib/pyt
+{"ts":"2026-12-13T16:54:01.181Z","level":"INFO","event":"claimed","message_id":"8c635aca-d2df-4c72-963c-db3d5b99f59a","lane":"live","image_id":"01a2704b-e7ce-7aa2-903c-47d11b7836c7","attempts":3,"source":"s3","version_id":"1JAZOCR
+{"ts":"2026-12-13T16:54:01.334Z","level":"ERROR","event":"unhandled_error","message_id":"8c635aca-d2df-4c72-963c-db3d5b99f59a","lane":"live","receive_count":3,"error":"Traceback (most recent call last):\n  File \"/opt/venv/lib/pyt
+## DLQ alarm history
+2026-12-13T22:28:56.254000+05:30	Alarm updated from OK to ALARM
