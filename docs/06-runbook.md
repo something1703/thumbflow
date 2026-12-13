@@ -69,7 +69,7 @@ Everything else is Terraform, scripts or pipelines.
 
 ## 5. Routine operations
 
-- **Config change for the worker** (a setting): change the value in Terraform → `make up` updates the Parameter Store parameter → `aws ecs update-service --force-new-deployment` (or `make deploy`) replaces tasks, which read the new value at start. No new image (ADR-025).
+- **Config change for the worker** (a setting): change the value in Terraform → `make up` updates the Parameter Store parameter → `aws ecs update-service --force-new-deployment` (or `make deploy ARGS=--force`) replaces tasks, which read the new value at start. No new image (ADR-025).
 - **Task size / network change**: Terraform registers a new task definition revision → run the deploy workflow (or `make deploy`) to roll it out (ADR-007).
 - **API release**: merge → `deploy-lambdas.yml` publishes a version → CodeDeploy canary (10 % for 5 min) → 100 % or automatic rollback. Watch it with `aws deploy get-deployment --deployment-id …`.
 - **Staging**: `make up ENV=staging` (human-approved) → deploy with `env=staging` → `make smoke ENV=staging` → `make destroy ENV=staging`.

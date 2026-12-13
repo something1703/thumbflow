@@ -54,7 +54,7 @@ Always present:
 - Security group `uc15-<env>-worker`: **no ingress**; egress TCP 443 only (to `0.0.0.0/0` in public mode; to the endpoint SG and the S3/DynamoDB prefix lists in private mode).
 - Security group `uc15-<env>-endpoints` (private mode): ingress TCP 443 **only from the worker and loadgen SGs**.
 
-Interface endpoints in private mode (verify the list against the current ECS-on-Fargate "VPC endpoints" documentation before enabling): `ecr.api`, `ecr.dkr`, `logs`, `sqs`, `ssm` (task secrets from Parameter Store), `ecs` (worker calls `DescribeTasks`), `ssmmessages` (ECS Exec), plus `kms` if task-start fails to decrypt SecureString parameters without it. Private DNS enabled on all.
+Interface endpoints in private mode (verify the list against the current ECS-on-Fargate "VPC endpoints" documentation before enabling): `ecr.api`, `ecr.dkr`, `logs`, `sqs`, `ssm` (task secrets from Parameter Store), `ecs` (worker calls `DescribeTasks` and task protection), plus `kms` if task-start fails to decrypt SecureString parameters without it. Private DNS enabled on all.
 
 Switching modes is a normal `terraform apply` followed by a worker deploy (the service's network configuration changes); it is rehearsed in Phase 4 and used for the demo.
 
@@ -141,13 +141,13 @@ Task definition (container `worker`):
 - Logs `awslogs`, group `/uc15/dev/worker-<lane>`, `mode = non-blocking`, `max-buffer-size = 4m`.
 - Configuration from `02-contracts.md §7`, injected through the task definition `secrets` block with `valueFrom` = Parameter Store ARNs under `/uc15/<env>/worker/` (§4a). Only `AWS_REGION` and `LANE` are plain `environment` entries.
 
-Service: subnets and public IP per `private_networking` (§3), SG above, `enable_execute_command = true` (debugging; needs `ssmmessages:*` on the task role), `propagate_tags = SERVICE`, `deployment_minimum_healthy_percent = 100`, `deployment_maximum_percent = 200`, `deployment_circuit_breaker { enable = true, rollback = true }`, `alarms { alarm_names = [worker error-rate alarm], enable = true, rollback = true }` (Phase 3), `lifecycle.ignore_changes = [task_definition, desired_count]`.
+Service: subnets and public IP per `private_networking` (§3), SG above, `enable_execute_command = false` (ECS Exec needs a writable root filesystem for the SSM agent; read-only root wins, ADR-031), `propagate_tags = SERVICE`, `deployment_minimum_healthy_percent = 100`, `deployment_maximum_percent = 200`, `deployment_circuit_breaker { enable = true, rollback = true }`, `alarms { alarm_names = [worker error-rate alarm], enable = true, rollback = true }` (Phase 3), `lifecycle.ignore_changes = [task_definition, desired_count]`.
 
 IAM:
 - **Execution role:** `AmazonECSTaskExecutionRolePolicy` + `ssm:GetParameters` on `/uc15/<env>/worker/*` + `kms:Decrypt` on the project key (via SSM).
 
 **Deployment strategy — rolling** (ADR-026): `minimumHealthyPercent = 100`, `maximumPercent = 200`, circuit breaker with rollback, CloudWatch-alarm rollback. New tasks start alongside old ones; old tasks drain gracefully (SIGTERM → finish in-flight → exit). Blue/green is not used for the workers because a queue consumer receives no traffic to shift: both colours would poll the same queue at once, so "switching" would only be a rolling update with extra cost.
-- **Task role (per lane):** `sqs:ReceiveMessage, DeleteMessage, ChangeMessageVisibility, GetQueueAttributes` on its queue; `s3:GetObject, GetObjectVersion, GetObjectTagging` on `originals/uploads/*`; `s3:PutObject` on `thumbnails/t/*`; `dynamodb:GetItem, PutItem, UpdateItem` on the images table; `kms:Decrypt, kms:GenerateDataKey` on the project key with `kms:ViaService` ∈ {s3, dynamodb}; `ecs:UpdateTaskProtection, ecs:GetTaskProtection` and `ecs:DescribeTasks` scoped to the cluster (verify the exact permissions the scale-in protection endpoint requires on the ECS "task scale-in protection" IAM page); `ssmmessages:*` for ECS Exec. Nothing else — no wildcards on resources except where an API requires it, with a comment.
+- **Task role (per lane):** `sqs:ReceiveMessage, DeleteMessage, ChangeMessageVisibility, GetQueueAttributes` on its queue; `s3:GetObject, GetObjectVersion, GetObjectTagging` on `originals/uploads/*`; `s3:PutObject` on `thumbnails/t/*`; `dynamodb:GetItem, PutItem, UpdateItem` on the images table; `kms:Decrypt, kms:GenerateDataKey` on the project key with `kms:ViaService` ∈ {s3, dynamodb}; `ecs:UpdateTaskProtection, ecs:GetTaskProtection` and `ecs:DescribeTasks` scoped to the cluster (verify the exact permissions the scale-in protection endpoint requires on the ECS "task scale-in protection" IAM page). Nothing else (no ECS Exec, ADR-031) — no wildcards on resources except where an API requires it, with a comment.
 
 ## 10. Autoscaling (`worker_service`, variable `scaling_mode`)
 

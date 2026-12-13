@@ -54,20 +54,20 @@ Single source of truth for where the build is. The agent updates this file at th
 - [x] Gate: `/verify-phase 1` all PASS (21/21) → `docs/evidence/phase-1/SUMMARY.md`
 
 ## Phase 2 — Worker and autoscaling · gate: ☐ · tag `v0.2.0`
-- [ ] 2.1 Config, logging, metrics, ids —
-- [ ] 2.2 Message parsing —
-- [ ] 2.3 Ledger —
-- [ ] 2.4 Engines (vips, pillow) —
-- [ ] 2.5 Storage I/O —
-- [ ] 2.6 Runner (heartbeat, protection, drain, health) —
-- [ ] 2.7 Container —
-- [ ] 2.8 Cluster —
-- [ ] 2.9 worker_service module (Parameter Store secrets, rolling, step scaling) (C2, C4, C5) —
-- [ ] 2.10 First deploy + `make deploy` + config-without-rebuild demo —
-- [ ] 2.11 `make smoke` v1 —
+- [x] 2.1 Config, logging, metrics, ids — c24f98c; pydantic-settings validators, JSON logs, EMF (unknown names raise), UUIDv7/v5 ids
+- [x] 2.2 Message parsing — c24f98c; shapes A–D + TestEvent, hypothesis fuzz: `parse()` never raises
+- [x] 2.3 Ledger — 781caef; conditional claim race: 25 rounds on DynamoDB Local, exactly one winner
+- [x] 2.4 Engines (vips, pillow) — 43d1d3d; libvips 8.18.8 block_untrusted, header-only probe, EXIF/GPS stripped
+- [x] 2.5 Storage I/O — 43d1d3d; exact VersionId download, streaming size cap
+- [x] 2.6 Runner (heartbeat, protection, drain, health) — 5628e68, 33886be (drain grace counted from SIGTERM); `make test-py` 95.66 % coverage
+- [x] 2.7 Container — 5338639, 8c35ec2 (/tmp VOLUME for UID 10001 on Fargate); arm64, 85 MB compressed, read-only root
+- [x] 2.8 Cluster — 81fc50e; `uc15-dev`, Container Insights, FARGATE + FARGATE_SPOT
+- [x] 2.9 worker_service module (Parameter Store secrets, rolling, step scaling) (C2, C4, C5) — 81fc50e; `terraform test` 6/6 incl. step boundaries (mutation-checked); ECS Exec off (ADR-031)
+- [x] 2.10 First deploy + `make deploy` + config-without-rebuild demo — cea0936, b8829d0; `make plan` clean after deploy; docs/evidence/phase-2/10-config-without-rebuild.txt (concurrency 2→3, same digest)
+- [x] 2.11 `make smoke` v1 — PASS from 0 tasks in 201 s (566 ms processing), arm64/Spot, no GPS; docs/evidence/phase-2/11-smoke.json
 - [ ] 2.12 Failure paths on AWS (duplicate, rejects, DLQ, drain, auto-healing) (C6) —
 - [ ] 2.13 First scaling run (1,000 images, both AZs) —
-- [ ] 2.14 `make status` v2 —
+- [x] 2.14 `make status` v2 — 27b2d90; desired/running/pending, rollout, bounds, mode, last scaling activity
 - [ ] Gate: `/verify-phase 2`
 
 ## Phase 3 — CI/CD and observability · gate: ☐ · tag `v0.3.0`
