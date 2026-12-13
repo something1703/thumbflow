@@ -21,7 +21,7 @@ from typing import Any
 import boto3
 from PIL import Image
 
-from uc15 import TERMINAL, queue_depth, stack_outputs, uuid7
+from uc15 import TERMINAL, jpeg_with_gps, queue_depth, stack_outputs, uuid7
 
 EXPECTED_REASONS = {
     "truncated_jpeg": "CORRUPT",
@@ -202,8 +202,6 @@ def duplicate(out: dict[str, Any], image_id: str) -> dict[str, Any]:
 
 
 def chaos(out: dict[str, Any], mode: str) -> dict[str, Any]:
-    from uc15 import jpeg_with_gps
-
     image_id = uuid7()
     key = f"uploads/{image_id}/original.jpg"
     boto3.client("s3").put_object(

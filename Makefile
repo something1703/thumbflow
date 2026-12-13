@@ -89,5 +89,5 @@ deploy: ## Roll WORKER_TAG (default sha-<HEAD>) out to the worker services and w
 smoke: ## One upload -> DONE, 6 outputs with contract headers, no GPS (scale-from-zero included)
 	@$(UV_TOOLS) python tools/smoke.py --env $(ENV) $(ARGS)
 
-status: ## Queue depths, DLQs and alarm states (v1)
+status: ## Queues, DLQs, worker services + scaling, alarms (v2; ARGS="--watch 15")
 	@$(UV_TOOLS) python tools/status.py --env $(ENV) $(ARGS)
