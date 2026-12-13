@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumbflow (UC15) - Project Report</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1b2430; --muted:#5b6675; --rule:#d9dee5; --accent:#0b6e6e; --warn:#9a5b00; --bad:#a23b2a; --ok:#2f7a3a; }
+  * { box-sizing: border-box; }
+  body { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 4px; letter-spacing: -0.5px; }
+  h2 { font-size: 15pt; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 0 0 8px; }
+  code, .mono { font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 8.8pt; }
+  a { color: var(--accent); text-decoration: none; word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid var(--rule); }
+  th { background: #eef2f5; font-weight: 600; }
+  tr { break-inside: avoid; }
+  ol, ul { margin: 0 0 8px 18px; padding: 0; }
+  li { margin: 0 0 3px; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .cover .kicker { color: var(--accent); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; font-size: 9.5pt; }
+  .cover .sub { font-size: 13pt; color: var(--muted); margin-top: 6px; max-width: 150mm; }
+  .cover .meta td { border: none; padding: 2px 10px 2px 0; font-size: 10pt; }
+  .box { border: 1px solid var(--rule); border-left: 4px solid var(--accent); padding: 8px 10px; margin: 8px 0 12px; background: #f7f9fa; break-inside: avoid; }
+  .box.warn { border-left-color: var(--warn); background: #fdf8ef; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 8pt; font-weight: 600; }
+  .ok { background: #e3f1e5; color: var(--ok); } .no { background: #f8e4e0; color: var(--bad); } .wip { background: #fbefd9; color: var(--warn); }
+  .diagram { width: 100%; border: 1px solid var(--rule); margin: 6px 0; }
+  .page { break-before: page; }
+  .flow li { margin-bottom: 5px; }
+  .small { font-size: 8.5pt; color: var(--muted); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 12px; }
+  .kpi { border: 1px solid var(--rule); padding: 8px; }
+  .kpi b { display: block; font-size: 15pt; }
+  .kpi span { font-size: 8.5pt; color: var(--muted); }
+  .archpage { break-before: page; break-after: page; }
+  .rot { height: 228mm; position: relative; overflow: hidden; }
+  .rot img { position: absolute; width: 228mm; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
+  img.chart { width: 100%; border: 1px solid var(--rule); margin: 4px 0 10px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="kicker">IT317E · Use case UC15 · Event-driven, scalable image processing</div>
+    <h1 style="margin-top:28mm">Thumbflow</h1>
+    <div class="sub">A decoupled AWS pipeline that turns uploaded photos into thumbnails, scales its workers on queue depth, and proves it under load, failure and attack.</div>
+  </div>
+  <div>
+    <table class="meta">
+      <tr><td><b>Region</b></td><td>ap-south-1 (Mumbai)</td></tr>
+      <tr><td><b>Repository</b></td><td><a href="https://github.com/something1703/thumbflow">github.com/something1703/thumbflow</a></td></tr>
+      <tr><td><b>Infrastructure</b></td><td>Terraform 1.15, AWS provider 6.x, 15 modules, two environments (dev, staging)</td></tr>
+      <tr><td><b>Report date</b></td><td>{{DATE}}</td></tr>
+      <tr><td><b>Code at</b></td><td><code>{{SHA}}</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<h2>1. What was asked and what we delivered</h2>
+<p>The brief: users upload photos that must become thumbnails. Build a decoupled pipeline that scales workers on queue depth, with five required capabilities. Each one maps to running code and infrastructure:</p>
+<table>
+  <tr><th style="width:32%">Brief requirement</th><th>How Thumbflow meets it</th><th style="width:20%">Where</th></tr>
+  <tr><td>1. S3 upload event &rarr; SQS queue, with a dead-letter queue</td><td>Uploads land in a private originals bucket. Each <code>ObjectCreated</code> under <code>uploads/</code> becomes an SQS message on the <b>live</b> queue. After 3 failed receives a message moves to the live DLQ (14-day retention) and an alarm fires.</td><td><code>infra/modules/messaging</code></td></tr>
+  <tr><td>2. Containerised worker on ECS Fargate polls SQS and writes thumbnails to S3</td><td>A Python worker (libvips) on Fargate ARM64 long-polls the queue, makes four thumbnail sizes as WebP, strips GPS metadata, auto-rotates, and writes to a separate thumbnails bucket.</td><td><code>services/worker</code>, <code>infra/modules/worker_service</code></td></tr>
+  <tr><td>3. Scale the ECS service on <code>ApproximateNumberOfMessagesVisible</code></td><td>Step scaling on that exact metric: +1/+2/+4/+8 tasks as the backlog grows, 0 to 10 tasks. Scale-in back to zero only when visible, in-flight and newly sent messages are all zero (ADR-034).</td><td><code>worker_service/scaling.tf</code></td></tr>
+  <tr><td>4. Store metadata in DynamoDB</td><td>One item per image: status machine (AWAITING_UPLOAD &rarr; QUEUED &rarr; PROCESSING &rarr; DONE / REJECTED / FAILED), timestamps for every stage, sizes, output keys, reason codes. It also acts as the idempotency ledger.</td><td><code>infra/modules/metadata</code></td></tr>
+  <tr><td>5. Provision with Terraform and deploy the worker through CI</td><td>Every resource is Terraform, nothing was created in the console. GitHub Actions builds, scans, pushes and rolls out the worker with OIDC (no stored keys) and rolls back automatically on an error-rate alarm.</td><td><code>infra/</code>, <code>.github/workflows</code></td></tr>
+</table>
+<p>Deliverables: architecture diagram (section 4), IaC (<code>infra/</code>), worker code (<code>services/worker</code>), scaling evidence under load (section 9), README (repository root).</p>
+
+<h2>2. Deployed links</h2>
+<table>
+  <tr><th style="width:24%">What</th><th>Link</th><th style="width:15%">Status</th></tr>
+  <tr><td>Source code</td><td><a href="https://github.com/something1703/thumbflow">https://github.com/something1703/thumbflow</a></td><td><span class="pill ok">public</span></td></tr>
+  <tr><td>CI/CD pipeline runs</td><td><a href="https://github.com/something1703/thumbflow/actions">https://github.com/something1703/thumbflow/actions</a></td><td><span class="pill ok">live</span></td></tr>
+  <tr><td>Upload API</td><td><a href="https://o7w04vpx0a.execute-api.ap-south-1.amazonaws.com">https://o7w04vpx0a.execute-api.ap-south-1.amazonaws.com</a><br><span class="small">POST /v1/uploads &middot; GET /v1/images/{id} &middot; GET /v1/stats</span></td><td><span class="pill ok">live</span></td></tr>
+  <tr><td>Live pipeline stats</td><td><a href="https://o7w04vpx0a.execute-api.ap-south-1.amazonaws.com/v1/stats">https://o7w04vpx0a.execute-api.ap-south-1.amazonaws.com/v1/stats</a></td><td><span class="pill ok">live</span></td></tr>
+  <tr><td>Realtime WebSocket</td><td><code>wss://jyoddplf04.execute-api.ap-south-1.amazonaws.com/dev</code></td><td><span class="pill ok">live</span></td></tr>
+  <tr><td>Web UI (CloudFront)</td><td>Not yet public &mdash; see note</td><td><span class="pill wip">blocked</span></td></tr>
+</table>
+<div class="box warn"><b>Why the web UI has no public URL yet.</b> AWS refused to create the CloudFront distribution with &ldquo;Your account must be verified before you can add new CloudFront resources&rdquo;. This is an account-level hold that only the account owner can lift, through an AWS Support case. The UI is built, tested (143 unit tests, 16 browser tests) and synced by CI to a <i>private</i> S3 bucket; publishing that bucket directly would break the project's &ldquo;no public buckets&rdquo; rule. Everything else the distribution needs (origin access control, SPA routing function, security headers, <code>config.json</code>) is already deployed. Once verified, setting <code>cdn_distribution = true</code> and applying gives the UI an <code>https://&hellip;cloudfront.net</code> address (ADR-035). Until then the UI runs locally against the live API.</div>
+
+<h2>3. How an image flows</h2>
+<h3>Normal path (brief-literal)</h3>
+<ol class="flow">
+  <li><b>Ask to upload.</b> The browser calls <code>POST /v1/uploads</code> with file name, type and size. The upload API Lambda checks type (JPEG, PNG, WebP) and size (1 byte to 15 MiB), creates a ledger item in DynamoDB with status <code>AWAITING_UPLOAD</code>, and returns a <b>presigned POST</b>: a short-lived signed form that only allows that exact key, type and size range.</li>
+  <li><b>Upload straight to S3.</b> The browser posts the file directly to the originals bucket. The file never passes through our servers, so the API stays tiny and cheap, and S3 enforces the limits itself.</li>
+  <li><b>Event to queue.</b> S3 emits <code>ObjectCreated</code> for the <code>uploads/</code> prefix to the SQS live queue. The queue policy only accepts messages from this bucket in this account.</li>
+  <li><b>Scale.</b> CloudWatch watches <code>ApproximateNumberOfMessagesVisible</code>. When it is above zero the step policy adds Fargate tasks (Spot preferred, one On-Demand for a floor of reliability).</li>
+  <li><b>Claim.</b> A worker receives up to 10 messages, then <i>claims</i> each image with a conditional DynamoDB write (a lease). A second worker that sees the same message cannot claim it, so duplicates never produce two results.</li>
+  <li><b>Process.</b> The worker downloads the exact object version, validates it (real image, under 50 MP, not a decompression bomb), auto-rotates, strips EXIF/GPS, and renders four WebP sizes with libvips.</li>
+  <li><b>Write and record.</b> Thumbnails go to the thumbnails bucket under deterministic keys; the ledger moves to <code>DONE</code> with every stage timestamp and the end-to-end latency. Only then is the SQS message deleted.</li>
+  <li><b>Watch.</b> A DynamoDB stream feeds the realtime layer, which pushes the status change to WebSocket subscribers; the UI shows the image moving through the stations.</li>
+  <li><b>Scale back to zero.</b> When nothing is visible, in flight or arriving, the scale-in alarm returns the service to zero tasks, so an idle pipeline costs nothing for compute.</li>
+</ol>
+<h3>When something goes wrong</h3>
+<ul>
+  <li><b>Bad file</b> (truncated JPEG, text renamed .png, pixel bomb): the worker marks it <code>REJECTED</code> with a reason code and deletes the message. It is a result, not a failure.</li>
+  <li><b>Crash or bug</b>: the message is not deleted, becomes visible again after the visibility timeout, and is retried. After 3 receives it moves to the DLQ, the ledger shows <code>FAILED</code>, and an alarm emails the team. After a fix, a redrive moves it back.</li>
+  <li><b>Task killed</b> (Spot reclaim, scale-in, deployment): the worker uses ECS task protection while busy and handles SIGTERM by finishing in-flight images; anything unfinished is simply redelivered.</li>
+  <li><b>Bad release</b>: the error-rate alarm trips and ECS rolls back to the previous task definition with no human action (measured, section 9).</li>
+</ul>
+<h3>With the malware gate on</h3>
+<p>S3 events go to EventBridge instead of SQS. GuardDuty Malware Protection scans each new object and tags it; its scan-result event is routed to the live queue. The worker only reads objects whose result is <code>NO_THREATS_FOUND</code>; anything else is <code>REJECTED / MALWARE</code> without being downloaded. A bucket policy denies reads of any object not tagged clean, so even an administrator cannot open a malicious file.</p>
+
+<section class="archpage">
+  <h2>4. Architecture</h2>
+  <div class="rot"><img src="../architecture-v2.svg" alt="Thumbflow architecture v2"></div>
+  <p class="small">Dashed elements are behind feature flags: the GuardDuty malware gate (<code>malware_gate</code>), CloudFront (<code>cdn_distribution</code>), FIS chaos (<code>chaos_hooks</code>), private networking (<code>private_networking</code>). Full-resolution SVG: <code>docs/architecture-v2.svg</code>.</p>
+</section>
+<h2>5. Why we used what</h2>
+<table>
+  <tr><th style="width:17%">Choice</th><th>Why</th><th style="width:28%">Rejected alternative</th></tr>
+  <tr><td><b>SQS + DLQ</b></td><td>Decouples upload rate from processing rate; at-least-once delivery with visibility timeout gives free retries; DLQ isolates poison messages after 3 receives. Its queue depth is the scaling signal the brief names.</td><td>Direct S3 &rarr; Lambda trigger: no backlog to scale on, harder to throttle and redrive.</td></tr>
+  <tr><td><b>ECS Fargate</b></td><td>Required by the brief, and right for the job: no servers to patch, per-second billing, scales to zero. A container lets us ship libvips and native libraries.</td><td>EC2 / EKS: servers or a control plane to run; Lambda: 15-minute and memory limits on large images (kept as a measured alternative, ADR-001).</td></tr>
+  <tr><td><b>Graviton (ARM64) + Fargate Spot</b></td><td>ARM Fargate is about 20 % cheaper per vCPU-hour; Spot is up to 70 % cheaper. The worker is idempotent and handles SIGTERM, so Spot interruptions cost a retry, not an image. One On-Demand task keeps a floor.</td><td>x86 On-Demand only: higher cost for no benefit.</td></tr>
+  <tr><td><b>libvips</b></td><td>Streams images instead of loading them whole: several times faster and far less memory than Pillow, which matters for 24 MP photos on 1 GB tasks.</td><td>Pillow: simpler, kept as a fallback engine for comparison.</td></tr>
+  <tr><td><b>DynamoDB</b></td><td>Serverless, on-demand billing, single-digit ms. Conditional writes give us leases and idempotency; streams drive the realtime layer; TTL cleans abandoned uploads.</td><td>RDS: always-on cost and connection management for a key-value workload.</td></tr>
+  <tr><td><b>Two buckets</b></td><td>Originals and thumbnails are separate, so writing a thumbnail can never trigger another event (no recursion), and each bucket has its own encryption and access rules.</td><td>One bucket with prefixes: one misconfigured filter loops forever.</td></tr>
+  <tr><td><b>Presigned POST via a Lambda API</b></td><td>The browser uploads straight to S3; the API only signs. Size and type limits are enforced by S3 itself. Canary-deployed through a Lambda alias and CodeDeploy.</td><td>Proxying uploads through an API: payload limits and cost.</td></tr>
+  <tr><td><b>Step scaling on visible messages</b></td><td>Exactly what the brief asks; reacts in steps to the backlog size. Scale-in uses a separate &ldquo;drained&rdquo; alarm so a lane is never stopped while work is in flight or arriving.</td><td>Target tracking on backlog-per-task: built as the second mode (<code>scaling_mode</code>) for comparison.</td></tr>
+  <tr><td><b>Terraform modules + two environments</b></td><td>One <code>infra/stack</code> called by <code>envs/dev</code> and <code>envs/staging</code>: same code, different values, so staging proves dev is reproducible. S3 state with native locking.</td><td>Console or CloudFormation by hand: not reviewable or repeatable.</td></tr>
+  <tr><td><b>GitHub Actions + OIDC</b></td><td>Short-lived credentials per job, three narrowly scoped roles (plan, deploy, apply), trust pinned to this repository's immutable IDs. No AWS keys stored anywhere.</td><td>Access keys as repository secrets: the one thing the rubric caps Security for.</td></tr>
+  <tr><td><b>Customer-managed KMS key</b></td><td>Encrypts originals, the table, queues and logs; the key policy names exactly which roles may use it.</td><td>AWS-managed keys only: no per-role control or audit of key use.</td></tr>
+  <tr><td><b>SSM Parameter Store</b></td><td>All worker configuration lives under <code>/uc15/&lt;env&gt;/&hellip;</code>, written by Terraform and injected at task start. No ARNs or names in code.</td><td>Environment values in task definitions: drift and secrets in plain sight.</td></tr>
+  <tr><td><b>GuardDuty Malware Protection</b></td><td>Managed scanning with tagging; no antivirus to run or update. Behind a flag so the brief-literal path stays available.</td><td>ClamAV in the worker: signature updates and larger images to maintain.</td></tr>
+  <tr><td><b>Public subnets + gateway endpoints, no NAT</b></td><td>A NAT gateway costs about $1 per day idle; tasks get public IPs with security groups that allow no inbound traffic. A private mode with interface endpoints exists for staging and demo week.</td><td>NAT gateway always on: biggest idle cost in a typical VPC.</td></tr>
+</table>
+
+<h2 class="page">6. How we built it</h2>
+<h3>Phases</h3>
+<table>
+  <tr><th style="width:22%">Phase</th><th>What was built</th><th style="width:15%">Gate</th></tr>
+  <tr><td>1 &middot; Foundation</td><td>State bucket, GitHub OIDC roles, network, KMS key, Parameter Store, buckets, queues + DLQs, table, ECR, cluster, budget alarm, gitleaks in pre-commit and CI.</td><td><span class="pill ok">v0.1.0</span></td></tr>
+  <tr><td>2 &middot; Worker and scaling</td><td>The <code>thumbnailer</code> worker (claim, process, write, record), Dockerfile (ARM64, non-root, read-only root), the two ECS services, step scaling, alarms and dashboard. Failure paths tested on real AWS.</td><td><span class="pill ok">v0.2.0</span></td></tr>
+  <tr><td>3 &middot; Delivery pipeline</td><td>CI (lint, types, tests, Terraform checks, checkov, Trivy), infra plan/apply, worker rolling deploys with alarm rollback, rehearsed with a deliberately broken release.</td><td><span class="pill wip">evidence done</span></td></tr>
+  <tr><td>4 &middot; Edge and extras</td><td>Upload API with canary, CloudFront delivery (flagged), GuardDuty gate, realtime WebSocket and stats, backfill lane with S3 Batch Operations, FIS chaos template, second scaling mode.</td><td><span class="pill wip">deployed</span></td></tr>
+  <tr><td>5 &middot; Proof</td><td>Corpus generator, load generator (local or as a Fargate task), recorder, reconciler, report charts, the web UI, the experiments in section 9.</td><td><span class="pill wip">trimmed (ADR-037)</span></td></tr>
+</table>
+<h3>Repository layout</h3>
+<table>
+  <tr><td style="width:28%"><code>infra/bootstrap</code></td><td>State bucket and CI roles, applied once by a human.</td></tr>
+  <tr><td><code>infra/stack</code> + <code>infra/modules/*</code></td><td>The whole environment: network, security, storage, messaging, metadata, compute, worker_service, observability, upload_api, delivery, malware_gate, backfill, realtime, chaos, loadgen.</td></tr>
+  <tr><td><code>infra/envs/dev</code>, <code>staging</code></td><td>Backend, providers and values only; no resources (parity).</td></tr>
+  <tr><td><code>services/worker</code></td><td>Python 3.12 worker, 96 % test coverage, <code>mypy --strict</code>.</td></tr>
+  <tr><td><code>services/upload_api</code>, <code>realtime</code>, <code>backfill_enqueue</code></td><td>Lambdas (Powertools, ARM64), 98&ndash;100 % coverage.</td></tr>
+  <tr><td><code>tools/</code></td><td>Corpus, loadgen, recorder, reconcile, report, capacity, backfill manifest, experiment driver; 160 tests.</td></tr>
+  <tr><td><code>web/</code></td><td>React + Vite + TypeScript UI with hand-drawn SVG and D3 charts, no component library.</td></tr>
+</table>
+<h3>CI/CD</h3>
+<table>
+  <tr><th style="width:20%">Workflow</th><th>Does</th></tr>
+  <tr><td><code>ci.yml</code></td><td>On every push: ruff, mypy, pytest for every Python package; terraform fmt/validate/test, tflint, checkov; gitleaks; one required check <code>ci-ok</code>.</td></tr>
+  <tr><td><code>infra.yml</code></td><td>Plans every environment on push; applies dev after approval in the GitHub <code>dev</code> environment.</td></tr>
+  <tr><td><code>deploy-worker.yml</code></td><td>Tests, builds the ARM64 image tagged <code>sha-&lt;commit&gt;</code> (ECR is immutable), Trivy scan, registers a new task definition, rolling deploy with circuit breaker + alarm rollback, smoke test, writes <code>build.json</code>.</td></tr>
+  <tr><td><code>deploy-lambdas.yml</code></td><td>Upload API: new version shifted 10 % for 5 minutes by CodeDeploy, rolled back by 5xx or error alarms. Other Lambdas: plain updates.</td></tr>
+  <tr><td><code>web.yml</code></td><td>Lint, typecheck, tests, build, a leak check on the bundle, Playwright smoke tests, then sync to the site bucket.</td></tr>
+</table>
+<p><b>Ownership rule (ADR-007):</b> Terraform owns infrastructure; CI owns which code revision runs; autoscaling owns how many tasks run. Terraform ignores the task definition and desired count so the three never fight.</p>
+
+<h2 class="page">7. Security</h2>
+<ul>
+  <li><b>No stored credentials.</b> CI uses GitHub OIDC; the repository has no secrets. gitleaks runs in pre-commit and CI.</li>
+  <li><b>Least privilege.</b> Every role is scoped to its own resources: the worker reads originals and writes thumbnails and its own ledger items; the upload API can only create ledger items and sign uploads. CI deploy roles were tested to be refused on unrelated actions (<code>iam:ListRoles</code>, <code>ec2:DescribeVpcs</code> &rarr; denied).</li>
+  <li><b>Encryption.</b> KMS customer-managed key for originals, table, queues and logs; TLS-only bucket policies; Block Public Access on every bucket.</li>
+  <li><b>Uploads.</b> Presigned POST pins the key, content type and a 1 B&ndash;15 MiB range; the worker re-validates the real format and pixel count; GPS metadata is always stripped.</li>
+  <li><b>Malware.</b> GuardDuty gate with a tag-based deny: the EICAR test file was rejected about 2 seconds after upload, and our own admin user got <code>AccessDenied</code> reading it.</li>
+  <li><b>Containers.</b> Non-root user, read-only root filesystem, image scanning, immutable tags.</li>
+  <li><b>Known gaps</b> (recorded, not hidden): local work used an IAM user key; CloudFront verification pending; WebSocket stage access logs off because they need an account-wide setting (ADR-036).</li>
+</ul>
+
+<h2>8. Cost</h2>
+<p>Measured Fargate ARM prices in ap-south-1: <b>$0.02383 per vCPU-hour</b> and <b>$0.00261 per GB-hour</b>. A worker task (0.5 vCPU, 1 GB) costs <b>$0.0145 per hour On-Demand</b> and about <b>$0.0044 on Spot</b>. The services sit at zero tasks when idle, so the idle cost is storage, the KMS key ($1/month), and small CloudWatch charges &mdash; a few cents per day. Measured compute cost per 1,000 images is in section 9.</p>
+<p>All resources carry <code>Project=uc15</code> tags for cost allocation; a budget alarm exists from Phase 1. Everything is deleted after the evaluation with <code>terraform destroy</code>, with evidence kept (CLAUDE.md rule 3).</p>
+
+<h2 class="page">9. Proof: results measured on real AWS</h2>
+<div class="kpis">
+  <div class="kpi"><b>0</b><span>images lost across every reconciled run</span></div>
+  <div class="kpi"><b>1.6 s</b><span>single upload, end to end, warm task</span></div>
+  <div class="kpi"><b>{{E2_PEAK}}</b><span>peak tasks in the E2 burst (0 &rarr; N &rarr; 0)</span></div>
+  <div class="kpi"><b>{{E2_COST}}</b><span>compute cost per 1,000 images (E2)</span></div>
+</div>
+<table>
+  <tr><th style="width:24%">Experiment</th><th>Result</th><th style="width:11%">Verdict</th></tr>
+  <tr><td><b>E2</b> &middot; burst, scale 0 &rarr; N &rarr; 0 on visible messages</td><td>{{E2_TEXT}}</td><td>{{E2_VERDICT}}</td></tr>
+  <tr><td><b>E5</b> &middot; bad inputs and DLQ</td><td>{{E5_TEXT}}</td><td>{{E5_VERDICT}}</td></tr>
+  <tr><td><b>E7</b> &middot; bad worker release, automatic rollback</td><td>A release built to fail every job was deployed through the normal pipeline under a steady trickle. The error-rate alarm tripped; ECS logged &ldquo;deployment failed: alarm detected&rdquo; and rolled back to the previous revision with no human action. <b>1,166 of 1,166</b> images ended DONE (90 of them via a DLQ redrive), <b>0 lost</b>.</td><td><span class="pill ok">pass</span></td></tr>
+  <tr><td><b>E9</b> &middot; malware gate</td><td>EICAR uploaded through the public API: <code>REJECTED / MALWARE</code> (scan <code>THREATS_FOUND</code>) about 2 s after upload, never downloaded by a worker; admin <code>GetObject</code> &rarr; <code>AccessDenied</code>. A 500-image burst with the gate on: {{E9_TEXT}}</td><td><span class="pill ok">pass</span></td></tr>
+  <tr><td>End-to-end smoke</td><td>Real upload through the API &rarr; S3 &rarr; SQS &rarr; worker &rarr; DONE in 1,602 ms; CI smoke test after every worker deploy.</td><td><span class="pill ok">pass</span></td></tr>
+</table>
+{{E2_CHART}}
+<div class="box"><b>What the numbers taught us.</b> {{LESSONS}}</div>
+<p><b>Not run for this submission (ADR-037):</b> E1 baseline, E3 scaling-mode comparison, E4 engine and task size, E6 chaos (FIS), E7b API canary rollback, E8 backfill isolation. Each is specified in <code>docs/05-experiments.md</code>, tooled, and reproducible with one command (<code>tools/experiment.sh</code>); running them all needs about four hours on a single stack because experiments sharing one queue and autoscaler cannot overlap.</p>
+
+<h2>10. Limitations and next steps</h2>
+<ul>
+  <li>Web UI public hosting waits on AWS account verification for CloudFront.</li>
+  <li>Scale-from-zero reacts after 1&ndash;3 minutes because SQS metrics are published per minute; a minimum of one warm task, or the backlog-per-task mode, trades a little cost for faster first response.</li>
+  <li>The upload API is limited by the account's Lambda concurrency quota of 10 (new-account default) and the stage throttle (25 requests/s, burst 50); a 64-way burst sees HTTP 429/503 and must retry. Requesting a concurrency quota increase is the fix.</li>
+  <li>Six experiments remain to be run (above), plus the staging apply and the private-networking demo.</li>
+</ul>
+
+<h2>11. Teardown</h2>
+<p>After the evaluation: stop load, confirm services at zero, empty the buckets, <code>terraform destroy</code> on dev (and staging if applied), then the bootstrap stack by hand, and save the empty resource listings as evidence (<code>docs/08-cost.md</code> &sect;6).</p>
+
+</body>
+</html>

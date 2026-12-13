@@ -6,7 +6,7 @@ Users upload photos; a decoupled AWS pipeline turns them into thumbnails and sca
 
 Course use case UC15 (IT317E). Region `ap-south-1`. Repository: `something1703/thumbflow`.
 
-> **Status.** Phase 1 (foundation, tag `v0.1.0`) and Phase 2 (worker and autoscaling, tag `v0.2.0`) have passed their gates. The Phase 3 to 5 components described here exist in the repository (pipelines, upload API, malware gate, realtime layer, web UI, proof tooling); [`PROGRESS.md`](PROGRESS.md) is the source of truth for which gates have passed. The experiment results in the [proof section](#proof-experiments-and-evidence) are `pending` until each lab report is written.
+> **Status.** Phase 1 (foundation, tag `v0.1.0`) and Phase 2 (worker and autoscaling, tag `v0.2.0`) have passed their gates. The Phase 3 to 5 components described here exist in the repository (pipelines, upload API, malware gate, realtime layer, web UI, proof tooling); [`PROGRESS.md`](PROGRESS.md) is the source of truth for which gates have passed. Measured results are in the [proof section](#proof-experiments-and-evidence); the full project report is [docs/Thumbflow-Project-Report.pdf](docs/Thumbflow-Project-Report.pdf).
 
 ## Why this exists
 
@@ -116,20 +116,20 @@ Rollback rehearsals: `deploy-worker.yml` with `fault_mode=fail_all` (E7) and `de
 
 ## Proof: experiments and evidence
 
-Index and common protocol: [docs/experiments/README.md](docs/experiments/README.md). Full protocols and pass criteria: [docs/05-experiments.md](docs/05-experiments.md). Every run is recorded (2-second samples plus CloudWatch series), reconciled (`lost = accepted - (done + rejected + in DLQ + failed)` must be 0) and written up as a lab report. Results stay `pending` until the report exists.
+Index and common protocol: [docs/experiments/README.md](docs/experiments/README.md). Full protocols and pass criteria: [docs/05-experiments.md](docs/05-experiments.md). Every run is recorded (2-second samples plus CloudWatch series), reconciled (`lost = accepted - (done + rejected + in DLQ + failed)` must be 0) and written up as a lab report. Experiments not run for this submission are listed in ADR-037.
 
 | ID | Experiment | Lab report | Result |
 |---|---|---|---|
-| E1 | Baseline: per-stage latency at low load | [E1-baseline](docs/experiments/E1-baseline.md) | pending |
-| E2 | 5,000-image burst, 0 → N → 0 on `ApproximateNumberOfMessagesVisible` | [E2-burst](docs/experiments/E2-burst.md) | pending |
-| E3 | Step scaling on visible messages vs backlog per task | [E3-scaling-modes](docs/experiments/E3-scaling-modes.md) | pending |
-| E4 | libvips vs Pillow, and task size per cost | [E4-engine-and-task-size](docs/experiments/E4-engine-and-task-size.md) | pending |
-| E5 | Poison inputs, crash to DLQ, redrive | [E5-poison-and-dlq](docs/experiments/E5-poison-and-dlq.md) | pending |
-| E6 | FIS stops half the workers mid-burst | [E6-chaos-half-workers](docs/experiments/E6-chaos-half-workers.md) | pending |
-| E7 | Bad worker deploy, rolling rollback | [E7-rolling-rollback](docs/experiments/E7-rolling-rollback.md) | pending |
-| E7b | Bad API release, canary rollback | [E7b-canary-rollback](docs/experiments/E7b-canary-rollback.md) | pending |
-| E8 | Backfill isolation from the live lane | [E8-backfill-isolation](docs/experiments/E8-backfill-isolation.md) | pending |
-| E9 | Malware gate on EICAR, latency cost | [E9-security-gate](docs/experiments/E9-security-gate.md) | pending |
+| E1 | Baseline: per-stage latency at low load | not run (ADR-037) | single upload 1.6 s end to end (Phase 4 smoke) |
+| E2 | Burst, 0 → N → 0 on `ApproximateNumberOfMessagesVisible` | [E2-burst](docs/experiments/E2-burst.md) | **pass**: 1,220 accepted, 1,220 DONE, 0 lost; 0 → 8 → 10 → 0 tasks; 14.2 img/s; $0.0075 per 1,000 |
+| E3 | Step scaling on visible messages vs backlog per task | not run (ADR-037) | — |
+| E4 | libvips vs Pillow, and task size per cost | not run (ADR-037) | — |
+| E5 | Poison inputs, crash to DLQ, redrive | [E5-poison](docs/experiments/E5-poison.md) | **pass**: 24/24 undecodable files REJECTED with correct codes (CORRUPT, UNSUPPORTED_FORMAT, TOO_MANY_PIXELS), 0 lost; DLQ redrive proven in Phase 2 |
+| E6 | FIS stops half the workers mid-burst | not run (ADR-037) | — |
+| E7 | Bad worker deploy, rolling rollback | [evidence](docs/evidence/phase-3/06-rollback.json) | **pass**: alarm rollback with no human action; 1,166/1,166 DONE, 0 lost |
+| E7b | Bad API release, canary rollback | not run (ADR-037) | — |
+| E8 | Backfill isolation from the live lane | not run (ADR-037) | — |
+| E9 | Malware gate on EICAR, latency cost | [E9-gate-on](docs/experiments/E9-gate-on.md), [EICAR](docs/evidence/phase-4/gate-eicar.txt) | **pass**: EICAR REJECTED/MALWARE in ~2 s, admin read denied; 469/469 clean DONE, 0 lost |
 
 Evidence captured per phase is in `docs/evidence/phase-N/` (raw CLI output, JSON, screenshots), indexed by `docs/evidence/phase-N/SUMMARY.md` where a gate has passed. Already on file: Phase 2 failure paths (bad inputs, duplicates, DLQ and redrive, drain, auto-healing) and a first 1,000-image scaling run; the Phase 3 rollback rehearsal; the E9 EICAR upload ([docs/evidence/phase-4/gate-eicar.txt](docs/evidence/phase-4/gate-eicar.txt)); web UI screenshots ([docs/evidence/phase-5/ui/](docs/evidence/phase-5/ui/)).
 

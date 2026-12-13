@@ -49,3 +49,4 @@ infra/envs/*/backend.hcl
 # lock files are pinned only in root modules (bootstrap, envs/*)
 infra/modules/**/.terraform.lock.hcl
 infra/stack/.terraform.lock.hcl
+docs/report/*.filled.html
