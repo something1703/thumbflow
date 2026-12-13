@@ -1,4 +1,4 @@
-# UC15 — Event-Driven, Scalable Image Processing Microservice
+# Thumbflow — UC15 Event-Driven, Scalable Image Processing Microservice
 
 Users upload photos; a decoupled AWS pipeline turns them into thumbnails and scales its workers on queue depth.
 
