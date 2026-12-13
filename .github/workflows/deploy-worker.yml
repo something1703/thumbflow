@@ -1,0 +1,188 @@
+# Worker delivery. Strategy: ROLLING (ADR-026): minimumHealthyPercent 100, maximumPercent 200, deployment circuit
+# breaker with rollback, and CloudWatch-alarm rollback on the lane's worker-error-rate alarm. New tasks start next to
+# the old ones; old tasks drain gracefully (SIGTERM -> finish in-flight -> exit).
+name: deploy-worker (rolling)
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/worker/**", "tools/deploy_worker.py", "tools/smoke.py", ".github/workflows/deploy-worker.yml"]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment
+        type: choice
+        options: [dev, staging]
+        default: dev
+      experiment:
+        description: Allow the rollout while CHAOS_HOOKS=on (experiments only)
+        type: boolean
+        default: false
+      fault_mode:
+        description: "Rollback rehearsal: fail_all builds an image whose jobs all fail; ECS must roll it back"
+        type: choice
+        options: [none, fail_all]
+        default: none
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-worker-${{ inputs.env || 'dev' }}
+  cancel-in-progress: false
+
+env:
+  ENV: ${{ inputs.env || 'dev' }}
+  FAULT_MODE: ${{ inputs.fault_mode || 'none' }}
+  PYTHON_VERSION: "3.12"
+  UC15_OUTPUTS_SOURCE: ssm # names come from /uc15/<env>/ci/outputs, never from the Terraform state (ADR-033)
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --python "$PYTHON_VERSION"
+      - run: uv run ruff check src tests && uv run ruff format --check src tests
+      - run: uv run mypy --strict src
+      - run: uv run pytest -q --cov --cov-fail-under=85
+
+  build:
+    needs: test
+    runs-on: ubuntu-24.04-arm # native arm64, same as the Graviton tasks
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      digest: ${{ steps.gate.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: tag
+        name: immutable tag sha-<12> (rehearsal images get a -failall suffix)
+        run: |
+          tag="sha-${GITHUB_SHA::12}"
+          [ "$FAULT_MODE" = none ] || tag="${tag}-failall"
+          repo="$(aws ssm get-parameter --name "/uc15/$ENV/ci/outputs" --query Parameter.Value --output text | jq -r .ecr_repository_urls.worker)"
+          { echo "tag=$tag"; echo "repo=$repo"; } >> "$GITHUB_OUTPUT"
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - id: exists
+        name: skip the build if this tag is already in ECR (tags are immutable)
+        run: |
+          if aws ecr describe-images --repository-name "${REPO#*/}" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"; echo "already in ECR: $REPO:$TAG"
+          else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+        env:
+          REPO: ${{ steps.tag.outputs.repo }}
+          TAG: ${{ steps.tag.outputs.tag }}
+      - uses: docker/setup-buildx-action@v3
+        if: steps.exists.outputs.exists == 'false'
+      - name: build linux/arm64
+        if: steps.exists.outputs.exists == 'false'
+        uses: docker/build-push-action@v6
+        with:
+          context: services/worker
+          platforms: linux/arm64
+          load: true
+          tags: ${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            FAULT_MODE=${{ env.FAULT_MODE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: trivy (fail on fixable CRITICAL)
+        if: steps.exists.outputs.exists == 'false'
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: push
+        if: steps.exists.outputs.exists == 'false'
+        run: docker push --quiet "${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}"
+      - id: gate
+        name: ECR basic scan must finish with no CRITICAL findings
+        env:
+          REPO: ${{ steps.tag.outputs.repo }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          name="${REPO#*/}"
+          aws ecr wait image-scan-complete --repository-name "$name" --image-id imageTag="$TAG"
+          critical="$(aws ecr describe-image-scan-findings --repository-name "$name" --image-id imageTag="$TAG" \
+            --query 'imageScanFindings.findingSeverityCounts.CRITICAL' --output text)"
+          digest="$(aws ecr describe-images --repository-name "$name" --image-ids imageTag="$TAG" --query 'imageDetails[0].imageDigest' --output text)"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "ECR scan CRITICAL: ${critical} (None = 0)"
+          [ "$critical" = None ] || [ "$critical" = 0 ]
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+      DIGEST: ${{ needs.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --python "$PYTHON_VERSION"
+        working-directory: tools
+      - run: sudo apt-get install -y -qq libimage-exiftool-perl >/dev/null
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: rolling deploy to both lanes (refused while CHAOS_HOOKS=on unless experiment)
+        working-directory: tools
+        run: |
+          start=$(date +%s); echo "start=$start" >> "$GITHUB_ENV"
+          args=(--env "$ENV" --tag "$TAG")
+          [ "${{ inputs.experiment }}" = true ] && args+=(--experiment)
+          [ "$FAULT_MODE" = none ] || args+=(--expect-rollback --lane live)
+          uv run python deploy_worker.py "${args[@]}" | tee ../deploy.json
+      - name: smoke (scale from zero, one upload -> DONE)
+        if: env.FAULT_MODE == 'none'
+        working-directory: tools
+        run: uv run python smoke.py --env "$ENV" --run-id "ci-${GITHUB_RUN_ID}" | tee ../smoke.json
+      - name: build.json -> site bucket
+        if: env.FAULT_MODE == 'none'
+        run: |
+          site="$(aws ssm get-parameter --name "/uc15/$ENV/ci/outputs" --query Parameter.Value --output text | jq -r .site_bucket)"
+          jq -n --arg commit "$GITHUB_SHA" --arg tag "$TAG" --arg digest "$DIGEST" --arg env "$ENV" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg at "$(date -u +%FT%TZ)" --slurpfile d deploy.json --slurpfile s smoke.json \
+            '{commit:$commit, image_tag:$tag, image_digest:$digest, env:$env, strategy:"rolling (100/200, circuit breaker + alarm rollback)",
+              task_definitions: [$d[0].lanes[] | {service, task_definition}], smoke: $s[0].result, deployed_at:$at, run_url:$run}' > build.json
+          aws s3 cp build.json "s3://$site/build.json" --content-type application/json --cache-control no-cache
+          cat build.json
+      - name: job summary
+        if: always()
+        run: |
+          {
+            echo "## Worker deploy · \`$ENV\` · strategy **rolling** (ADR-026)"
+            echo "minimumHealthyPercent 100 · maximumPercent 200 · circuit breaker + rollback · alarm rollback on worker-error-rate"
+            echo
+            echo "| | |"; echo "|---|---|"
+            echo "| commit | \`$GITHUB_SHA\` |"
+            echo "| image | \`$TAG\` · \`$DIGEST\` |"
+            [ -f deploy.json ] && jq -r '.lanes[] | "| \(.service) | \(.task_definition // .rolled_back | tostring | split("/") | last) |"' deploy.json
+            [ -f smoke.json ] && echo "| smoke | $(jq -r '.result + " in " + (.seconds_upload_to_done|tostring) + " s"' smoke.json) |"
+            [ "$FAULT_MODE" = none ] || echo "| rehearsal | FAULT_MODE=$FAULT_MODE, expected rollback |"
+            echo "| duration | $(( $(date +%s) - ${start:-$(date +%s)} )) s |"
+          } >> "$GITHUB_STEP_SUMMARY"

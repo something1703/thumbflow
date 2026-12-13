@@ -1,0 +1,108 @@
+# Infrastructure delivery: plan (read-only role) -> human approval (GitHub environment) -> apply THAT saved plan.
+# Push to main changes dev; staging only by manual dispatch. One apply per environment at a time.
+# The plan file is kept in the private state bucket, not as a workflow artifact: artifacts of a public repository
+# are downloadable, and a plan file contains sensitive values (the alert email).
+name: infra
+
+on:
+  push:
+    branches: [main]
+    paths: ["infra/stack/**", "infra/modules/**", "infra/envs/**", ".github/workflows/infra.yml", "tools/ci_tfvars.sh"]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment
+        type: choice
+        options: [dev, staging]
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-${{ inputs.env || 'dev' }}
+  cancel-in-progress: false
+
+env:
+  ENV: ${{ inputs.env || 'dev' }}
+  TF_VERSION: 1.15.6
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      changes: ${{ steps.plan.outputs.changes }}
+      plan_key: ${{ steps.plan.outputs.plan_key }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: plan
+        name: terraform plan -> s3://<state>/uc15/<env>/plans/<run>.tfplan
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          tools/ci_tfvars.sh "$ENV"
+          D="infra/envs/$ENV"
+          terraform -chdir="$D" init -input=false -backend-config=backend.hcl >/dev/null
+          set +e; terraform -chdir="$D" plan -input=false -no-color -detailed-exitcode -out=tfplan > plan.txt 2>&1; rc=$?; set -e
+          [ $rc -ne 1 ] || { tail -60 plan.txt; exit 1; }
+          summary="$(grep -E '^(Plan:|No changes\.)' plan.txt | head -1)"
+          key="uc15/$ENV/plans/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tfplan"
+          if [ $rc -eq 2 ]; then
+            aws s3 cp "$D/tfplan" "s3://$TF_STATE_BUCKET/$key" --only-show-errors
+            echo "changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changes=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "plan_key=$key" >> "$GITHUB_OUTPUT"
+          {
+            echo "## terraform plan · \`$ENV\` · ${summary}"
+            echo "Approve the \`$ENV\` environment to apply exactly this plan."
+            echo; echo '<details><summary>plan</summary>'; echo; echo '```'
+            sed -n '/Terraform will perform\|No changes/,$p' plan.txt | head -c 60000
+            echo '```'; echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    needs: plan
+    if: needs.plan.outputs.changes == 'true'
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.env || 'dev' }} # required reviewer; the apply role trusts only environment tokens
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: apply the saved plan (no fresh plan)
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          PLAN_KEY: ${{ needs.plan.outputs.plan_key }}
+        run: |
+          tools/ci_tfvars.sh "$ENV"
+          D="infra/envs/$ENV"
+          terraform -chdir="$D" init -input=false -backend-config=backend.hcl >/dev/null
+          aws s3 cp "s3://$TF_STATE_BUCKET/$PLAN_KEY" "$D/tfplan" --only-show-errors
+          terraform -chdir="$D" apply -input=false -no-color tfplan | tee apply.txt
+          aws s3 rm "s3://$TF_STATE_BUCKET/$PLAN_KEY" --only-show-errors
+          echo "## applied \`$ENV\`: $(grep -E '^Apply complete' apply.txt)" >> "$GITHUB_STEP_SUMMARY"

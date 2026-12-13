@@ -147,6 +147,7 @@ The worker reads plain environment variables. In ECS they are populated from **S
 | `RECEIVE_BATCH` / `RECEIVE_WAIT_S` | `10` / `20` | |
 | `SHUTDOWN_GRACE_S` | `100` | drain budget counted from SIGTERM (the final long poll of up to `RECEIVE_WAIT_S` spends part of it); must be < task `stopTimeout` (110) |
 | `PROTECTION_MINUTES` | `10` | task scale-in protection window while busy |
+| `FAULT_MODE` | `none` | **image build arg, not Parameter Store**: `fail_all` only in the Phase 3.8 rollback-rehearsal image (tag `sha-<12>-failall`); every job fails with a retryable error so the error-rate alarm rolls the deployment back |
 | `CHAOS_HOOKS` | `off` | `on` only in experiments: honours `x-amz-meta-chaos: crash` (unhandled error after claim → DLQ path, E5) and `x-amz-meta-chaos: hang` (main loop blocks, heartbeat stops → health check fails → auto-healing, Phase 2 / live demo) |
 | `FAULT_MODE` | `none` | **build arg**, not runtime config. `fail_all` = worker image that fails every job (E7, rolling rollback); `api_5xx` = upload-API build that returns 500 (E7b, canary rollback). Never deployed outside those runs |
 | `METRICS_NAMESPACE` | `UC15/Pipeline` | |
@@ -232,6 +233,7 @@ No secrets, no account IDs beyond what URLs already expose.
 | `/uc15/<env>/worker/<VAR>` | String | Terraform | worker tasks (both lanes) via `secrets.valueFrom` |
 | `/uc15/<env>/worker/<lane>/<VAR>` | String | Terraform | lane-specific values (`QUEUE_URL`, limits) |
 | `/uc15/<env>/api/<VAR>` | String | Terraform | upload API Lambda (Powertools parameters, 60 s cache): `ORIGINALS_BUCKET`, `TABLE_NAME`, `MAX_BYTES`, `ALLOWED_TYPES`, `CDN_BASE`, `POST_EXPIRY_S` |
+| `/uc15/<env>/ci/outputs` | String (JSON) | Terraform (stack) | CI tools via `UC15_OUTPUTS_SOURCE=ssm`: bucket, table, cluster, queue, service, task-family, ECR and site names; no secrets (ADR-033) |
 | `/uc15/<env>/secure/alert-email` | SecureString (project CMK) | **human** (CLI), read-only for Terraform | SNS email subscription |
 
 Never store anything in Parameter Store that the IAM role model already provides (credentials, account IDs for auth). No parameter value is ever logged.

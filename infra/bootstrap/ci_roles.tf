@@ -41,7 +41,8 @@ locals {
 
 data "aws_iam_policy_document" "trust" {
   for_each = {
-    plan   = ["${local.repo_sub}:pull_request"]
+    # PRs plan both environments; infra.yml plans on main (push / dispatch) before the approved apply (ADR-033).
+    plan   = ["${local.repo_sub}:pull_request", "${local.repo_sub}:ref:refs/heads/main"]
     deploy = ["${local.repo_sub}:ref:refs/heads/main"]
     apply  = [for e in var.environments : "${local.repo_sub}:environment:${e}"]
   }
@@ -138,6 +139,16 @@ data "aws_iam_policy_document" "deploy" {
       "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart",
     ]
     resources = local.ecr_repo_arns
+  }
+
+  # Names-only view of each environment and the chaos switch (deploy guard); no state access (ADR-033).
+  statement {
+    sid     = "ReadCiViewAndChaosSwitch"
+    actions = ["ssm:GetParameter"]
+    resources = flatten([for e in var.environments : [
+      "${local.arn}:ssm:${local.rg}:parameter/${var.project}/${e}/ci/outputs",
+      "${local.arn}:ssm:${local.rg}:parameter/${var.project}/${e}/worker/CHAOS_HOOKS",
+    ]])
   }
 
   statement {

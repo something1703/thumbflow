@@ -172,3 +172,31 @@ module "worker_service" {
   log_group_prefix      = local.log_group_prefix
   log_retention_days    = var.log_retention_days
 }
+
+# ------------------------------------------------------------------ CI view of this environment (ADR-033)
+# The names CI tools need (smoke, deploy, rehearsal), so the deploy role reads one parameter instead of the
+# Terraform state (which also holds the alert email). Defined here, not in modules/security, because it names the
+# ECS services, which depend on the security module's parameters.
+resource "aws_ssm_parameter" "ci_outputs" {
+  #checkov:skip=CKV2_AWS_34: Resource names only, no secrets; read by the deploy role (ADR-033).
+  name = "${local.log_group_prefix}/ci/outputs"
+  type = "String"
+  tier = "Standard"
+  value = jsonencode({
+    bucket_names        = { originals = module.storage.bucket_names["originals"], thumbnails = module.storage.bucket_names["thumbnails"] }
+    table_name          = module.metadata.table_name
+    cluster_name        = module.compute.cluster_name
+    ecr_repository_urls = module.compute.repository_urls
+    site_bucket         = module.storage.bucket_names["site"]
+    queue_urls          = module.messaging.queue_urls
+    dlq_urls            = module.messaging.dlq_urls
+    alerts_topic_arn    = module.observability.alerts_topic_arn
+    dashboard_name      = module.observability.dashboard_name
+    worker_services = { for lane, w in module.worker_service : lane => {
+      service_name     = w.service_name
+      task_family      = w.task_family
+      log_group_name   = w.log_group_name
+      error_rate_alarm = w.error_rate_alarm_name
+    } }
+  })
+}
