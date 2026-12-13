@@ -33,6 +33,10 @@ ENV PATH=/opt/venv/bin:$PATH \
     VIPS_BLOCK_UNTRUSTED=1 \
     HOME=/tmp \
     GIT_SHA=${GIT_SHA}
+# ECS task volumes start root-owned unless the image declares the path as a VOLUME, in which case Fargate copies the
+# image's ownership and mode. /tmp is the only writable path under readonlyRootFilesystem, so hand it to the worker.
+RUN chown 10001:10001 /tmp && chmod 1777 /tmp
+VOLUME ["/tmp"]
 USER 10001:10001
 WORKDIR /tmp
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD ["python", "-m", "thumbnailer.health"]
