@@ -1,0 +1,73 @@
+# UC15 — single entry point for humans and the agent (docs/06-runbook.md §3).
+# Targets call scripts in tools/; keep long shell logic out of this file.
+
+SHELL       := /bin/bash
+ENV         ?= dev
+AWS_PROFILE ?= default
+AWS_REGION  ?= ap-south-1
+TF_DIR      := infra/envs/$(ENV)
+TF          := terraform -chdir=$(TF_DIR)
+UV_TOOLS    := uv run --project tools --python 3.12
+
+export AWS_PROFILE AWS_REGION
+
+.DEFAULT_GOAL := help
+.PHONY: help preflight hooks bootstrap init plan up fmt lint lint-tf lint-py test test-tf test-py status guard-staging
+
+help: ## List targets
+	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[1m%-14s\033[0m %s\n", $$1, $$2}'
+
+preflight: ## Identity, region, tool versions, Fargate quotas, idle-cost check
+	@tools/preflight.sh $(ENV)
+
+hooks: ## Install the pre-commit hooks (gitleaks, ruff, terraform)
+	pre-commit install
+
+bootstrap: ## One-time: state bucket + GitHub OIDC + CI roles (asks first)
+	@read -p "Apply infra/bootstrap in account from AWS_PROFILE=$(AWS_PROFILE)? [y/N] " a && [ "$$a" = y ]
+	terraform -chdir=infra/bootstrap init
+	terraform -chdir=infra/bootstrap plan -out=bootstrap.tfplan
+	terraform -chdir=infra/bootstrap apply bootstrap.tfplan
+	terraform -chdir=infra/bootstrap output -json > docs/evidence/phase-1/bootstrap-outputs.json
+
+guard-staging:
+	@if [ "$(ENV)" = staging ]; then read -p "ENV=staging creates billable resources. Continue? [y/N] " a && [ "$$a" = y ]; fi
+
+init: ## terraform init for ENV (default dev)
+	$(TF) init -backend-config=backend.hcl
+
+plan: ## terraform plan for ENV
+	$(TF) plan -out=$(ENV).tfplan
+
+up: guard-staging ## terraform apply of the saved plan for ENV
+	$(TF) apply $(ENV).tfplan
+
+fmt: ## Format Terraform and Python
+	terraform fmt -recursive infra
+	$(UV_TOOLS) ruff format tools
+
+lint: lint-tf lint-py ## fmt check, validate, tflint, checkov, ruff, mypy
+
+lint-tf:
+	terraform fmt -check -recursive infra
+	@for d in infra/bootstrap infra/envs/dev infra/envs/staging; do \
+	  echo "== validate $$d"; terraform -chdir=$$d init -backend=false -input=false >/dev/null && terraform -chdir=$$d validate || exit 1; done
+	tflint --init >/dev/null && tflint --recursive --config "$(CURDIR)/.tflint.hcl"
+	checkov -d infra --framework terraform --quiet --compact --skip-path '\.terraform'
+
+lint-py:
+	$(UV_TOOLS) ruff check tools
+	$(UV_TOOLS) ruff format --check tools
+	$(UV_TOOLS) mypy --strict tools/status.py
+
+test: test-tf test-py ## terraform test (mock provider) + pytest
+
+test-tf:
+	@for m in messaging storage; do \
+	  echo "== terraform test modules/$$m"; terraform -chdir=infra/modules/$$m init -backend=false -input=false >/dev/null && terraform -chdir=infra/modules/$$m test || exit 1; done
+
+test-py:
+	$(UV_TOOLS) pytest -q tools/tests
+
+status: ## Queue depths, DLQs and alarm states (v1)
+	@$(UV_TOOLS) python tools/status.py --env $(ENV) $(ARGS)
