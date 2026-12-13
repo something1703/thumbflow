@@ -1,0 +1,110 @@
+variable "project" {
+  description = "Project prefix in every name."
+  type        = string
+  default     = "uc15"
+}
+
+variable "env" {
+  description = "Environment name."
+  type        = string
+
+  validation {
+    condition     = contains(["dev", "staging"], var.env)
+    error_message = "env must be dev or staging."
+  }
+}
+
+variable "region" {
+  description = "Home region."
+  type        = string
+  default     = "ap-south-1"
+
+  validation {
+    condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9]$", var.region))
+    error_message = "region must look like ap-south-1."
+  }
+}
+
+variable "vpc_cidr" {
+  description = "VPC /16 (dev 10.40.0.0/16, staging 10.41.0.0/16)."
+  type        = string
+
+  validation {
+    condition     = can(cidrhost(var.vpc_cidr, 0))
+    error_message = "vpc_cidr must be a valid CIDR."
+  }
+}
+
+variable "private_networking" {
+  description = "Private subnets + interface endpoints (bills hourly; demo week and staging only, ADR-023)."
+  type        = bool
+  default     = false
+}
+
+variable "malware_gate" {
+  description = "GuardDuty malware gate in front of the live queue (Phase 4, ADR-009)."
+  type        = bool
+  default     = false
+}
+
+variable "scaling_mode" {
+  description = "Worker autoscaling mode (Phase 2/4, ADR-006)."
+  type        = string
+  default     = "step_visible"
+
+  validation {
+    condition     = contains(["step_visible", "backlog_per_task"], var.scaling_mode)
+    error_message = "scaling_mode must be step_visible or backlog_per_task."
+  }
+}
+
+variable "chaos_hooks" {
+  description = "Enable worker chaos hooks (experiments only, ADR-021)."
+  type        = bool
+  default     = false
+}
+
+variable "max_tasks_live" {
+  description = "Live worker service max tasks."
+  type        = number
+  default     = 10
+
+  validation {
+    condition     = var.max_tasks_live >= 1 && var.max_tasks_live <= 20
+    error_message = "max_tasks_live must be 1-20 (raise above 20 only with human approval)."
+  }
+}
+
+variable "max_tasks_backfill" {
+  description = "Backfill worker service max tasks."
+  type        = number
+  default     = 4
+
+  validation {
+    condition     = var.max_tasks_backfill >= 1 && var.max_tasks_backfill <= 20
+    error_message = "max_tasks_backfill must be 1-20."
+  }
+}
+
+variable "monthly_budget_usd" {
+  description = "Monthly AWS Budgets limit in USD."
+  type        = number
+  default     = 25
+
+  validation {
+    condition     = var.monthly_budget_usd > 0
+    error_message = "monthly_budget_usd must be > 0."
+  }
+}
+
+variable "log_retention_days" {
+  description = "Retention for every log group."
+  type        = number
+  default     = 14
+}
+
+variable "force_destroy" {
+  description = "Allow teardown of non-empty buckets/repositories (dev and staging)."
+  type        = bool
+  default     = true
+}

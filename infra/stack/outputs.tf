@@ -1,0 +1,82 @@
+output "name_prefix" {
+  description = "Resource name prefix."
+  value       = local.name_prefix
+}
+
+output "bucket_names" {
+  description = "Bucket names keyed by purpose."
+  value       = module.storage.bucket_names
+}
+
+output "queue_urls" {
+  description = "Source queue URLs keyed by lane."
+  value       = module.messaging.queue_urls
+}
+
+output "queue_arns" {
+  description = "Source queue ARNs keyed by lane."
+  value       = module.messaging.queue_arns
+}
+
+output "dlq_urls" {
+  description = "DLQ URLs keyed by lane."
+  value       = module.messaging.dlq_urls
+}
+
+output "table_name" {
+  description = "Images ledger table."
+  value       = module.metadata.table_name
+}
+
+output "table_arn" {
+  description = "Images ledger table ARN."
+  value       = module.metadata.table_arn
+}
+
+output "ecr_repository_urls" {
+  description = "ECR repositories keyed by short name."
+  value       = module.compute.repository_urls
+}
+
+output "kms_key_arn" {
+  description = "Project CMK."
+  value       = module.security.kms_key_arn
+}
+
+output "parameter_prefix" {
+  description = "Parameter Store prefix for this environment."
+  value       = module.security.parameter_prefix
+}
+
+output "alerts_topic_arn" {
+  description = "SNS alerts topic."
+  value       = module.observability.alerts_topic_arn
+}
+
+output "network" {
+  description = "VPC, subnets per mode, security groups."
+  value = {
+    vpc_id             = module.network.vpc_id
+    azs                = module.network.azs
+    public_subnet_ids  = module.network.public_subnet_ids
+    private_subnet_ids = module.network.private_subnet_ids
+    task_subnet_ids    = module.network.task_subnet_ids
+    assign_public_ip   = module.network.assign_public_ip
+    worker_sg_id       = module.network.worker_sg_id
+    endpoint_sg_id     = module.network.endpoint_sg_id
+  }
+}
+
+output "settings" {
+  description = "Feature flags and limits in effect (worker services use the limits from Phase 2)."
+  value = {
+    env                = var.env
+    region             = var.region
+    private_networking = var.private_networking
+    malware_gate       = var.malware_gate
+    scaling_mode       = var.scaling_mode
+    chaos_hooks        = var.chaos_hooks
+    max_tasks_live     = var.max_tasks_live
+    max_tasks_backfill = var.max_tasks_backfill
+  }
+}

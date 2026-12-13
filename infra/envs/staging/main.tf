@@ -1,0 +1,18 @@
+# Only backend, providers and tfvars live in an env root. Every resource comes from infra/stack (ADR-027).
+module "stack" {
+  source = "../../stack"
+
+  project            = var.project
+  env                = var.env
+  region             = var.region
+  vpc_cidr           = var.vpc_cidr
+  private_networking = var.private_networking
+  malware_gate       = var.malware_gate
+  scaling_mode       = var.scaling_mode
+  chaos_hooks        = var.chaos_hooks
+  max_tasks_live     = var.max_tasks_live
+  max_tasks_backfill = var.max_tasks_backfill
+  monthly_budget_usd = var.monthly_budget_usd
+  log_retention_days = var.log_retention_days
+  force_destroy      = var.force_destroy
+}

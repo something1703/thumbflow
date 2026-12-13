@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (git-ignored). Only values differ from dev (architecture §19).
+expected_account_id = "123456789012"
+github_repo         = "OWNER/REPO"
+project             = "uc15"
+env                 = "staging"
+region              = "ap-south-1"
+vpc_cidr            = "10.41.0.0/16"
+private_networking  = true
+malware_gate        = true
+scaling_mode        = "step_visible"
+chaos_hooks         = false
+max_tasks_live      = 4
+max_tasks_backfill  = 2
+monthly_budget_usd  = 25
+log_retention_days  = 14
+force_destroy       = true

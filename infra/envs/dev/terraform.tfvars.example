@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (git-ignored). Every variable is documented in variables.tf.
+expected_account_id = "123456789012" # aws sts get-caller-identity --query Account
+github_repo         = "OWNER/REPO"
+project             = "uc15"
+env                 = "dev"
+region              = "ap-south-1"
+vpc_cidr            = "10.40.0.0/16"
+private_networking  = false # true only in demo week (interface endpoints bill hourly)
+malware_gate        = false # brief-literal S3 -> SQS path; true for E9 / demo
+scaling_mode        = "step_visible"
+chaos_hooks         = false # experiments only
+max_tasks_live      = 10
+max_tasks_backfill  = 4
+monthly_budget_usd  = 25
+log_retention_days  = 14
+force_destroy       = true
