@@ -8,6 +8,7 @@ AWS_REGION  ?= ap-south-1
 TF_DIR      := infra/envs/$(ENV)
 TF          := terraform -chdir=$(TF_DIR)
 UV_TOOLS    := uv run --project tools --python 3.12
+UV_WORKER   := uv run --directory services/worker --python 3.12
 
 export AWS_PROFILE AWS_REGION
 
@@ -45,6 +46,7 @@ up: guard-staging ## terraform apply of the saved plan for ENV
 fmt: ## Format Terraform and Python
 	terraform fmt -recursive infra
 	$(UV_TOOLS) ruff format tools
+	$(UV_WORKER) ruff format src tests
 
 lint: lint-tf lint-py ## fmt check, validate, tflint, checkov, ruff, mypy
 
@@ -59,6 +61,9 @@ lint-py:
 	$(UV_TOOLS) ruff check tools
 	$(UV_TOOLS) ruff format --check tools
 	$(UV_TOOLS) mypy --strict tools/status.py
+	$(UV_WORKER) ruff check src tests
+	$(UV_WORKER) ruff format --check src tests
+	$(UV_WORKER) mypy --strict src
 
 test: test-tf test-py ## terraform test (mock provider) + pytest
 
@@ -68,6 +73,7 @@ test-tf:
 
 test-py:
 	$(UV_TOOLS) pytest -q tools/tests
+	$(UV_WORKER) pytest -q --cov --cov-fail-under=85
 
 status: ## Queue depths, DLQs and alarm states (v1)
 	@$(UV_TOOLS) python tools/status.py --env $(ENV) $(ARGS)
