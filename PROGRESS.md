@@ -129,3 +129,9 @@ Single source of truth for where the build is. The agent updates this file at th
 - 2026-12-13 — The account already had a GitHub OIDC provider owned by another project (`Project=EdgeVault-demo`); bootstrap references it read-only via `existing_oidc_provider_arn` → ADR-030.
 - 2026-12-13 — Project named **Thumbflow**; public repo https://github.com/something1703/thumbflow.
 - 2026-12-13 — Budget notifications go through the CMK-encrypted SNS topic (key policy grants budgets/cloudwatch/events) — the Phase 1 pitfall's "SNS with a policy" option.
+- 2026-12-13 — ECS Exec disabled on workers (read-only root wins; no `ssmmessages:*`) → ADR-031; architecture §3/§9 updated.
+- 2026-12-13 — Fargate task volumes are root-owned unless the image declares the path as `VOLUME`; the worker Dockerfile now chowns and declares `/tmp` (first deploy crash-looped on `/tmp/heartbeat`).
+- 2026-12-13 — Drain grace now counts from SIGTERM, and the worker exits instead of joining abandoned job threads (both found in the Phase 2 AWS runs; contracts §7 note updated).
+- 2026-12-13 — AWS refuses a step policy with a fully open step; scale-in to 0 uses two covering steps `(-inf,1)` and `[1,inf)`, both ExactCapacity 0.
+- 2026-12-13 — `WORKER_CONCURRENCY` is now a stack variable (`worker_concurrency`, default 2) so the config-without-rebuild demo goes through Terraform.
+- 2026-12-13 — Finding (not a deviation): scale-from-zero takes ~3.5 min because CloudWatch SQS metrics arrive ~2–3 min late; worker processing itself is ~0.6 s. Input for Phase 4/5 scaling-mode comparison.

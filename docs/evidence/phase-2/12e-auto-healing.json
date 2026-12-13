@@ -1,0 +1,87 @@
+{
+  "result": "PASS",
+  "summary": "hung task 46cbdef4 -> health UNHEALTHY -> stopped (Task failed container health checks); image DONE on attempt 2 by task 11e0547b",
+  "image_id": "01a27056-c473-7ce9-942c-3ea3a976cc55",
+  "log_events": [
+    {
+      "stream": "46cbdef4b7c34af5846706d8ec5ed53e",
+      "ts": "2026-12-13T16:57:45.590Z",
+      "level": "INFO",
+      "event": "claimed",
+      "message_id": "b0713b62-af82-474e-9727-17367889506f",
+      "lane": "live",
+      "image_id": "01a27056-c473-7ce9-942c-3ea3a976cc55",
+      "attempts": 1,
+      "source": "s3",
+      "version_id": "2AY7a2wfrKqn3ICpPeyywCEjf7boGcUC"
+    },
+    {
+      "stream": "46cbdef4b7c34af5846706d8ec5ed53e",
+      "ts": "2026-12-13T16:57:45.671Z",
+      "level": "WARNING",
+      "event": "chaos_hang",
+      "message_id": "b0713b62-af82-474e-9727-17367889506f",
+      "lane": "live",
+      "receive_count": 1
+    },
+    {
+      "stream": "11e0547bca484810b36057cb96d7dc16",
+      "ts": "2026-12-13T16:59:45.610Z",
+      "level": "INFO",
+      "event": "claimed",
+      "message_id": "b0713b62-af82-474e-9727-17367889506f",
+      "lane": "live",
+      "image_id": "01a27056-c473-7ce9-942c-3ea3a976cc55",
+      "attempts": 2,
+      "source": "s3",
+      "version_id": "2AY7a2wfrKqn3ICpPeyywCEjf7boGcUC"
+    },
+    {
+      "stream": "11e0547bca484810b36057cb96d7dc16",
+      "ts": "2026-12-13T16:59:46.507Z",
+      "level": "INFO",
+      "event": "done",
+      "message_id": "b0713b62-af82-474e-9727-17367889506f",
+      "lane": "live",
+      "image_id": "01a27056-c473-7ce9-942c-3ea3a976cc55",
+      "processing_ms": 890,
+      "end_to_end_ms": 121743,
+      "bytes_out": 147575,
+      "attempts": 2
+    }
+  ],
+  "hung_task": {
+    "taskArn": "arn:aws:ecs:ap-south-1:251929332238:task/uc15-dev/46cbdef4b7c34af5846706d8ec5ed53e",
+    "healthStatus": "UNHEALTHY",
+    "lastStatus": "STOPPED",
+    "stopCode": "ServiceSchedulerInitiated",
+    "stoppedReason": "Task failed container health checks",
+    "startedAt": "2026-12-13 22:24:01.819000+05:30",
+    "stoppingAt": "2026-12-13 22:31:38.133000+05:30",
+    "stoppedAt": "2026-12-13 22:34:02.440000+05:30"
+  },
+  "service_events": [
+    {
+      "at": "2026-12-13T22:23:47.056000+05:30",
+      "message": "(service uc15-dev-worker-live) has started 1 tasks: (task 46cbdef4b7c34af5846706d8ec5ed53e)."
+    },
+    {
+      "at": "2026-12-13T22:30:29.958000+05:30",
+      "message": "(service uc15-dev-worker-live) has started 1 tasks: (task f3261b675a6546f8ae4a05ff82a355c4). Amazon ECS replaced 1 tasks due to an unhealthy status."
+    },
+    {
+      "at": "2026-12-13T22:31:38.149000+05:30",
+      "message": "(service uc15-dev-worker-live) (task 46cbdef4b7c34af5846706d8ec5ed53e) failed container health checks."
+    },
+    {
+      "at": "2026-12-13T22:31:38.150000+05:30",
+      "message": "(service uc15-dev-worker-live) has stopped 1 running tasks: (task 46cbdef4b7c34af5846706d8ec5ed53e)."
+    }
+  ],
+  "ledger_final": {
+    "attempts": 2,
+    "status": "DONE",
+    "t_done": 1797181186500,
+    "worker_task": "11e0547bca484810b36057cb96d7dc16"
+  }
+}

@@ -82,6 +82,10 @@ def heal(out: dict[str, Any], image_id: str) -> dict[str, Any]:
         for e in logs_for(out, f'{{ $.image_id = "{image_id}" }}')
         if e["event"] in {"claimed", "done", "chaos_hang"}
     ]
+    message_ids = {c["message_id"] for c in claims if c["event"] == "claimed"}
+    for mid in message_ids:  # the chaos_hang line carries the message id, not the image id
+        claims += [e for e in logs_for(out, f'{{ $.message_id = "{mid}" && $.event = "chaos_hang" }}')]
+    claims.sort(key=lambda e: e["ts"])
     hung_task = next((c["stream"] for c in claims if c["event"] == "chaos_hang"), None)
     task = ecs.describe_tasks(cluster=out["cluster_name"], tasks=[hung_task])["tasks"][0] if hung_task else {}
     events = ecs.describe_services(

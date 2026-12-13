@@ -1,0 +1,11 @@
+{
+    "Results": [
+        {
+            "Status": "COMPLETED",
+            "SourceArn": "arn:aws:sqs:ap-south-1:251929332238:uc15-dev-live-dlq",
+            "ApproximateNumberOfMessagesMoved": 1,
+            "ApproximateNumberOfMessagesToMove": 1,
+            "StartedTimestamp": 1797181704564
+        }
+    ]
+}
