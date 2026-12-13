@@ -1,0 +1,15 @@
+{
+  "Messages": [
+    {
+      "MessageId": "551e0602-fba1-4d11-9478-4d1471a251ab",
+      "Body": {
+        "Service": "Amazon S3",
+        "Event": "s3:TestEvent",
+        "Time": "2026-12-13T14:45:53.438Z",
+        "Bucket": "uc15-dev-originals-251929332238",
+        "RequestId": "74DZ7N2T2WNP6EYK",
+        "HostId": "X2Rt4q+MfHS5d8FH0tYjWU8/7wo5Xe1EwTH/9IGwC2dCh243FTZnTEh/2B7YuqnuEuzmn+BVWf9lSYkamSH5EKpsDl+RL6nG"
+      }
+    }
+  ]
+}

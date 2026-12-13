@@ -1,0 +1,30 @@
+{
+    "ClientIDList": [
+        "sts.amazonaws.com"
+    ],
+    "Url": "token.actions.githubusercontent.com"
+}
+== uc15-gha-plan
+{
+    "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": "repo:something1703/thumbflow:pull_request"
+    }
+}
+== uc15-gha-deploy
+{
+    "StringEquals": {
+        "token.actions.githubusercontent.com:sub": "repo:something1703/thumbflow:ref:refs/heads/main",
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+    }
+}
+== uc15-gha-apply
+{
+    "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": [
+            "repo:something1703/thumbflow:environment:dev",
+            "repo:something1703/thumbflow:environment:staging"
+        ]
+    }
+}

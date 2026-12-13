@@ -1,0 +1,52 @@
+{
+  "Messages": [
+    {
+      "MessageId": "d5edeaa2-3ffb-4429-bc7d-a99c57f1d8b3",
+      "Attributes": {
+        "SenderId": "AROAVASDGOGDX2TDMB5GG:S3-PROD-END",
+        "ApproximateFirstReceiveTimestamp": "1797173360782",
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1797173359512"
+      },
+      "Body": {
+        "Records": [
+          {
+            "eventVersion": "2.7",
+            "eventSource": "aws:s3",
+            "awsRegion": "ap-south-1",
+            "eventTime": "2026-12-13T14:49:18.815Z",
+            "eventName": "ObjectCreated:Put",
+            "userIdentity": {
+              "principalId": "AWS:AIDATVKBIRIHI2XGLC33G"
+            },
+            "requestParameters": {
+              "sourceIPAddress": "103.243.54.194"
+            },
+            "responseElements": {
+              "x-amz-request-id": "NXJ1FD5X10Q4QJ88",
+              "x-amz-id-2": "e1ZrxVNiE12EmcRldmqpIu0FGitmopJAW8zz1pbloNcRdbY5j3nCFAW4OJc2JAahVaKzKCnZx/7BdFgGkuPuyurUC+dhg9yk"
+            },
+            "s3": {
+              "s3SchemaVersion": "1.0",
+              "configurationId": "uploads-to-live",
+              "bucket": {
+                "name": "uc15-dev-originals-251929332238",
+                "ownerIdentity": {
+                  "principalId": "AFBUL9NTJZ1DU"
+                },
+                "arn": "arn:aws:s3:::uc15-dev-originals-251929332238"
+              },
+              "object": {
+                "key": "uploads/0780ef1a-9533-4366-8f91-a55e23ca09cb/original.jpg",
+                "size": 677,
+                "eTag": "4aa795861e2a7cfd9c678063e65c7704",
+                "versionId": "Pi5wLu9aaS1108Uz4WzqaEb_cj0W3MWg",
+                "sequencer": "006B1EB06EB6E761A2"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

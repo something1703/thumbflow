@@ -1,0 +1,15 @@
+== https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live
+{
+    "Attributes": {
+        "MessageRetentionPeriod": "345600",
+        "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:ap-south-1:251929332238:uc15-dev-live-dlq\",\"maxReceiveCount\":3}",
+        "VisibilityTimeout": "120"
+    }
+}
+== https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq
+{
+    "Attributes": {
+        "MessageRetentionPeriod": "1209600",
+        "VisibilityTimeout": "60"
+    }
+}

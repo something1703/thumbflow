@@ -1,0 +1,22 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowOriginalsBucketNotifications",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "s3.amazonaws.com"
+      },
+      "Action": "sqs:SendMessage",
+      "Resource": "arn:aws:sqs:ap-south-1:251929332238:uc15-dev-live",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceAccount": "251929332238"
+        },
+        "ArnEquals": {
+          "aws:SourceArn": "arn:aws:s3:::uc15-dev-originals-251929332238"
+        }
+      }
+    }
+  ]
+}

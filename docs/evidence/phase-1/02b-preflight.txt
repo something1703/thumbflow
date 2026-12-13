@@ -1,0 +1,28 @@
+CHECK                          RESULT                                         STATUS
+--------------------------------------------------------------------------------------
+account lock                   251929332238                                   OK
+principal type                 IAM user (long-lived key) - prefer SSO         WARN
+region                         ap-south-1                                     OK
+tool terraform                 1.15.6                                         OK
+tool docker-buildx             0.34.1                                         OK
+tool python3.12                3.12.13                                        OK
+tool uv                        0.12.2                                         OK
+tool node                      26.10.0                                        OK
+tool pnpm                      11.5.3                                         OK
+tool gh                        2.100.0                                        OK
+tool tflint                    0.66.0                                         OK
+tool checkov                   3.4.15                                         OK
+tool trivy                     0.74.0                                         OK
+tool gitleaks                  8.30.1                                         OK
+tool jq                        1.7.1                                          OK
+tool exiftool                  13.68                                          OK
+quota Fargate Spot vCPU resource c 8.0 vCPU (need 7)                              OK
+quota Fargate On-Demand vCPU resou 8.0 vCPU (need 7)                              OK
+terraform drift (dev)          none                                           OK
+ecs cluster uc15-dev           not created yet                                SKIP
+queue uc15-dev-backfill        empty                                          OK
+queue uc15-dev-backfill-dlq    empty                                          OK
+queue uc15-dev-live            empty                                          OK
+queue uc15-dev-live-dlq        empty                                          OK
+
+Preflight passed. Next unchecked task: 1.2 Preflight and region check — `tools/preflight.sh` written (`make preflight`); region service-availability evidence pending

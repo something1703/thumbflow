@@ -1,0 +1,9 @@
+
+Planning failed. Terraform encountered an error while generating this plan.
+
+
+Error: AWS account ID not allowed: 251929332238
+
+  with provider["registry.terraform.io/hashicorp/aws"],
+  on providers.tf line 1, in provider "aws":
+   1: provider "aws" {

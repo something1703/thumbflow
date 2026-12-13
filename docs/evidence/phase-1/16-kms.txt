@@ -1,0 +1,25 @@
+CUSTOMER	Enabled	arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e
+rotation: True
+{
+    "ServerSideEncryptionConfiguration": {
+        "Rules": [
+            {
+                "ApplyServerSideEncryptionByDefault": {
+                    "SSEAlgorithm": "aws:kms",
+                    "KMSMasterKeyID": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+                },
+                "BucketKeyEnabled": true,
+                "BlockedEncryptionTypes": {
+                    "EncryptionType": [
+                        "SSE-C"
+                    ]
+                }
+            }
+        ]
+    }
+}
+{
+    "Status": "ENABLED",
+    "SSEType": "KMS",
+    "KMSMasterKeyArn": "arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e"
+}

@@ -4,9 +4,9 @@ Single source of truth for where the build is. The agent updates this file at th
 
 ## Last session
 - Date: 2026-12-13
-- Done: read the whole kit + ESE_UseCases.xlsx (UC15 confirmed, rubric mapped). Preflight: tools installed (tflint, checkov, gitleaks, pre-commit, exiftool, Python 3.12). Phase 1 **code** complete and committed to `main`: scaffold + hooks, preflight.sh, bootstrap, stack + dev/staging roots, all 7 Phase 1 modules, terraform tests, `make status` v1. Offline gates green: validate (3 roots), tflint, checkov 244/0, `terraform test` 10/10 (mutation-checked), ruff/mypy --strict/pytest 3/3, gitleaks clean. Switched to committing directly to `main` (ADR-029).
-- Next: (1) human creates `/uc15/dev/secure/alert-email` SecureString; (2) human approves `make bootstrap`; (3) `backend.hcl` from bootstrap output → `make init plan up` (dev); (4) re-encrypt SecureString under the CMK, confirm SNS email; (5) run acceptance 1.13 + `/verify-phase 1`; (6) diagram v0 (1.14).
-- Open risks / questions for the human: AWS access is an IAM user with a long-lived key (`default` profile) — contradicts CLAUDE.md §6; fine for the rubric (no keys in the repo) but SSO is recommended. GitHub repo not created yet (needed for `github_repo` in bootstrap OIDC trust and for pushing).
+- Done: project named **Thumbflow**, public repo https://github.com/something1703/thumbflow (main pushed). Alert-email SecureString created (now on the CMK). Bootstrap applied (16; existing OIDC provider of another project reused read-only, ADR-030). Dev stack applied (91 resources, no NAT, no interface endpoints). `tools/verify_phase1.sh` run against AWS: criteria 01–12 and 14–21 pass, evidence in `docs/evidence/phase-1/`. Diagram v0 drawn.
+- Next: human confirms the SNS subscription email → rerun `tools/verify_phase1.sh 13` → `/verify-phase 1` → tag `v0.1.0` → Phase 2 (worker).
+- Open risks / questions for the human: (1) SNS email PendingConfirmation — no alarm/budget email until confirmed. (2) AWS access is an IAM user key (`default` profile), not SSO. (3) The GitHub OIDC provider belongs to another project (`EdgeVault-demo`); if it is deleted our CI roles break (ADR-030). (4) The live-DLQ alarm stays ALARM for a few minutes after the check; it must be OK before any deploy that watches it.
 
 ## Human inputs needed
 - [x] AWS account ID for `expected_account_id` — 251929332238 (in git-ignored tfvars)
@@ -37,20 +37,20 @@ Single source of truth for where the build is. The agent updates this file at th
 
 ## Phase 1 — Foundation · gate: ☐ · tag `v0.1.0`
 - [x] 1.1 Repo scaffold, tooling, first commit (C8) — `a405a2e`; pre-commit installed; trunk commits per ADR-029
-- [ ] 1.2 Preflight and region check — `tools/preflight.sh` written (`make preflight`); region service-availability evidence pending
-- [ ] 1.3 Bootstrap stack — human-approved apply (C3, C5) — code `5e36fa7` (checkov 87/0); **awaiting approval + github_repo**
-- [ ] 1.4 `infra/stack` + `envs/dev` + `envs/staging` (validate/plan only) (C3) — code `2833404`, both roots validate; plan needs state bucket
-- [ ] 1.5 Network: 2 AZs, public + private subnets, gateway endpoints, flow logs (C2) — code `4bb78c3`, not applied
-- [ ] 1.5a Security module: KMS key, Parameter Store, SecureString email (C5) — code `4bb78c3`, not applied
-- [ ] 1.6 Storage (originals SSE-KMS + Bucket Key) — code `93dd5e7`, not applied
-- [ ] 1.7 Messaging + S3 → SQS notification — code `93dd5e7`, not applied
-- [ ] 1.8 Metadata table (CMK) — code `486eeb0`, not applied
-- [ ] 1.9 ECR repositories — code `486eeb0`, not applied
-- [ ] 1.10 Observability baseline (SNS, budget, DLQ alarms) (C6, C7) — code `486eeb0`, not applied
+- [x] 1.2 Preflight and region check — `make preflight` passes; Fargate/Spot ACTIVE, ARM64, GuardDuty S3, Batch Ops, FIS stop-task available; quota 8 vCPU vs need 7 → `docs/evidence/phase-1/02a-region-check.txt`, `02b-preflight.txt`
+- [x] 1.3 Bootstrap stack — human-approved apply (C3, C5) — 16 added; state bucket `uc15-tfstate-<acct>`, roles uc15-gha-{plan,deploy,apply}; existing OIDC provider reused (ADR-030) → `docs/evidence/phase-1/bootstrap-outputs.json`, `14-ci-identity.txt`
+- [x] 1.4 `infra/stack` + `envs/dev` + `envs/staging` (validate/plan only) (C3) — dev applied (91 added), no drift; staging validates + plans, not applied → `docs/evidence/phase-1/01-no-drift.txt`, `20-staging-plan.txt`
+- [x] 1.5 Network: 2 AZs, public + private subnets, gateway endpoints, flow logs (C2) — 2+2 subnets in 1a/1b, flow logs ACTIVE (REJECT) → `docs/evidence/phase-1/19-network.txt`
+- [x] 1.5a Security module: KMS key, Parameter Store, SecureString email (C5) — CMK rotation on; 21 worker params; email SecureString on `alias/uc15-dev-data` → `docs/evidence/phase-1/16-kms.txt`, `17-parameter-store.txt`
+- [x] 1.6 Storage (originals SSE-KMS + Bucket Key) — BPA ×4, TLS deny, versioning, Bucket Key → `docs/evidence/phase-1/10-bucket-hardening.txt`
+- [x] 1.7 Messaging + S3 → SQS notification — test event seen + deleted; 4 d / 14 d / maxReceiveCount 3; SourceArn+SourceAccount → `docs/evidence/phase-1/04-s3-test-event.json`, `09-retention.txt`, `11-queue-policy.json`
+- [x] 1.8 Metadata table (CMK) — on-demand, stream, `by_run`, TTL, PITR, SSE KMS → `docs/evidence/phase-1/12-table-shape.txt`
+- [x] 1.9 ECR repositories — `uc15-dev/worker`, `uc15-dev/loadgen` (immutable, scan on push) applied
+- [ ] 1.10 Observability baseline (SNS, budget, DLQ alarms) (C6, C7) — budget + 3 alarms applied, DLQ alarm fired OK→ALARM; **SNS email awaiting human confirmation** → `docs/evidence/phase-1/13-cost-guard.txt`
 - [x] 1.11 Terraform tests — `make test-tf`: messaging 5/5, storage 5/5 (mock provider; mutations caught)
-- [ ] 1.12 `make status` v1 — code + tests `6171e1d` (pytest 3/3); real-AWS output pending apply
-- [ ] 1.13 Event path verified on AWS —
-- [ ] 1.14 Architecture diagram v0 (C1) —
+- [x] 1.12 `make status` v1 — 4 queues + 3 alarms against real AWS → `docs/evidence/phase-1/15-make-status.txt`
+- [x] 1.13 Event path verified on AWS — `tools/verify_phase1.sh`: 1 record/upload with key+size+versionId, prefix filter, `a+b%2Bc.jpg` decodes, DLQ after 3 receives + alarm → `docs/evidence/phase-1/05`–`08`
+- [x] 1.14 Architecture diagram v0 (C1) — `docs/architecture.svg`
 - [ ] Gate: `/verify-phase 1` all PASS → `docs/evidence/phase-1/SUMMARY.md`
 
 ## Phase 2 — Worker and autoscaling · gate: ☐ · tag `v0.2.0`
@@ -126,4 +126,6 @@ Single source of truth for where the build is. The agent updates this file at th
 - 2026-12-13 — Commit directly to `main` instead of branch + PR per task (human request) → ADR-029; CONTRIBUTING.md and CLAUDE.md §5/§7 updated.
 - 2026-12-13 — AWS provider 6.x deprecates GSI `hash_key`/`range_key`; `by_run` uses `key_schema` blocks (same index shape as architecture §6).
 - 2026-12-13 — Env backends take the bucket from a git-ignored `backend.hcl` (from bootstrap output) so `backend.tf` holds no account-specific name.
+- 2026-12-13 — The account already had a GitHub OIDC provider owned by another project (`Project=EdgeVault-demo`); bootstrap references it read-only via `existing_oidc_provider_arn` → ADR-030.
+- 2026-12-13 — Project named **Thumbflow**; public repo https://github.com/something1703/thumbflow.
 - 2026-12-13 — Budget notifications go through the CMK-encrypted SNS topic (key policy grants budgets/cloudwatch/events) — the Phase 1 pitfall's "SNS with a policy" option.

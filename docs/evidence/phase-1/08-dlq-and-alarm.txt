@@ -1,0 +1,9 @@
+sent d9d7f329-845c-4021-b8e0-9858667c9cb3 to live
+receive 1: count=1
+receive 2: count=2
+receive 3: count=3
+receive 4: <nothing - moved to DLQ>
+DLQ receive: {"MessageId":"d9d7f329-845c-4021-b8e0-9858667c9cb3","Body":"{\"phase1\":\"dlq-check\"}","count":"4"}
+2026-12-13T20:22:56.253000+05:30	Alarm updated from OK to ALARM
+2026-12-13T20:14:56.254000+05:30	Alarm updated from INSUFFICIENT_DATA to OK
+deleted from DLQ

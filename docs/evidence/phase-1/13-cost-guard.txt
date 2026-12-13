@@ -1,0 +1,44 @@
+[
+    {
+        "BudgetName": "uc15-dev-monthly",
+        "BudgetLimit": {
+            "Amount": "25.0",
+            "Unit": "USD"
+        },
+        "CostTypes": {
+            "IncludeTax": true,
+            "IncludeSubscription": true,
+            "UseBlended": false,
+            "IncludeRefund": true,
+            "IncludeCredit": true,
+            "IncludeUpfront": true,
+            "IncludeRecurring": true,
+            "IncludeOtherSubscription": true,
+            "IncludeSupport": true,
+            "IncludeDiscount": true,
+            "UseAmortized": false
+        },
+        "TimeUnit": "MONTHLY",
+        "TimePeriod": {
+            "Start": "2026-12-01T05:30:00+05:30",
+            "End": "2087-06-15T05:30:00+05:30"
+        },
+        "CalculatedSpend": {
+            "ActualSpend": {
+                "Amount": "0.0",
+                "Unit": "USD"
+            },
+            "ForecastedSpend": {
+                "Amount": "404.226",
+                "Unit": "USD"
+            }
+        },
+        "BudgetType": "COST",
+        "LastUpdatedTime": "2026-12-13T20:14:12.359000+05:30",
+        "HealthStatus": {
+            "Status": "HEALTHY",
+            "LastUpdatedTime": "2026-12-13T20:14:04.671000+05:30"
+        }
+    }
+]
+email	PendingConfirmation

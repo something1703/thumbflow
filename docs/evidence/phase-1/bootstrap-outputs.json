@@ -1,0 +1,32 @@
+{
+  "apply_role_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:iam::251929332238:role/uc15-gha-apply"
+  },
+  "deploy_role_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:iam::251929332238:role/uc15-gha-deploy"
+  },
+  "oidc_provider_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:iam::251929332238:oidc-provider/token.actions.githubusercontent.com"
+  },
+  "plan_role_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:iam::251929332238:role/uc15-gha-plan"
+  },
+  "region": {
+    "sensitive": false,
+    "type": "string",
+    "value": "ap-south-1"
+  },
+  "state_bucket": {
+    "sensitive": false,
+    "type": "string",
+    "value": "uc15-tfstate-251929332238"
+  }
+}

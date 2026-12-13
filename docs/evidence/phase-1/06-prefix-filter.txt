@@ -1,0 +1,2 @@
+uploaded s3://uc15-dev-originals-251929332238/other/x.jpg; receive (20 s wait) returned:
+<nothing>

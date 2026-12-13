@@ -1,0 +1,49 @@
+terraform fmt -check -recursive infra
+== validate infra/bootstrap
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+== validate infra/envs/dev
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+== validate infra/envs/staging
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+tflint --init >/dev/null && tflint --recursive --config "/Users/rudraveersinghrathore/Desktop/uc15-thumbnail-pipeline/.tflint.hcl"
+checkov -d infra --framework terraform --quiet --compact --skip-download --skip-path '\.terraform'
+terraform scan results:
+
+Passed checks: 244, Failed checks: 0, Skipped checks: 57
+
+
+uv run --project tools --python 3.12 ruff check tools
+All checks passed!
+uv run --project tools --python 3.12 ruff format --check tools
+2 files already formatted
+uv run --project tools --python 3.12 mypy --strict tools/status.py
+Success: no issues found in 1 source file
+== terraform test modules/messaging
+tests/messaging.tftest.hcl... [37min progress[0m
+[0m  run "queues_and_redrive"... [32mpass[0m[0m
+  run "gate_off_s3_notifies_live_queue_for_uploads_only"... [32mpass[0m[0m
+  run "queue_policy_is_confused_deputy_safe"... [32mpass[0m[0m
+  run "gate_on_routes_through_eventbridge"... [32mpass[0m[0m
+  run "dlq_retention_must_exceed_source"... [32mpass[0m[0m
+tests/messaging.tftest.hcl... [37mtearing down[0m
+[0mtests/messaging.tftest.hcl... [32mpass[0m[0m
+
+[32mSuccess![0m[0m 5 passed, 0 failed.
+== terraform test modules/storage
+tests/storage.tftest.hcl... [37min progress[0m
+[0m  run "four_buckets_named_per_convention"... [32mpass[0m[0m
+  run "block_public_access_on_every_bucket"... [32mpass[0m[0m
+  run "encryption_kms_on_originals_sse_s3_elsewhere"... [32mpass[0m[0m
+  run "versioning_and_lifecycle"... [32mpass[0m[0m
+  run "tls_only_policy_on_every_bucket"... [32mpass[0m[0m
+tests/storage.tftest.hcl... [37mtearing down[0m
+[0mtests/storage.tftest.hcl... [32mpass[0m[0m
+
+[32mSuccess![0m[0m 5 passed, 0 failed.
+uv run --project tools --python 3.12 pytest -q tools/tests
+...                                                                      [100%]
+3 passed in 0.68s
+exit code: 0

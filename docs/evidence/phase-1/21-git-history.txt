@@ -1,0 +1,17 @@
+* 4162f31 (HEAD -> main, origin/main) docs: name the project Thumbflow
+* 2e48b1d docs: record Phase 1 code status in PROGRESS
+* 6171e1d feat(tools): add make status v1
+* 2833404 infra(infra): add stack module and dev/staging roots
+* 486eeb0 infra(infra): add metadata, ECR and observability modules
+* 93dd5e7 infra(infra): add storage and messaging modules with terraform tests
+* 4bb78c3 infra(infra): add security and network modules
+* a7494e8 docs: commit directly to main (ADR-029)
+*   0afb0cf Merge branch 'infra/p1-2-preflight-bootstrap'
+|\
+| * 5e36fa7 infra(infra): add preflight script and bootstrap stack
+|/
+*   ece8732 Merge branch 'chore/p1-1-scaffold'
+|\
+| * a405a2e chore: scaffold repository layout and tooling
+|/
+* 6c4aac2 chore: add project specification

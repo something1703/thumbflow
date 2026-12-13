@@ -1,0 +1,16 @@
+# Region availability, ap-south-1 — 2026-12-13T14:58:44Z
+== Fargate Spot + ARM64: capacity providers are built in; runtime platform accepted by register (dry describe of providers)
+FARGATE	ACTIVE
+FARGATE_SPOT	ACTIVE
+/aws/service/ecs/optimized-ami/amazon-linux-2023/arm64/al2023-ami-ecs-hvm-2023.0.20250403-kernel-6.1-arm64
+== GuardDuty Malware Protection for S3
+0
+API available (0 plans = none created yet)
+== S3 Batch Operations
+0
+API available
+== FIS
+aws:ecs:stop-task	aws:ecs:task-cpu-stress
+== Service quotas (Fargate On-Demand / Spot vCPU)
+Fargate On-Demand vCPU resource count	8.0
+Fargate Spot vCPU resource count	8.0

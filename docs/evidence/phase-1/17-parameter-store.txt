@@ -1,0 +1,22 @@
+/uc15/dev/worker/IMAGE_ENGINE	String
+/uc15/dev/worker/LOG_LEVEL	String
+/uc15/dev/worker/MAX_BYTES	String
+/uc15/dev/worker/METRICS_NAMESPACE	String
+/uc15/dev/worker/PROTECTION_MINUTES	String
+/uc15/dev/worker/RECEIVE_BATCH	String
+/uc15/dev/worker/SPEC_VERSION	String
+/uc15/dev/worker/VIPS_BLOCK_UNTRUSTED	String
+/uc15/dev/worker/VIPS_CONCURRENCY	String
+/uc15/dev/worker/VISIBILITY_TIMEOUT_S	String
+/uc15/dev/worker/CHAOS_HOOKS	String
+/uc15/dev/worker/HEARTBEAT_S	String
+/uc15/dev/worker/MAX_PIXELS	String
+/uc15/dev/worker/ORIGINALS_BUCKET	String
+/uc15/dev/worker/RECEIVE_WAIT_S	String
+/uc15/dev/worker/SHUTDOWN_GRACE_S	String
+/uc15/dev/worker/TABLE_NAME	String
+/uc15/dev/worker/THUMBNAILS_BUCKET	String
+/uc15/dev/worker/WORKER_CONCURRENCY	String
+/uc15/dev/worker/backfill/QUEUE_URL	String
+/uc15/dev/worker/live/QUEUE_URL	String
+/uc15/dev/secure/alert-email	SecureString	alias/uc15-dev-data

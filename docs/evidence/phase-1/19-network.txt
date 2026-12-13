@@ -1,0 +1,8 @@
+private	ap-south-1a	10.40.128.0/20	subnet-02c61f9af87a7ce60
+private	ap-south-1b	10.40.144.0/20	subnet-0240aea4fffad0483
+public	ap-south-1a	10.40.0.0/20	subnet-070b6cd0a298f4fdc
+public	ap-south-1b	10.40.16.0/20	subnet-0a068ceeb02476861
+None	10.40.0.0/16
+uc15-dev-public	10.40.0.0/16,0.0.0.0/0
+uc15-dev-private	10.40.0.0/16
+ACTIVE	REJECT	/uc15/dev/vpc-flow-logs

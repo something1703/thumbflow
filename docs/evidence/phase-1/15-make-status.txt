@@ -1,0 +1,12 @@
+UC15 status · env dev · 2026-12-13 20:26:30 IST
+
+  QUEUE                              VISIBLE  IN FLIGHT    DELAYED
+  uc15-dev-live                            0          0          0
+  uc15-dev-live-dlq                        0          0          0
+  uc15-dev-backfill                        0          0          0
+  uc15-dev-backfill-dlq                    0          0          0
+
+  ALARM                            STATE              UPDATED
+  uc15-dev-backfill-dlq-not-empty  OK                 2026-12-13 20:14:28
+! uc15-dev-live-dlq-not-empty      ALARM              2026-12-13 20:22:56
+  uc15-dev-live-oldest-age         OK                 2026-12-13 20:15:54

@@ -1,0 +1,5 @@
+Success! The configuration is valid.
+
+Plan: 102 to add, 0 to change, 0 to destroy.
+== diff of env roots (only env name may differ)
+main.tf identical
