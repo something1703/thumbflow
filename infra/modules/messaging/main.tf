@@ -46,6 +46,12 @@ resource "aws_sqs_queue_redrive_allow_policy" "dlq" {
 
 # Live queue: S3 may send only for our bucket in our account (confused-deputy guard).
 data "aws_iam_policy_document" "live" {
+  # Gate on: modules/malware_gate lets only its scan-result rule send (events.amazonaws.com + aws:SourceArn).
+  # Merged as a JSON source document so callers can pass plain policy-JSON statement objects.
+  source_policy_documents = length(var.extra_live_queue_policy_statements) > 0 ? [
+    jsonencode({ Version = "2012-10-17", Statement = var.extra_live_queue_policy_statements })
+  ] : []
+
   statement {
     sid       = "AllowOriginalsBucketNotifications"
     actions   = ["sqs:SendMessage"]

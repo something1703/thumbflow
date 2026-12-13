@@ -68,10 +68,10 @@ module "security" {
   # Worker roles use the key via S3/DynamoDB/SSM only (ADR-024); named in the key policy as well as their IAM policy.
   # Reference each output explicitly: iterating the whole module object would make the key depend on the task
   # definition (which needs the key) and create a cycle.
-  key_user_role_arns = [
+  key_user_role_arns = concat([
     module.worker_service["live"].task_role_arn, module.worker_service["live"].execution_role_arn,
     module.worker_service["backfill"].task_role_arn, module.worker_service["backfill"].execution_role_arn,
-  ]
+  ], [module.upload_api.role_arn], module.malware_gate.kms_key_user_role_arns, module.realtime.kms_key_user_role_arns)
 }
 
 module "network" {
@@ -93,6 +93,12 @@ module "storage" {
   account_id    = local.account_id
   kms_key_arn   = module.security.kms_key_arn
   force_destroy = var.force_destroy
+
+  # CloudFront reads site/, t/ and runs/ through OAC; with the gate on, originals deny reads of unscanned objects.
+  cloudfront_distribution_arn = module.delivery.distribution_arn
+  additional_policy_json = length(module.malware_gate.bucket_policy_statements) == 0 ? {} : {
+    originals = jsonencode({ Version = "2012-10-17", Statement = module.malware_gate.bucket_policy_statements })
+  }
 }
 
 module "messaging" {
@@ -103,6 +109,8 @@ module "messaging" {
   originals_bucket_id  = module.storage.originals_bucket_id
   originals_bucket_arn = module.storage.originals_bucket_arn
   malware_gate         = var.malware_gate
+
+  extra_live_queue_policy_statements = module.malware_gate.queue_policy_statements
 }
 
 module "metadata" {
@@ -198,6 +206,21 @@ resource "aws_ssm_parameter" "ci_outputs" {
     dlq_urls            = module.messaging.dlq_urls
     alerts_topic_arn    = module.observability.alerts_topic_arn
     dashboard_name      = module.observability.dashboard_name
+    distribution_id     = module.delivery.distribution_id
+    cdn_base_url        = module.delivery.base_url
+    api_endpoint        = module.upload_api.api_endpoint
+    websocket_url       = module.realtime.websocket_url
+    backfill = {
+      function_arn   = module.backfill.function_arn
+      batch_role_arn = module.backfill.batch_role_arn
+      batch_prefix   = module.backfill.batch_prefix
+    }
+    upload_api = {
+      function_name    = module.upload_api.function_name
+      alias_name       = module.upload_api.alias_name
+      codedeploy_app   = module.upload_api.codedeploy_app
+      deployment_group = module.upload_api.deployment_group
+    }
     worker_services = { for lane, w in module.worker_service : lane => {
       service_name     = w.service_name
       task_family      = w.task_family

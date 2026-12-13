@@ -30,3 +30,8 @@ output "query_names" {
   description = "Saved Logs Insights queries."
   value       = [for q in aws_cloudwatch_query_definition.this : q.name]
 }
+
+output "live_oldest_age_alarm_arn" {
+  description = "Live oldest-message-age alarm: the FIS experiment's stop condition (workers not keeping up)."
+  value       = aws_cloudwatch_metric_alarm.live_oldest_age.arn
+}

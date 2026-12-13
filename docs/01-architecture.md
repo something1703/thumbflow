@@ -33,7 +33,7 @@ flowchart LR
 | Account guard | provider `allowed_account_ids = [var.expected_account_id]` |
 | Log retention | 14 days for every log group |
 | Encryption at rest | Customer-managed KMS key `alias/uc15-<env>-data` (rotation on) for the **originals** bucket (with S3 Bucket Key), the **images** table and **SecureString** parameters. SSE-S3 for CloudFront-served buckets (thumbnails, site, runs). SSE-SQS for queues. See §4a and ADR-024. |
-| Encryption in transit | TLS everywhere: bucket policies deny non-TLS, CloudFront `redirect-to-https` with TLSv1.2_2021 minimum, AWS SDK endpoints are HTTPS only, API Gateway HTTPS/WSS only. |
+| Encryption in transit | TLS everywhere: bucket policies deny non-TLS, CloudFront `redirect-to-https` + HSTS (default certificate, so CloudFront negotiates from TLSv1; TLSv1.2_2021 needs a custom domain — ADR-035), AWS SDK endpoints are HTTPS only, API Gateway HTTPS/WSS only. |
 | Environments | `dev` (working) and `staging` (parity proof) — same modules, different `tfvars` (§19, ADR-027). Names use `${project}-${env}`. |
 
 ## 3. Network (`modules/network`)

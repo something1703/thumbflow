@@ -5,6 +5,13 @@ locals {
     site       = { kms = false, versioned = false }
     runs       = { kms = false, versioned = false }
   }
+
+  # Object-key patterns CloudFront may read per bucket (02-contracts §2; behaviours in architecture §12).
+  cloudfront_read_paths = {
+    site       = "*"
+    thumbnails = "t/*"
+    runs       = "runs/*"
+  }
 }
 
 resource "aws_s3_bucket" "this" {
@@ -111,6 +118,28 @@ data "aws_iam_policy_document" "bucket" {
 
   source_policy_documents = compact([lookup(var.additional_policy_json, each.key, "")])
 
+  # CloudFront OAC read (architecture §12): only the paths the distribution serves, only from that distribution.
+  dynamic "statement" {
+    for_each = var.cloudfront_distribution_arn != null && contains(keys(local.cloudfront_read_paths), each.key) ? [local.cloudfront_read_paths[each.key]] : []
+    content {
+      sid       = "AllowCloudFrontOACRead"
+      effect    = "Allow"
+      actions   = ["s3:GetObject"]
+      resources = ["${each.value.arn}/${statement.value}"]
+
+      principals {
+        type        = "Service"
+        identifiers = ["cloudfront.amazonaws.com"]
+      }
+
+      condition {
+        test     = "StringEquals"
+        variable = "AWS:SourceArn"
+        values   = [var.cloudfront_distribution_arn]
+      }
+    }
+  }
+
   statement {
     sid       = "DenyInsecureTransport"
     effect    = "Deny"
@@ -138,11 +167,12 @@ resource "aws_s3_bucket_policy" "this" {
   depends_on = [aws_s3_bucket_public_access_block.this]
 }
 
-# Placeholder so the site bucket is not empty; Phase 4 writes the real contract (02-contracts §12).
-resource "aws_s3_object" "site_config" {
-  bucket        = aws_s3_bucket.this["site"].id
-  key           = "config.json"
-  content       = jsonencode({ placeholder = true })
-  content_type  = "application/json"
-  cache_control = "no-cache"
+# config.json moved to the delivery module (Phase 4, 02-contracts §12). Forget the Phase 1 placeholder without
+# deleting the object: the delivery module overwrites the same key in the same apply.
+removed {
+  from = aws_s3_object.site_config
+
+  lifecycle {
+    destroy = false
+  }
 }

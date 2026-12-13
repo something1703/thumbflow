@@ -52,3 +52,14 @@ variable "max_receive_count" {
     error_message = "max_receive_count must be 1-1000."
   }
 }
+
+variable "extra_live_queue_policy_statements" {
+  description = "Extra statements for the live queue policy, as policy-JSON objects (Sid, Effect, Principal, Action, Resource, Condition). The stack passes module.malware_gate.queue_policy_statements: events.amazonaws.com may SendMessage only from the scan-result rule. Empty (default) = S3 is the only sender."
+  type        = any
+  default     = []
+
+  validation {
+    condition     = can(length(var.extra_live_queue_policy_statements)) && alltrue([for s in var.extra_live_queue_policy_statements : can(s.Sid) && can(s.Effect) && can(s.Action)])
+    error_message = "extra_live_queue_policy_statements must be a list of policy-JSON statement objects, each with at least Sid, Effect and Action."
+  }
+}

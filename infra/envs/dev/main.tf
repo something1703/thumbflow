@@ -10,6 +10,8 @@ module "stack" {
   malware_gate       = var.malware_gate
   scaling_mode       = var.scaling_mode
   chaos_hooks        = var.chaos_hooks
+  cdn_distribution   = var.cdn_distribution
+  extra_cors_origins = var.extra_cors_origins
   max_tasks_live     = var.max_tasks_live
   max_tasks_backfill = var.max_tasks_backfill
   monthly_budget_usd = var.monthly_budget_usd

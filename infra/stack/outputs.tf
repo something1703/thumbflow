@@ -103,3 +103,27 @@ output "dashboard_name" {
   description = "CloudWatch dashboard."
   value       = module.observability.dashboard_name
 }
+
+output "backfill" {
+  description = "Backfill feeder for tools/backfill_manifest.py."
+  value = {
+    function_arn   = module.backfill.function_arn
+    batch_role_arn = module.backfill.batch_role_arn
+    batch_prefix   = module.backfill.batch_prefix
+  }
+}
+
+output "api_endpoint" {
+  description = "Upload API base URL (direct, without CloudFront)."
+  value       = module.upload_api.api_endpoint
+}
+
+output "websocket_url" {
+  description = "Realtime WebSocket URL."
+  value       = module.realtime.websocket_url
+}
+
+output "chaos_template_id" {
+  description = "FIS experiment template id (null unless chaos_hooks)."
+  value       = module.chaos.experiment_template_id
+}

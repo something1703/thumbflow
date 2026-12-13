@@ -150,3 +150,15 @@ variable "slo_p95_ms" {
     error_message = "slo_p95_ms must be at least 1000 ms."
   }
 }
+
+variable "cdn_distribution" {
+  description = "Create the CloudFront distribution. False until AWS verifies the account for CloudFront (ADR-035)."
+  type        = bool
+  default     = true
+}
+
+variable "extra_cors_origins" {
+  description = "Extra browser origins allowed to POST uploads to originals (local UI while the distribution is off)."
+  type        = list(string)
+  default     = []
+}

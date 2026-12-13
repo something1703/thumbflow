@@ -100,3 +100,58 @@ run "tls_only_policy_on_every_bucket" {
     error_message = "Every bucket policy must deny aws:SecureTransport = false."
   }
 }
+
+run "no_cloudfront_grant_by_default" {
+  command = apply
+
+  assert {
+    condition = alltrue([
+      for d in data.aws_iam_policy_document.bucket : alltrue([for s in d.statement : s.sid != "AllowCloudFrontOACRead"])
+    ])
+    error_message = "Without a distribution ARN no bucket may grant CloudFront access."
+  }
+}
+
+run "cloudfront_oac_grant_scoped_to_served_paths" {
+  command = apply
+
+  variables {
+    cloudfront_distribution_arn = "arn:aws:cloudfront::123456789012:distribution/EDFDVBD6EXAMPLE"
+  }
+
+  assert {
+    condition     = alltrue([for s in data.aws_iam_policy_document.bucket["originals"].statement : s.sid != "AllowCloudFrontOACRead"])
+    error_message = "Originals must never be readable by CloudFront."
+  }
+
+  assert {
+    condition = alltrue([
+      for k, path in { site = "*", thumbnails = "t/*", runs = "runs/*" } : anytrue([
+        for s in data.aws_iam_policy_document.bucket[k].statement :
+        s.sid == "AllowCloudFrontOACRead" && s.effect == "Allow"
+        && length(s.actions) == 1 && contains(s.actions, "s3:GetObject")
+        && length(s.resources) == 1 && contains(s.resources, "${aws_s3_bucket.this[k].arn}/${path}")
+        && anytrue([for p in s.principals : p.type == "Service" && contains(p.identifiers, "cloudfront.amazonaws.com")])
+        && anytrue([for c in s.condition : c.test == "StringEquals" && c.variable == "AWS:SourceArn" && length(c.values) == 1 && contains(c.values, "arn:aws:cloudfront::123456789012:distribution/EDFDVBD6EXAMPLE")])
+      ])
+    ])
+    error_message = "site (*), thumbnails (t/*) and runs (runs/*) must allow s3:GetObject to cloudfront.amazonaws.com only from this distribution."
+  }
+
+  assert {
+    condition = alltrue([
+      for d in data.aws_iam_policy_document.bucket : anytrue([for s in d.statement : s.sid == "DenyInsecureTransport"])
+    ])
+    error_message = "The TLS-only statement must stay on every bucket when the CloudFront grant is added."
+  }
+}
+
+run "rejects_non_distribution_arn" {
+  command = plan
+
+  variables {
+    cloudfront_distribution_arn = "arn:aws:s3:::not-a-distribution"
+  }
+
+  expect_failures = [var.cloudfront_distribution_arn]
+}

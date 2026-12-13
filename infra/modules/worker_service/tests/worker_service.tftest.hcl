@@ -37,15 +37,15 @@ run "scale_out_steps_match_architecture" {
   command = plan
 
   assert {
-    condition     = toset([for s in aws_appautoscaling_policy.scale_out.step_scaling_policy_configuration[0].step_adjustment : "${s.metric_interval_lower_bound}..${s.metric_interval_upper_bound == null ? "inf" : s.metric_interval_upper_bound}:${s.scaling_adjustment}"]) == toset(["0..50:1", "50..200:2", "200..1000:4", "1000..inf:8"])
+    condition     = toset([for s in aws_appautoscaling_policy.scale_out[0].step_scaling_policy_configuration[0].step_adjustment : "${s.metric_interval_lower_bound}..${s.metric_interval_upper_bound == null ? "inf" : s.metric_interval_upper_bound}:${s.scaling_adjustment}"]) == toset(["0..50:1", "50..200:2", "200..1000:4", "1000..inf:8"])
     error_message = "scale-out steps must be [0,50)+1 [50,200)+2 [200,1000)+4 [1000,inf)+8 relative to threshold 0"
   }
   assert {
-    condition     = aws_appautoscaling_policy.scale_out.step_scaling_policy_configuration[0].adjustment_type == "ChangeInCapacity" && aws_appautoscaling_policy.scale_out.step_scaling_policy_configuration[0].cooldown == 60
+    condition     = aws_appautoscaling_policy.scale_out[0].step_scaling_policy_configuration[0].adjustment_type == "ChangeInCapacity" && aws_appautoscaling_policy.scale_out[0].step_scaling_policy_configuration[0].cooldown == 60
     error_message = "scale-out must be ChangeInCapacity with a 60 s cooldown"
   }
   assert {
-    condition     = aws_cloudwatch_metric_alarm.visible.metric_name == "ApproximateNumberOfMessagesVisible" && aws_cloudwatch_metric_alarm.visible.comparison_operator == "GreaterThanThreshold" && aws_cloudwatch_metric_alarm.visible.threshold == 0 && aws_cloudwatch_metric_alarm.visible.statistic == "Maximum" && aws_cloudwatch_metric_alarm.visible.period == 60
+    condition     = aws_cloudwatch_metric_alarm.visible[0].metric_name == "ApproximateNumberOfMessagesVisible" && aws_cloudwatch_metric_alarm.visible[0].comparison_operator == "GreaterThanThreshold" && aws_cloudwatch_metric_alarm.visible[0].threshold == 0 && aws_cloudwatch_metric_alarm.visible[0].statistic == "Maximum" && aws_cloudwatch_metric_alarm.visible[0].period == 60
     error_message = "scale-out alarm: Maximum of ApproximateNumberOfMessagesVisible > 0 over 60 s"
   }
 }
@@ -54,19 +54,19 @@ run "scale_in_to_zero_on_drained_backlog" {
   command = plan
 
   assert {
-    condition     = aws_appautoscaling_policy.scale_in.step_scaling_policy_configuration[0].adjustment_type == "ExactCapacity" && alltrue([for st in aws_appautoscaling_policy.scale_in.step_scaling_policy_configuration[0].step_adjustment : st.scaling_adjustment == 0])
+    condition     = aws_appautoscaling_policy.scale_in[0].step_scaling_policy_configuration[0].adjustment_type == "ExactCapacity" && alltrue([for st in aws_appautoscaling_policy.scale_in[0].step_scaling_policy_configuration[0].step_adjustment : st.scaling_adjustment == 0])
     error_message = "scale-in must set ExactCapacity 0"
   }
   assert {
-    condition     = toset([for st in aws_appautoscaling_policy.scale_in.step_scaling_policy_configuration[0].step_adjustment : "${st.metric_interval_lower_bound == null ? "-inf" : st.metric_interval_lower_bound}..${st.metric_interval_upper_bound == null ? "inf" : st.metric_interval_upper_bound}"]) == toset(["-inf..1", "1..inf"])
+    condition     = toset([for st in aws_appautoscaling_policy.scale_in[0].step_scaling_policy_configuration[0].step_adjustment : "${st.metric_interval_lower_bound == null ? "-inf" : st.metric_interval_lower_bound}..${st.metric_interval_upper_bound == null ? "inf" : st.metric_interval_upper_bound}"]) == toset(["-inf..1", "1..inf"])
     error_message = "scale-in steps must cover the whole line so a difference of exactly 0 (backlog 0) matches"
   }
   assert {
-    condition     = aws_cloudwatch_metric_alarm.drained.evaluation_periods == 3 && aws_cloudwatch_metric_alarm.drained.datapoints_to_alarm == 3 && aws_cloudwatch_metric_alarm.drained.comparison_operator == "LessThanOrEqualToThreshold"
+    condition     = aws_cloudwatch_metric_alarm.drained[0].evaluation_periods == 3 && aws_cloudwatch_metric_alarm.drained[0].datapoints_to_alarm == 3 && aws_cloudwatch_metric_alarm.drained[0].comparison_operator == "LessThanOrEqualToThreshold"
     error_message = "scale-in alarm: 3 of 3 minutes at <= 0"
   }
   assert {
-    condition     = one([for q in aws_cloudwatch_metric_alarm.drained.metric_query : q.expression if q.return_data == true]) == "visible + in_flight + FILL(sent, 0)"
+    condition     = one([for q in aws_cloudwatch_metric_alarm.drained[0].metric_query : q.expression if q.return_data == true]) == "visible + in_flight + FILL(sent, 0)"
     error_message = "scale-in must watch visible + in-flight + sent, not visible alone (ADR-034)"
   }
   assert {
@@ -121,12 +121,110 @@ run "latest_tag_refused" {
   expect_failures = [var.image_uri]
 }
 
-run "backlog_mode_not_yet" {
+run "step_mode_has_no_backlog_resources" {
+  command = plan
+
+  assert {
+    condition     = length(aws_appautoscaling_policy.backlog_per_task) == 0 && length(aws_appautoscaling_policy.scale_from_zero) == 0 && length(aws_cloudwatch_metric_alarm.from_zero) == 0
+    error_message = "step_visible must not create backlog_per_task policies or alarms"
+  }
+  assert {
+    condition     = output.scaling_alarm_names == { out = "uc15-test-live-visible", in = "uc15-test-live-drained" } && toset(output.scaling_policy_names) == toset(["uc15-test-worker-live-scale-out", "uc15-test-worker-live-scale-in"])
+    error_message = "step_visible outputs: visible / drained alarms and the two step policies"
+  }
+}
+
+run "backlog_mode_target_tracking" {
   command = plan
   variables {
     scaling_mode = "backlog_per_task"
   }
-  expect_failures = [aws_appautoscaling_target.this]
+
+  assert {
+    condition     = length(aws_appautoscaling_policy.scale_out) == 0 && length(aws_appautoscaling_policy.scale_in) == 0 && length(aws_cloudwatch_metric_alarm.visible) == 0 && length(aws_cloudwatch_metric_alarm.drained) == 0
+    error_message = "backlog_per_task must not keep any step_visible policy or alarm (no orphans after a switch)"
+  }
+  assert {
+    condition     = aws_appautoscaling_policy.backlog_per_task[0].policy_type == "TargetTrackingScaling" && aws_appautoscaling_policy.backlog_per_task[0].target_tracking_scaling_policy_configuration[0].target_value == 120
+    error_message = "target tracking with the default target of 120 messages per task"
+  }
+  assert {
+    condition     = one([for m in aws_appautoscaling_policy.backlog_per_task[0].target_tracking_scaling_policy_configuration[0].customized_metric_specification[0].metrics : m.expression if m.return_data]) == "m1 / m2"
+    error_message = "only e1 = m1 / m2 returns data"
+  }
+  assert {
+    condition     = one([for m in aws_appautoscaling_policy.backlog_per_task[0].target_tracking_scaling_policy_configuration[0].customized_metric_specification[0].metrics : m.metric_stat[0].metric[0].metric_name if m.id == "m1"]) == "ApproximateNumberOfMessagesVisible"
+    error_message = "m1 must be the queue's visible messages"
+  }
+  assert {
+    condition     = one([for m in aws_appautoscaling_policy.backlog_per_task[0].target_tracking_scaling_policy_configuration[0].customized_metric_specification[0].metrics : "${m.metric_stat[0].metric[0].namespace}/${m.metric_stat[0].metric[0].metric_name}" if m.id == "m2"]) == "ECS/ContainerInsights/RunningTaskCount"
+    error_message = "m2 must be Container Insights RunningTaskCount"
+  }
+  assert {
+    condition     = toset([for d in one([for m in aws_appautoscaling_policy.backlog_per_task[0].target_tracking_scaling_policy_configuration[0].customized_metric_specification[0].metrics : m.metric_stat[0].metric[0].dimensions if m.id == "m2"]) : "${d.name}=${d.value}"]) == toset(["ClusterName=uc15-test", "ServiceName=uc15-test-worker-live"])
+    error_message = "m2 dimensions: this cluster and this service"
+  }
+}
+
+run "backlog_mode_leaves_zero_with_one_step" {
+  command = plan
+  variables {
+    scaling_mode = "backlog_per_task"
+  }
+
+  assert {
+    condition     = aws_appautoscaling_policy.scale_from_zero[0].step_scaling_policy_configuration[0].adjustment_type == "ExactCapacity" && length(aws_appautoscaling_policy.scale_from_zero[0].step_scaling_policy_configuration[0].step_adjustment) == 1
+    error_message = "0 -> 1 is a single ExactCapacity step"
+  }
+  assert {
+    condition     = alltrue([for st in aws_appautoscaling_policy.scale_from_zero[0].step_scaling_policy_configuration[0].step_adjustment : st.metric_interval_lower_bound == "0" && st.metric_interval_upper_bound == null && st.scaling_adjustment == 1])
+    error_message = "single step [0, inf) -> ExactCapacity 1"
+  }
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.from_zero[0].alarm_name == "uc15-test-live-from-zero" && aws_cloudwatch_metric_alarm.from_zero[0].comparison_operator == "GreaterThanThreshold" && aws_cloudwatch_metric_alarm.from_zero[0].threshold == 0
+    error_message = "0 -> 1 alarm fires when the guard expression is > 0"
+  }
+  assert {
+    condition     = one([for q in aws_cloudwatch_metric_alarm.from_zero[0].metric_query : q.expression if q.return_data == true]) == "IF(visible > 0 AND FILL(running, 0) == 0, 1, 0)"
+    error_message = "0 -> 1 alarm must only breach with a backlog and no running task (else ExactCapacity 1 fights target tracking)"
+  }
+  assert {
+    condition     = output.scaling_alarm_names.out == "uc15-test-live-from-zero" && toset(output.scaling_policy_names) == toset(["uc15-test-worker-live-backlog-per-task", "uc15-test-worker-live-scale-from-zero"])
+    error_message = "backlog_per_task outputs: the 0 -> 1 alarm and exactly two policies"
+  }
+  assert {
+    condition     = aws_appautoscaling_target.this.min_capacity == 0 && aws_appautoscaling_target.this.max_capacity == 10
+    error_message = "the scalable target is shared by both modes"
+  }
+}
+
+run "backlog_target_configurable" {
+  command = plan
+  variables {
+    scaling_mode   = "backlog_per_task"
+    backlog_target = 300
+  }
+
+  assert {
+    condition     = aws_appautoscaling_policy.backlog_per_task[0].target_tracking_scaling_policy_configuration[0].target_value == 300
+    error_message = "backlog_target feeds the target value"
+  }
+}
+
+run "backlog_target_validated" {
+  command = plan
+  variables {
+    backlog_target = 0
+  }
+  expect_failures = [var.backlog_target]
+}
+
+run "unknown_scaling_mode_refused" {
+  command = plan
+  variables {
+    scaling_mode = "target_cpu"
+  }
+  expect_failures = [var.scaling_mode]
 }
 
 run "error_rate_alarm_rolls_back_deploys" {

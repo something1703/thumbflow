@@ -86,13 +86,24 @@ variable "max_tasks" {
 }
 
 variable "scaling_mode" {
-  description = "step_visible (brief: ApproximateNumberOfMessagesVisible) or backlog_per_task (Phase 4 comparison)."
+  description = "step_visible (brief: step scaling on ApproximateNumberOfMessagesVisible) or backlog_per_task (target tracking on visible / RunningTaskCount + a 0 -> 1 step; Phase 4 comparison)."
   type        = string
   default     = "step_visible"
 
   validation {
     condition     = contains(["step_visible", "backlog_per_task"], var.scaling_mode)
     error_message = "scaling_mode must be step_visible or backlog_per_task."
+  }
+}
+
+variable "backlog_target" {
+  description = "backlog_per_task target: acceptable latency / average processing time in messages per running task (architecture §10: 60 s / 0.5 s = 120; recompute from E1)."
+  type        = number
+  default     = 120
+
+  validation {
+    condition     = var.backlog_target >= 1 && var.backlog_target <= 10000
+    error_message = "backlog_target must be between 1 and 10000 messages per task."
   }
 }
 

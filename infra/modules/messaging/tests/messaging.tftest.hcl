@@ -96,6 +96,75 @@ run "gate_on_routes_through_eventbridge" {
     condition     = aws_s3_bucket_notification.originals.eventbridge && length(aws_s3_bucket_notification.originals.queue) == 0
     error_message = "Gate on: EventBridge only, no direct queue target (workers must not race the scan)."
   }
+
+  assert {
+    condition     = length(data.aws_iam_policy_document.live.source_policy_documents) == 0
+    error_message = "No extra statements passed: the queue policy stays S3-only."
+  }
+}
+
+run "gate_off_is_brief_literal_s3_to_sqs" {
+  command = apply
+
+  variables {
+    malware_gate = false
+  }
+
+  assert {
+    condition     = aws_s3_bucket_notification.originals.eventbridge == false && aws_s3_bucket_notification.originals.queue[0].id == "uploads-to-live"
+    error_message = "Gate off: brief-literal S3 -> SQS, no EventBridge."
+  }
+}
+
+run "extra_statements_are_merged_into_the_live_queue_policy" {
+  command = apply
+
+  variables {
+    malware_gate = true
+    extra_live_queue_policy_statements = [
+      {
+        Sid       = "AllowGuardDutyScanResultRule"
+        Effect    = "Allow"
+        Principal = { Service = "events.amazonaws.com" }
+        Action    = "sqs:SendMessage"
+        Resource  = "arn:aws:sqs:ap-south-1:123456789012:uc15-test-live"
+        Condition = { ArnEquals = { "aws:SourceArn" = "arn:aws:events:ap-south-1:123456789012:rule/uc15-test-malware-scan-result" } }
+      }
+    ]
+  }
+
+  assert {
+    condition     = length(data.aws_iam_policy_document.live.source_policy_documents) == 1
+    error_message = "The extra statements must reach the policy document as one source document."
+  }
+
+  assert {
+    condition = (
+      jsondecode(data.aws_iam_policy_document.live.source_policy_documents[0]).Statement[0].Principal.Service == "events.amazonaws.com" &&
+      jsondecode(data.aws_iam_policy_document.live.source_policy_documents[0]).Statement[0].Condition.ArnEquals["aws:SourceArn"] == "arn:aws:events:ap-south-1:123456789012:rule/uc15-test-malware-scan-result"
+    )
+    error_message = "events.amazonaws.com may send only with aws:SourceArn = the scan-result rule."
+  }
+
+  assert {
+    condition     = length(data.aws_iam_policy_document.live.statement) == 1 && data.aws_iam_policy_document.live.statement[0].sid == "AllowOriginalsBucketNotifications"
+    error_message = "The S3 statement must remain, with its own confused-deputy conditions."
+  }
+
+  assert {
+    condition     = aws_s3_bucket_notification.originals.eventbridge && length(aws_s3_bucket_notification.originals.queue) == 0
+    error_message = "Gate on stays EventBridge-only regardless of queue policy extras."
+  }
+}
+
+run "extra_statements_must_be_policy_statements" {
+  command = plan
+
+  variables {
+    extra_live_queue_policy_statements = [{ Effect = "Allow" }]
+  }
+
+  expect_failures = [var.extra_live_queue_policy_statements]
 }
 
 run "dlq_retention_must_exceed_source" {

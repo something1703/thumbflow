@@ -242,3 +242,19 @@ Each decision states what we chose, what we rejected, and the consequence. These
 - Alternatives: a longer evaluation window (still wrong for any steady trickle, and slower to reach zero after real bursts); `NumberOfMessagesReceived` (counts redeliveries too, which already show up as in-flight); target tracking on backlog per task (Phase 5 comparison, ADR-008).
 - Consequences: no cost change; scale-in to zero still takes 3 minutes after the last upload. The scale-to-zero evidence from Phase 2 E1 remains valid (the burst stopped arriving before the drain).
 - Evidence: scaling activity 2026-12-14 00:13:50 IST "Setting desired count to 0" during run `p3-rollback-1797186882`, which finished with 765/765 DONE.
+
+## ADR-035: CloudFront behind a flag; TLS policy of the default certificate
+- Status: accepted
+- Context: (1) the first apply of `modules/delivery` failed with `AccessDenied: Your account must be verified before you can add new CloudFront resources` — an account-level hold only AWS Support can lift. (2) With the default `*.cloudfront.net` certificate, CloudFront fixes the viewer security policy at `TLSv1` whatever `minimum_protocol_version` says; `TLSv1.2_2021` requires a custom domain with an ACM certificate.
+- Decision: `cdn_distribution` (stack and env variable, committed as `infra/envs/<env>/cdn.auto.tfvars`) gates only the distribution; OACs, the SPA function, the headers policy, `site/config.json` and CORS stay managed. While it is false, `extra_cors_origins` lets a local `vite preview` upload straight to S3 with the presigned POST. Keep the default certificate and record `TLSv1` (checkov CKV_AWS_174 skipped with this reason); HSTS (preload) and https-only origins still apply, and S3/API Gateway endpoints enforce TLS 1.2 themselves.
+- Alternatives: a custom domain + ACM certificate (needs a registered domain, out of scope §3); serving the site from a public S3 website bucket (forbidden by the safety rules); waiting for verification before any other Phase 4 apply (blocks the upload API and realtime work).
+- Consequences: Phase 4 criteria 3, 4 and 15 (CDN cache hits, cache headers, CloudFront TLS evidence) wait for the AWS Support case; the TLS check in 4.7 changes to "HTTP→HTTPS redirect and HSTS on CloudFront; TLS < 1.2 refused by the S3 and API Gateway endpoints". Flip `cdn_distribution = true` after verification; nothing else changes.
+- Evidence: apply error 2026-12-14 (RequestID 35e26bb4-f3e1-4005-96f5-21a9d9f0c29c).
+
+## ADR-036: WebSocket stage without API Gateway stage logging
+- Status: accepted
+- Context: creating the realtime WebSocket stage with access logs failed: `CloudWatch Logs role ARN must be set in account settings to enable logging`. WebSocket (and REST) stage logging needs the region-wide API Gateway account setting `cloudWatchRoleArn`; this AWS account also hosts other workloads, so setting it changes shared account configuration (and Terraform cannot unset it on teardown).
+- Decision: `stage_access_logs` (default false) in `modules/realtime`; the stage keeps throttling. Connection evidence comes from the `ws_connect` / `ws_disconnect` / `broadcast` Lambda logs (structured JSON, 14 days). The HTTP API (upload API) keeps its access logs — HTTP APIs do not need the account role.
+- Alternatives: `aws_api_gateway_account` with a project role (account-wide side effect on other workloads; needs the owner's approval); REST API instead of WebSocket (no push).
+- Consequences: no per-request WebSocket access log; checkov CKV_AWS_76 skipped with this reason. If the owner approves the account setting, flip `stage_access_logs = true`.
+- Evidence: apply error 2026-12-14 (RequestID fd5c3d79-88d8-4e34-b02a-b7d1d349e973).
