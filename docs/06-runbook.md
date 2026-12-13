@@ -61,16 +61,23 @@ Everything else is Terraform, scripts or pipelines.
 
 1. `make preflight`
 2. `make bootstrap` (human confirms) → note outputs: state bucket, role ARNs.
-3. Configure GitHub: repo secrets are **not** needed; set repo **variables** `AWS_REGION`, `AWS_ACCOUNT_ID`, `PLAN_ROLE_ARN`, `DEPLOY_ROLE_ARN`, `APPLY_ROLE_ARN`; create environment `dev` with a required reviewer.
+3. Configure GitHub with `tools/github_setup.sh` (needs `gh auth login` and step 2): repo **variables** (`AWS_REGION`, `AWS_ACCOUNT_ID`, `PLAN_ROLE_ARN`, `DEPLOY_ROLE_ARN`, `APPLY_ROLE_ARN`, `TF_STATE_BUCKET`; never secrets), merge settings, environments `dev` and `staging` (you as required reviewer, `main` only) and protection on `main` (required check `ci-ok`, no force pushes, no deletions). Idempotent: re-run it any time; it prints the resulting settings. If `gh api repos/OWNER/REPO/actions/oidc/customization/sub` reports `use_immutable_subject: true`, put its `sub_claim_prefix` in `infra/bootstrap/terraform.tfvars` as `github_oidc_sub_prefix` before step 2.
 4. `make init && make plan && make up` (Phase 1 resources).
 5. Confirm the SNS email subscription (human clicks the link).
 6. Phase 2: `make image push` with the first SHA → set `worker_image_tag` → `make up`.
-7. From Phase 3 on, merges to `main` deploy automatically.
+7. From Phase 3 on, pushes to `main` deploy through GitHub Actions:
+   - `ci.yml` — every push and PR: tests, Trivy, Terraform checks, gitleaks; PRs also get plan comments for dev and staging. `ci-ok` is the required check.
+   - `deploy-worker.yml` — `services/worker/**` changed: test → arm64 build → Trivy + ECR scan gate → **rolling** deploy of both lanes (circuit breaker + error-rate alarm rollback) → smoke → `build.json` on the site bucket.
+   - `infra.yml` — `infra/stack|modules|envs/**` changed: plan (read-only role; plan file kept in the state bucket) → **approve the `dev` environment in GitHub** → apply of exactly that plan. Staging: dispatch with `env=staging`.
 
 ## 5. Routine operations
 
 - **Config change for the worker** (a setting): change the value in Terraform → `make up` updates the Parameter Store parameter → `aws ecs update-service --force-new-deployment` (or `make deploy ARGS=--force`) replaces tasks, which read the new value at start. No new image (ADR-025).
 - **Task size / network change**: Terraform registers a new task definition revision → run the deploy workflow (or `make deploy`) to roll it out (ADR-007).
+- **Re-run a worker deploy**: Actions → `deploy-worker (rolling)` → Run workflow (`env`, `experiment` only for chaos experiments). A deploy is refused while `/uc15/<env>/worker/CHAOS_HOOKS` is `on` unless `experiment=true`; locally `make deploy ARGS=--experiment`.
+- **Rollback rehearsal (Phase 3.8 / E7)**: start a trickle (`tools/bulk_put.py --count 300 --rate 1`), then dispatch `deploy-worker` with `fault_mode=fail_all`. The `-failall` image fails every job, `uc15-<env>-worker-live-error-rate` goes to ALARM and ECS rolls back to the previous revision; the run succeeds only if that rollback happened. Images that hit 3 failures in the bad window land in the DLQ: redrive them (`aws sqs start-message-move-task`) once the alarm is `OK`.
+- **Saved log queries**: CloudWatch → Logs Insights → Saved queries `uc15-<env>/…` (trace one image, slowest 20, rejections by reason, drain events, duplicates per minute). Dashboard: `uc15-<env>-pipeline`.
+- **"task replaced" email**: ECS stopped a worker for a reason other than scale-in or a deployment (health check, crash, Spot interruption, manual stop) and started a replacement. Check the reason in the mail; nothing to do unless it repeats.
 - **API release**: merge → `deploy-lambdas.yml` publishes a version → CodeDeploy canary (10 % for 5 min) → 100 % or automatic rollback. Watch it with `aws deploy get-deployment --deployment-id …`.
 - **Staging**: `make up ENV=staging` (human-approved) → deploy with `env=staging` → `make smoke ENV=staging` → `make destroy ENV=staging`.
 - **Switch scaling mode**: `scaling_mode = "backlog_per_task"` in tfvars → `make up` → confirm with `aws application-autoscaling describe-scaling-policies --service-namespace ecs`.
@@ -104,7 +111,7 @@ Order (the Make target does this; listed so you can do it by hand):
 | Tasks killed mid-image on scale-in | Scale-in alarm only on visible, or protection not set | Use `visible + notVisible`; verify task protection calls in logs |
 | Every deploy rolls back | A watched alarm stuck in `ALARM` (e.g. after E5/E7) | Fix the cause / let it return to `OK` before deploying |
 | `terraform apply` reverts the deployed image or task count | Missing `ignore_changes` | `lifecycle.ignore_changes = [task_definition, desired_count]` |
-| GitHub Actions `Not authorized to perform sts:AssumeRoleWithWebIdentity` | OIDC `sub` mismatch | PRs: `pull_request`; branch: `ref:refs/heads/main`; environments: `environment:dev` |
+| GitHub Actions `Not authorized to perform sts:AssumeRoleWithWebIdentity` | OIDC `sub` mismatch | PRs: `pull_request`; branch: `ref:refs/heads/main`; environments: `environment:dev`. Repos with immutable subjects send `repo:OWNER@ID/REPO@ID:…`: set `github_oidc_sub_prefix` in bootstrap |
 | Presigned POST returns 403 `Policy Condition failed` | Field mismatch (Content-Type, key, size) or `file` not last | Send exactly the returned fields, `file` last |
 | GuardDuty scans show `ACCESS_DENIED` | Tag-based deny also blocks GuardDuty | Exempt the plan role via `aws:PrincipalArn` |
 | Gate on but nothing processed | Bucket notification flipped to `eventbridge=false` by Terraform | Set `eventbridge = true` in `aws_s3_bucket_notification` |

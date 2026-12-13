@@ -1,0 +1,22 @@
+# Phase 3 criterion 16: gitleaks detects a fake AWS key in a throwaway file OUTSIDE the repository
+# (random fake values generated in a temp dir, never written to the repo; secrets redacted by gitleaks)
+$ gitleaks detect --no-git --source <tmp>/leaktest --redact --verbose
+Finding:     aws_secret_access_key = REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     4.734184
+File:        creds.ini
+Line:        2
+Fingerprint: creds.ini:generic-api-key:2
+
+Finding:     REDACTED
+Secret:      REDACTED
+RuleID:      aws-access-token
+Entropy:     3.621928
+File:        creds.ini
+Line:        1
+Fingerprint: creds.ini:aws-access-token:1
+
+11:26PM INF scanned ~106 bytes (106 bytes) in 21.4ms
+11:26PM WRN leaks found: 2
+exit code: 1 (1 = leaks found)

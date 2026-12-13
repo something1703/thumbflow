@@ -3,9 +3,10 @@
 
 locals {
   oidc_host = "token.actions.githubusercontent.com"
-  repo_sub  = "repo:${var.github_repo}"
-  arn       = "arn:${local.partition}"
-  rg        = "${var.region}:${local.account_id}"
+  # Immutable subjects (repo:OWNER@ID/REPO@ID) when GitHub reports them for the repo, else the classic form.
+  repo_sub = coalesce(var.github_oidc_sub_prefix, "repo:${var.github_repo}")
+  arn      = "arn:${local.partition}"
+  rg       = "${var.region}:${local.account_id}"
 
   # Per-environment name prefixes, e.g. uc15-dev, uc15-staging.
   prefixes = [for e in var.environments : "${var.project}-${e}"]

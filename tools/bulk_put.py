@@ -49,6 +49,7 @@ def main() -> int:
     parser.add_argument("--threads", type=int, default=32)
     parser.add_argument("--variants", type=int, default=8, help="distinct generated images (bytes differ)")
     parser.add_argument("--wait", type=int, default=0, help="seconds to wait for every image to be terminal")
+    parser.add_argument("--rate", type=float, default=0, help="uploads per second; 0 = as fast as possible")
     args = parser.parse_args()
 
     out = stack_outputs(args.env)
@@ -68,8 +69,14 @@ def main() -> int:
         return image_id
 
     t0 = time.time()
-    with ThreadPoolExecutor(max_workers=args.threads) as pool:
-        ids = list(pool.map(put, range(args.count)))
+    if args.rate > 0:  # steady trickle, e.g. 1/s during the rollback rehearsal
+        ids = []
+        for i in range(args.count):
+            ids.append(put(i))
+            time.sleep(max(0.0, t0 + (i + 1) / args.rate - time.time()))
+    else:
+        with ThreadPoolExecutor(max_workers=args.threads) as pool:
+            ids = list(pool.map(put, range(args.count)))
     upload_s = round(time.time() - t0, 1)
     log(f"uploaded {len(ids)} objects in {upload_s}s (run_id={args.run_id})")
 

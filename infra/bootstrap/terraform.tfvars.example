@@ -6,3 +6,4 @@ github_repo         = "OWNER/REPO"
 environments        = ["dev", "staging"]
 # If the account already has a GitHub OIDC provider (owned by another project), reference it instead:
 # existing_oidc_provider_arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+# github_oidc_sub_prefix = "repo:OWNER@ID/REPO@ID" # if gh api .../actions/oidc/customization/sub reports use_immutable_subject

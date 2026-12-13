@@ -103,7 +103,7 @@ jobs:
           cache-to: type=gha,mode=max
       - name: trivy (fail on fixable CRITICAL)
         if: steps.exists.outputs.exists == 'false'
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.tag.outputs.repo }}:${{ steps.tag.outputs.tag }}
           severity: CRITICAL

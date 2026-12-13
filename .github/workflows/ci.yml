@@ -95,7 +95,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: trivy (fail on fixable CRITICAL)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: thumbflow-worker:ci-${{ github.sha }}
           severity: CRITICAL
@@ -104,7 +104,7 @@ jobs:
           format: table
       - name: trivy SARIF (all severities, for code scanning)
         if: always()
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: thumbflow-worker:ci-${{ github.sha }}
           format: sarif

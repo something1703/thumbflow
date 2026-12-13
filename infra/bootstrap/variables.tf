@@ -51,3 +51,17 @@ variable "existing_oidc_provider_arn" {
     error_message = "Must be the ARN of the token.actions.githubusercontent.com OIDC provider."
   }
 }
+
+variable "github_oidc_sub_prefix" {
+  description = <<-EOT
+    The repository's OIDC `sub` prefix when GitHub issues immutable subjects, e.g. repo:OWNER@123/REPO@456
+    (gh api repos/OWNER/REPO/actions/oidc/customization/sub -> sub_claim_prefix). null = classic repo:OWNER/REPO.
+  EOT
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.github_oidc_sub_prefix == null || can(regex("^repo:[A-Za-z0-9_.-]+@[0-9]+/[A-Za-z0-9_.-]+@[0-9]+$", var.github_oidc_sub_prefix))
+    error_message = "github_oidc_sub_prefix must look like repo:OWNER@ID/REPO@ID."
+  }
+}
