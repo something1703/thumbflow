@@ -53,7 +53,7 @@ lint-tf:
 	@for d in infra/bootstrap infra/envs/dev infra/envs/staging; do \
 	  echo "== validate $$d"; terraform -chdir=$$d init -backend=false -input=false >/dev/null && terraform -chdir=$$d validate || exit 1; done
 	tflint --init >/dev/null && tflint --recursive --config "$(CURDIR)/.tflint.hcl"
-	checkov -d infra --framework terraform --quiet --compact --skip-path '\.terraform'
+	checkov -d infra --framework terraform --quiet --compact --skip-download --skip-path '\.terraform'
 
 lint-py:
 	$(UV_TOOLS) ruff check tools
