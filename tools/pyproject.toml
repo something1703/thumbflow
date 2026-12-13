@@ -1,17 +1,17 @@
 [project]
 name = "uc15-tools"
 version = "0.1.0"
-description = "Operator tooling for the UC15 pipeline (status, later smoke/loadgen/recorder/reconcile)"
+description = "Operator tooling for the UC15 pipeline (status, smoke, bulk_put; later loadgen/recorder/reconcile)"
 requires-python = ">=3.12,<3.13"
-dependencies = ["boto3>=1.35"]
+dependencies = ["boto3>=1.35", "pillow>=11.0"]
 
 [dependency-groups]
 dev = [
   "ruff>=0.11",
   "mypy>=1.15",
   "pytest>=8.3",
-  "moto[sqs,cloudwatch]>=5.1",
-  "boto3-stubs[sqs,cloudwatch]>=1.35",
+  "moto[sqs,cloudwatch,s3,dynamodb,ecs,applicationautoscaling]>=5.1",
+  "boto3-stubs[sqs,cloudwatch,s3,dynamodb,ecs,application-autoscaling,logs]>=1.35",
 ]
 
 [tool.uv]
@@ -23,7 +23,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PL"]
-ignore = ["S101", "PLR2004"]
+# Operator tools shell out to fixed CLIs (terraform, exiftool) with argument lists, never a shell.
+ignore = ["S101", "PLR2004", "S603", "S607"]
 
 [tool.mypy]
 python_version = "3.12"

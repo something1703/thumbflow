@@ -15,7 +15,7 @@ WORKER_TAG  ?= sha-$(GIT_SHA)
 export AWS_PROFILE AWS_REGION
 
 .DEFAULT_GOAL := help
-.PHONY: help preflight hooks bootstrap init plan up fmt lint lint-tf lint-py test test-tf test-py status guard-staging image push
+.PHONY: help preflight hooks bootstrap init plan up fmt lint lint-tf lint-py test test-tf test-py status guard-staging image push deploy smoke
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[1m%-14s\033[0m %s\n", $$1, $$2}'
@@ -82,6 +82,12 @@ image: ## Build the worker image (linux/arm64) tagged sha-<git sha>
 
 push: image ## Build and push the worker image to ECR (immutable sha-<git sha> tag)
 	tools/push_image.sh $(ENV) $(WORKER_TAG)
+
+deploy: ## Roll WORKER_TAG (default sha-<HEAD>) out to the worker services and wait until stable
+	@$(UV_TOOLS) python tools/deploy_worker.py --env $(ENV) --tag $(WORKER_TAG) $(ARGS)
+
+smoke: ## One upload -> DONE, 6 outputs with contract headers, no GPS (scale-from-zero included)
+	@$(UV_TOOLS) python tools/smoke.py --env $(ENV) $(ARGS)
 
 status: ## Queue depths, DLQs and alarm states (v1)
 	@$(UV_TOOLS) python tools/status.py --env $(ENV) $(ARGS)
