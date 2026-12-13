@@ -9,6 +9,8 @@ module "stack" {
   private_networking = var.private_networking
   malware_gate       = var.malware_gate
   scaling_mode       = var.scaling_mode
+  image_engine       = var.image_engine
+  spec_version       = var.spec_version
   chaos_hooks        = var.chaos_hooks
   cdn_distribution   = var.cdn_distribution
   extra_cors_origins = var.extra_cors_origins

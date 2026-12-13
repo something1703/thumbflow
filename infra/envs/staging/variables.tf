@@ -159,3 +159,25 @@ variable "loadgen_image_tag" {
   type        = string
   default     = "unbuilt"
 }
+
+variable "image_engine" {
+  description = "Worker image engine (E4 compares them; ADR-002)."
+  type        = string
+  default     = "vips"
+
+  validation {
+    condition     = contains(["vips", "pillow"], var.image_engine)
+    error_message = "image_engine must be vips or pillow."
+  }
+}
+
+variable "spec_version" {
+  description = "Thumbnail spec the workers produce (2 adds xl; E8 backfill)."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = contains([1, 2], var.spec_version)
+    error_message = "spec_version must be 1 or 2."
+  }
+}

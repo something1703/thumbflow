@@ -34,8 +34,8 @@ locals {
     "worker/ORIGINALS_BUCKET"     = module.storage.bucket_names["originals"]
     "worker/THUMBNAILS_BUCKET"    = module.storage.bucket_names["thumbnails"]
     "worker/TABLE_NAME"           = module.metadata.table_name
-    "worker/SPEC_VERSION"         = "1"
-    "worker/IMAGE_ENGINE"         = "vips"
+    "worker/SPEC_VERSION"         = tostring(var.spec_version)
+    "worker/IMAGE_ENGINE"         = var.image_engine
     "worker/WORKER_CONCURRENCY"   = tostring(var.worker_concurrency)
     "worker/VIPS_CONCURRENCY"     = "1"
     "worker/VIPS_BLOCK_UNTRUSTED" = "1"
