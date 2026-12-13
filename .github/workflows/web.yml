@@ -91,7 +91,7 @@ jobs:
           site="$(jq -r '.site_bucket // empty' <<<"$out")"
           dist="$(jq -r '.distribution_id // empty' <<<"$out")"
           [ -n "$site" ] || { echo "::error::site_bucket missing from /uc15/$ENV/ci/outputs"; exit 1; }
-          [ -n "$dist" ] || { echo "::error::distribution_id missing from /uc15/$ENV/ci/outputs (add it to ci_outputs in infra/stack)"; exit 1; }
+          # distribution_id is empty while cdn_distribution is false (ADR-035): the site is still synced, nothing to invalidate
           { echo "site=$site"; echo "dist=$dist"; } >> "$GITHUB_OUTPUT"
       - name: sync
         env:
@@ -109,6 +109,7 @@ jobs:
           aws s3 cp dist/index.html "s3://$SITE/index.html" \
             --content-type "text/html; charset=utf-8" --cache-control "no-cache"
       - name: invalidate index.html
+        if: steps.names.outputs.dist != ''
         env:
           DIST: ${{ steps.names.outputs.dist }}
         run: |

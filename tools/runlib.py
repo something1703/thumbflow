@@ -7,6 +7,7 @@ Contracts: docs/02-contracts.md section 2 (S3 layout), 5 (ledger), 11 (run recor
 from __future__ import annotations
 
 import csv
+import importlib
 import io
 import json
 import math
@@ -20,8 +21,6 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
-
-from uc15 import stack_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_ID_RE = re.compile(r"^[a-z0-9-]{3,40}$")
@@ -173,6 +172,8 @@ class Targets:
 
 
 def resolve_targets(env: str) -> Targets:
+    # uc15.py (terraform output lookup) is not in the loadgen image: load it on demand.
+    stack_outputs = importlib.import_module("uc15").stack_outputs
     return Targets.from_outputs(env, stack_outputs(env))
 
 

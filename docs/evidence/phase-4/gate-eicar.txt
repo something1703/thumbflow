@@ -1,0 +1,24 @@
+# E9 security gate, EICAR (malware_gate=true), 2026-12-13T19:53:20Z
+# EICAR is generated in memory by tools/loadgen.py (never stored); run_id p4-eicar-3
+
+## ledger
+{
+  "image_id": "01a270f7-3ef5-7436-8bb1-148f1f6b7d1c",
+  "reason_code": "MALWARE",
+  "reason_detail": "scan COMPLETED/THREATS_FOUND",
+  "scan_result": "THREATS_FOUND",
+  "status": "REJECTED",
+  "t_accepted": 1797191581429,
+  "t_done": 1797191583159,
+  "t_scanned": 1797191582000
+}
+
+## object tag
+["GuardDutyMalwareScanStatus=THREATS_FOUND"]
+
+## aws s3api get-object with the admin IAM user (tag-based deny)
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the GetObject operation: User: arn:aws:iam::<account>:user/RudraIAM is not authorized to perform: s3:GetObject on resource: "arn:aws:s3:::uc15-dev-originals-<account>/uploads/01a270f7-3ef5-7436-8bb1-148f1f6b7d1c/original.png" with an explicit deny in a resource-based policy
+
+## earlier attempts
+p4-eicar-1/2 were uploaded within ~25 s of plan creation and before the new bucket notification config had propagated: S3 still delivered plain s3:ObjectCreated events, the worker tried GetObjectVersion and the tag-less object was refused by the resource policy (fail-closed). Re-run p4-eicar-3 after the gate was effective is the result above.

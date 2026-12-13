@@ -522,3 +522,17 @@ def test_amain_runs_phases_appends_the_client_log_and_uploads_it(
     assert sum(1 for r in service.api_requests if r.get("chaos") == "crash") == 4 + 5 + 3
     assert sum(1 for r in service.api_requests if "chaos" not in r) == 2
     assert meta["params"]["shape"] == "mix" and [p["shape"] for p in meta["phases"]] == ["mix", "steady"]
+
+
+def test_loadgen_imports_without_the_uc15_module() -> None:
+    """The container image ships loadgen.py and runlib.py only; uc15.py (terraform lookup) must stay lazy."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    tools = Path(__file__).resolve().parents[1]
+    code = "import sys; sys.modules['uc15'] = None; import loadgen, runlib"
+    done = subprocess.run(
+        [sys.executable, "-c", code], cwd=tools, capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 0, done.stderr
