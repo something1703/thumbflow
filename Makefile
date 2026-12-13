@@ -9,11 +9,13 @@ TF_DIR      := infra/envs/$(ENV)
 TF          := terraform -chdir=$(TF_DIR)
 UV_TOOLS    := uv run --project tools --python 3.12
 UV_WORKER   := uv run --directory services/worker --python 3.12
+GIT_SHA     := $(shell git rev-parse --short=12 HEAD)
+WORKER_TAG  ?= sha-$(GIT_SHA)
 
 export AWS_PROFILE AWS_REGION
 
 .DEFAULT_GOAL := help
-.PHONY: help preflight hooks bootstrap init plan up fmt lint lint-tf lint-py test test-tf test-py status guard-staging
+.PHONY: help preflight hooks bootstrap init plan up fmt lint lint-tf lint-py test test-tf test-py status guard-staging image push
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[1m%-14s\033[0m %s\n", $$1, $$2}'
@@ -74,6 +76,12 @@ test-tf:
 test-py:
 	$(UV_TOOLS) pytest -q tools/tests
 	$(UV_WORKER) pytest -q --cov --cov-fail-under=85
+
+image: ## Build the worker image (linux/arm64) tagged sha-<git sha>
+	docker buildx build --platform linux/arm64 --build-arg GIT_SHA=$(GIT_SHA) -t thumbflow-worker:$(WORKER_TAG) --load services/worker
+
+push: image ## Build and push the worker image to ECR (immutable sha-<git sha> tag)
+	tools/push_image.sh $(ENV) $(WORKER_TAG)
 
 status: ## Queue depths, DLQs and alarm states (v1)
 	@$(UV_TOOLS) python tools/status.py --env $(ENV) $(ARGS)
