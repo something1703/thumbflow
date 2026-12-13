@@ -34,8 +34,16 @@ def log(message: str) -> None:
     sys.stderr.write(f"[rehearsal {time.strftime('%H:%M:%S')}] {message}\n")
 
 
-def gh(*args: str) -> str:
-    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout.strip()
+def gh(*args: str, attempts: int = 8) -> str:
+    """Run gh, retrying transient network failures (TLS/DNS blips)."""
+    for attempt in range(1, attempts + 1):
+        done = subprocess.run(["gh", *args], check=False, capture_output=True, text=True)
+        if done.returncode == 0:
+            return done.stdout.strip()
+        if attempt == attempts:
+            raise RuntimeError(f"gh {' '.join(args)} failed: {done.stderr.strip()}")
+        time.sleep(5 * attempt)
+    raise AssertionError("unreachable")
 
 
 class Trickle(threading.Thread):
@@ -77,6 +85,13 @@ def dispatch(env: str) -> int:
     while (latest := latest_dispatch()) in ("", before):
         time.sleep(5)
     return int(latest)
+
+
+def wait_run(run: int) -> str:
+    """Poll the workflow run until it completes (tolerates network blips), return its conclusion."""
+    while gh("run", "view", str(run), "--json", "status", "-q", ".status") != "completed":
+        time.sleep(20)
+    return gh("run", "view", str(run), "--json", "conclusion", "-q", ".conclusion")
 
 
 def wait_alarm(cw: Any, name: str, state: str, timeout_s: int) -> bool:
@@ -151,10 +166,8 @@ def main() -> int:
     log(f"dispatched deploy-worker fault_mode=fail_all: run {run}")
     tripped = wait_alarm(cw, alarm, "ALARM", 1500)
     log(f"{alarm}: {'ALARM' if tripped else 'never tripped'}")
-    watch = subprocess.run(
-        ["gh", "run", "watch", str(run), "--exit-status"], capture_output=True, check=False
-    )
-    log(f"deploy-worker run {run}: {'rollback observed' if watch.returncode == 0 else 'FAILED'}")
+    conclusion = wait_run(run)
+    log(f"deploy-worker run {run}: {conclusion}")
     trickle.stop.set()
     trickle.join()
     after_td = describe()["taskDefinition"]
@@ -174,7 +187,7 @@ def main() -> int:
         "alarm": alarm,
         "alarm_tripped": tripped,
         "alarm_back_to_ok": back_to_ok,
-        "rolled_back": watch.returncode == 0 and after_td == before_td,
+        "rolled_back": conclusion == "success" and after_td == before_td,
         "rollback_events": rollback_events,
         "uploaded": len(trickle.sent),
         "dlq_redriven": in_dlq,

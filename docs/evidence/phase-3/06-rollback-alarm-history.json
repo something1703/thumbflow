@@ -1,0 +1,10 @@
+[
+  {
+    "at": "2026-12-14T00:55:31.843000+05:30",
+    "summary": "Alarm updated from ALARM to OK"
+  },
+  {
+    "at": "2026-12-14T00:46:31.845000+05:30",
+    "summary": "Alarm updated from OK to ALARM"
+  }
+]

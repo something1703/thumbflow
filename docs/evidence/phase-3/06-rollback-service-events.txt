@@ -1,0 +1,15 @@
+2026-12-14T00:36:44.591000+05:30  (service uc15-dev-worker-live) has started 1 tasks: (task c3a12868e5df4f8e89a523f6479ed6f9).
+2026-12-14T00:37:52.908000+05:30  (service uc15-dev-worker-live) has reached a steady state.
+2026-12-14T00:43:29.411000+05:30  (service uc15-dev-worker-live) has started 1 tasks: (task 173ac75593f847f7b92da59d5c23ef57).
+2026-12-14T00:43:51.053000+05:30  (service uc15-dev-worker-live) has started 1 tasks: (task 1d50005aefb5469b8d775b5e549ea6e3).
+2026-12-14T00:44:32.632000+05:30  (service uc15-dev-worker-live) was unable to reach steady state because (taskSet ecs-svc/9133481119804983684) was unable to scale in due to (reason 2 tasks under protection)
+2026-12-14T00:45:02.766000+05:30  (service uc15-dev-worker-live) was unable to reach steady state because (taskSet ecs-svc/9133481119804983684) was unable to scale in due to (reason 2 tasks under protection)
+2026-12-14T00:46:33.785000+05:30  (service uc15-dev-worker-live) (deployment ecs-svc/9554274499875916274) deployment failed: alarm detected.
+2026-12-14T00:46:33.786000+05:30  (service uc15-dev-worker-live) rolling back to deployment ecs-svc/9133481119804983684.
+2026-12-14T00:46:36.347000+05:30  (service uc15-dev-worker-live) was unable to reach steady state because (taskSet ecs-svc/9554274499875916274) was unable to scale in due to (reason 2 tasks under protection)
+2026-12-14T00:53:54.372000+05:30  (service uc15-dev-worker-live) was unable to reach steady state because (taskSet ecs-svc/9554274499875916274) was unable to scale in due to (reason 1 tasks under protection)
+2026-12-14T00:53:54.393000+05:30  (service uc15-dev-worker-live) has stopped 1 running tasks: (task 173ac75593f847f7b92da59d5c23ef57).
+2026-12-14T00:54:04.232000+05:30  (service uc15-dev-worker-live) was unable to reach steady state because (taskSet ecs-svc/9554274499875916274) was unable to scale in due to (reason 1 tasks under protection)
+2026-12-14T00:54:15.577000+05:30  (service uc15-dev-worker-live) has stopped 1 running tasks: (task 1d50005aefb5469b8d775b5e549ea6e3).
+2026-12-14T00:55:27.423000+05:30  (service uc15-dev-worker-live) (deployment ecs-svc/9133481119804983684) deployment completed.
+2026-12-14T00:55:27.424000+05:30  (service uc15-dev-worker-live) has reached a steady state.

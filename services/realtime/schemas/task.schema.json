@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uc15:realtime:task",
+  "title": "task message",
+  "description": "ECS task state change for one of the worker services (firehose).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "type",
+    "ts",
+    "task",
+    "lane",
+    "last",
+    "desired",
+    "capacity",
+    "stopped_reason"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "type": {
+      "const": "task"
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Server time, epoch milliseconds"
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ECS task id (last segment of the task ARN); equals the ledger's worker_task"
+    },
+    "lane": {
+      "enum": [
+        "live",
+        "backfill"
+      ]
+    },
+    "last": {
+      "type": "string",
+      "description": "lastStatus, e.g. PROVISIONING, RUNNING, STOPPED"
+    },
+    "desired": {
+      "type": "string",
+      "description": "desiredStatus, RUNNING or STOPPED"
+    },
+    "capacity": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "FARGATE or FARGATE_SPOT"
+    },
+    "stopped_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

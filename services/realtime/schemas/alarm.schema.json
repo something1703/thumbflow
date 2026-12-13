@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uc15:realtime:alarm",
+  "title": "alarm message",
+  "description": "CloudWatch alarm state transition (firehose).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "type",
+    "ts",
+    "name",
+    "state",
+    "reason"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "type": {
+      "const": "alarm"
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Server time, epoch milliseconds"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "OK",
+        "ALARM",
+        "INSUFFICIENT_DATA"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

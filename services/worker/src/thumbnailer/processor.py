@@ -54,6 +54,7 @@ class Processor:
 
     def run(self, job: Job, attempts: int, received_ms: int) -> Done | Rejected:
         if not job.scan_clean:
+            # Never GetObject for anything GuardDuty did not clear: the bucket policy would deny it anyway.
             code = "MALWARE" if job.scan_result == "THREATS_FOUND" else "UNSCANNABLE"
             return Rejected(code, f"scan {job.scan_status}/{job.scan_result}")
         if job.size is not None and job.size > self._max_bytes:
@@ -74,6 +75,9 @@ class Processor:
                 "engine": self._engine.name,
                 **self._task_fields,
             }
+            if job.source == "guardduty" and download.last_modified_ms is not None:
+                # Gate on: no S3 event carries the upload time, so take it from the object (clean scans only).
+                base["t_uploaded"] = download.last_modified_ms
             chaos.check(self._chaos, download.metadata, attempts)
             fmt = sniff(download.path)
             if fmt is None:

@@ -1,0 +1,22 @@
+{
+  "run_id": "p3-rollback-1797188769",
+  "started_at": "2026-12-13T19:06:09Z",
+  "workflow_run": 49151451591,
+  "task_definition_before": "uc15-dev-worker-live:6",
+  "task_definition_after": "uc15-dev-worker-live:6",
+  "alarm": "uc15-dev-worker-live-error-rate",
+  "alarm_tripped": true,
+  "alarm_back_to_ok": true,
+  "rolled_back": true,
+  "rollback_events": [
+    "(service uc15-dev-worker-live) (deployment ecs-svc/9554274499875916274) deployment failed: alarm detected.",
+    "(service uc15-dev-worker-live) rolling back to deployment ecs-svc/9133481119804983684."
+  ],
+  "uploaded": 1166,
+  "dlq_redriven": 90,
+  "ledger": {
+    "DONE": 1166
+  },
+  "lost_images": 0,
+  "summary": "fail_all revision rolled back to uc15-dev-worker-live:6 by uc15-dev-worker-live-error-rate, no human action; 1166/1166 trickle images DONE (90 via DLQ redrive)"
+}

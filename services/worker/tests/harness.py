@@ -58,6 +58,41 @@ class World:
             }
         )
 
+    def guardduty_event(
+        self, key: str, version_id: str, status: str = "COMPLETED", result: str = "NO_THREATS_FOUND", ago_ms: int = 500
+    ) -> str:
+        """Shape C (02-contracts §4) as EventBridge delivers it to the queue."""
+        return json.dumps(
+            {
+                "version": "0",
+                "id": "evt-1",
+                "detail-type": "GuardDuty Malware Protection Object Scan Result",
+                "source": "aws.guardduty",
+                "time": iso(now_ms() - ago_ms),
+                "detail": {
+                    "schemaVersion": "1.0",
+                    "scanStatus": status,
+                    "resourceType": "S3_OBJECT",
+                    "s3ObjectDetails": {
+                        "bucketName": "orig",
+                        "objectKey": key,
+                        "eTag": "e",
+                        "versionId": version_id,
+                        "s3Throttled": False,
+                    },
+                    "scanResultDetails": {"scanResultStatus": result, "threats": None},
+                },
+            }
+        )
+
+    def count_get_objects(self) -> list[str]:
+        """Keys of every S3 GetObject call made from now on (the gate must never download unscanned objects)."""
+        calls: list[str] = []
+        self.s3.meta.events.register(
+            "before-parameter-build.s3.GetObject", lambda params, **_: calls.append(params["Key"])
+        )
+        return calls
+
     def send(self, body: str) -> None:
         self.sqs.send_message(QueueUrl=self.queue_url, MessageBody=body)
 

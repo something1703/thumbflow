@@ -256,3 +256,91 @@ def test_fault_mode_fail_all_fails_every_job_retryably(aws: None, tmp_path: Path
     assert item["status"] == "PROCESSING" and "FAULT_MODE=fail_all" in item["last_error"]
     assert item["lease_expires_at"] < time.time() * 1000  # released: a healthy revision can claim it later
     assert world.in_flight() == 1 and world.outcomes() == ["Error"]
+
+
+# ---------------------------------------------------------------- malware gate end to end (shape C)
+
+
+def gd_upload(world: World, tmp_path: Path, status: str, result: str, ago_ms: int = 800) -> tuple[str, str]:
+    data = fixtures.jpeg_with_gps(tmp_path / f"gd-{time.monotonic_ns()}").read_bytes()
+    image_id, key, ver = world.put(data)
+    world.send(world.guardduty_event(key, ver, status, result, ago_ms))
+    return image_id, key
+
+
+def metric_docs(world: World) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in world.metrics_out.getvalue().splitlines()]
+
+
+def test_gate_clean_scan_processes_and_records_scan_latency(world: World, tmp_path: Path) -> None:
+    image_id, key = gd_upload(world, tmp_path, "COMPLETED", "NO_THREATS_FOUND")
+    gets = world.count_get_objects()
+    handle_all(world, world.runner())
+    item = world.item(image_id)
+    assert item["status"] == "DONE" and item["scan_result"] == "NO_THREATS_FOUND" and len(item["outputs"]) == 6
+    assert gets == [key]
+    assert item["t_scanned"] > 0 and item["t_uploaded"] > 0 and item["end_to_end_ms"] > 0
+    (doc,) = metric_docs(world)
+    names = [m["Name"] for m in doc["_aws"]["CloudWatchMetrics"][0]["Metrics"]]
+    assert doc["Outcome"] == "Done" and "ScanLatencyMs" in names and "EndToEndMs" in names
+    assert doc["ScanLatencyMs"] == max(0, int(item["t_scanned"]) - int(item["t_uploaded"]))
+    assert world.visible() == 0 and world.in_flight() == 0
+
+
+@pytest.mark.parametrize(
+    ("status", "result", "code"),
+    [
+        ("COMPLETED", "THREATS_FOUND", "MALWARE"),
+        ("COMPLETED", "UNSUPPORTED", "UNSCANNABLE"),
+        ("COMPLETED", "ACCESS_DENIED", "UNSCANNABLE"),
+        ("COMPLETED", "FAILED", "UNSCANNABLE"),
+        ("SKIPPED", "UNSUPPORTED", "UNSCANNABLE"),
+        ("SKIPPED", "NO_THREATS_FOUND", "UNSCANNABLE"),
+        ("FAILED", "FAILED", "UNSCANNABLE"),
+        ("FAILED", "NO_THREATS_FOUND", "UNSCANNABLE"),
+    ],
+)
+def test_gate_not_cleared_is_claimed_rejected_and_never_downloaded(
+    world: World, tmp_path: Path, status: str, result: str, code: str
+) -> None:
+    image_id, _ = gd_upload(world, tmp_path, status, result)
+    gets = world.count_get_objects()
+    handle_all(world, world.runner())
+    item = world.item(image_id)
+    assert item["status"] == "REJECTED" and item["reason_code"] == code and item["scan_result"] == result
+    assert item["t_scanned"] > 0 and item["attempts"] == 1 and "outputs" not in item
+    assert gets == [] and world.outcomes() == ["Rejected"]
+    assert world.visible() == 0 and world.in_flight() == 0, "terminal: the message is deleted"
+    assert not [o["Key"] for o in world.s3.list_objects_v2(Bucket="thumbs").get("Contents", [])]
+
+
+def test_gate_replayed_scan_result_is_a_duplicate(world: World, tmp_path: Path) -> None:
+    image_id, key = gd_upload(world, tmp_path, "COMPLETED", "THREATS_FOUND")
+    runner = world.runner()
+    handle_all(world, runner)
+    world.send(world.guardduty_event(key, world.item(image_id)["src_version_id"], "COMPLETED", "THREATS_FOUND"))
+    handle_all(world, runner)
+    assert world.outcomes() == ["Rejected", "Duplicate"] and world.visible() == 0
+
+
+def test_gate_scan_result_for_awaiting_upload_item_claims_it(world: World, tmp_path: Path) -> None:
+    """The upload API wrote AWAITING_UPLOAD (+ run_id, t_accepted); the scan result claims that same item."""
+    image_id, _ = gd_upload(world, tmp_path, "COMPLETED", "THREATS_FOUND")
+    world.table.put_item(
+        Item={"image_id": image_id, "status": "AWAITING_UPLOAD", "run_id": "e9", "t_accepted": 1, "expires_at": 9}
+    )
+    handle_all(world, world.runner())
+    item = world.item(image_id)
+    assert item["status"] == "REJECTED" and item["run_id"] == "e9" and item["t_accepted"] == 1
+    assert "expires_at" not in item
+
+
+def test_gate_scan_latency_is_emitted_on_reject_when_upload_time_is_known(world: World, tmp_path: Path) -> None:
+    """A clean scan of a corrupt file: downloaded, rejected CORRUPT, ScanLatencyMs still recorded."""
+    image_id, key, ver = world.put(fixtures.truncated_jpeg(tmp_path / "bad").read_bytes())
+    world.send(world.guardduty_event(key, ver, "COMPLETED", "NO_THREATS_FOUND"))
+    handle_all(world, world.runner())
+    item = world.item(image_id)
+    assert item["status"] == "REJECTED" and item["reason_code"] == "CORRUPT"
+    (doc,) = metric_docs(world)
+    assert doc["Outcome"] == "Rejected" and doc["ScanLatencyMs"] >= 0

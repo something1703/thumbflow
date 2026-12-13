@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uc15:realtime:stats",
+  "title": "GET /v1/stats response",
+  "description": "02-contracts \u00a79",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ts",
+    "queues",
+    "services",
+    "scaling_mode",
+    "malware_gate"
+  ],
+  "properties": {
+    "ts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Server time, epoch milliseconds"
+    },
+    "queues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "live",
+        "live_dlq",
+        "backfill",
+        "backfill_dlq"
+      ],
+      "properties": {
+        "live": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible",
+            "in_flight",
+            "delayed"
+          ],
+          "properties": {
+            "visible": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "in_flight": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "delayed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "live_dlq": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible"
+          ],
+          "properties": {
+            "visible": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "backfill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible",
+            "in_flight",
+            "delayed"
+          ],
+          "properties": {
+            "visible": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "in_flight": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "delayed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "backfill_dlq": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible"
+          ],
+          "properties": {
+            "visible": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "services": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "live",
+        "backfill"
+      ],
+      "properties": {
+        "live": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "desired",
+            "running",
+            "pending"
+          ],
+          "properties": {
+            "desired": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "running": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pending": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "backfill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "desired",
+            "running",
+            "pending"
+          ],
+          "properties": {
+            "desired": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "running": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pending": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "scaling_mode": {
+      "enum": [
+        "step_visible",
+        "backlog_per_task"
+      ]
+    },
+    "malware_gate": {
+      "type": "boolean"
+    }
+  }
+}

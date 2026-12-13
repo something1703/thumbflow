@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uc15:realtime:message",
+  "title": "any WebSocket message (server -> client)",
+  "description": "Discriminated by `type`.",
+  "oneOf": [
+    {
+      "$ref": "urn:uc15:realtime:image"
+    },
+    {
+      "$ref": "urn:uc15:realtime:batch"
+    },
+    {
+      "$ref": "urn:uc15:realtime:task"
+    },
+    {
+      "$ref": "urn:uc15:realtime:service"
+    },
+    {
+      "$ref": "urn:uc15:realtime:alarm"
+    }
+  ]
+}

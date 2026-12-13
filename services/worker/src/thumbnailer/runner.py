@@ -34,6 +34,17 @@ if TYPE_CHECKING:
 log = jlog.get(__name__)
 
 
+def _scan_latency_ms(job: Job, claim: Claimed, fields: dict[str, Any]) -> int | None:
+    """Gate on: `t_uploaded` -> `t_scanned` (02-contracts §8). None when either end is unknown."""
+    if job.source != "guardduty":
+        return None
+    t_scanned = claim.item.get("t_scanned")
+    t_uploaded = claim.item.get("t_uploaded", fields.get("t_uploaded"))
+    if t_scanned is None or t_uploaded is None:
+        return None
+    return max(0, num(t_scanned) - num(t_uploaded))  # LastModified has 1 s resolution
+
+
 class Result(Enum):
     TERMINAL = "terminal"  # delete the message
     RETRY = "retry"  # back off visibility, keep the message
@@ -288,13 +299,13 @@ class Runner:
         if isinstance(outcome, Done):
             fields = dict(outcome.fields)
             metrics = dict(outcome.metrics)
-            t_uploaded = claim.item.get("t_uploaded")
+            t_uploaded = claim.item.get("t_uploaded", fields.get("t_uploaded"))
             if t_uploaded is not None:
                 fields["end_to_end_ms"] = t_done - num(t_uploaded)
                 metrics["EndToEndMs"] = fields["end_to_end_ms"]
-            t_scanned = claim.item.get("t_scanned")
-            if job.source == "guardduty" and t_scanned is not None and t_uploaded is not None:
-                metrics["ScanLatencyMs"] = num(t_scanned) - num(t_uploaded)
+            scan_ms = _scan_latency_ms(job, claim, fields)
+            if scan_ms is not None:
+                metrics["ScanLatencyMs"] = scan_ms
             if self.ledger.complete(job.image_id, owner, fields, now=t_done):
                 log.info(
                     "done",
@@ -309,8 +320,9 @@ class Runner:
                 self.metrics.emit("LeaseLost")
             return Result.TERMINAL
         if self.ledger.reject(job.image_id, owner, outcome.code, outcome.detail, outcome.fields, now=t_done):
-            log.info("rejected", reason_code=outcome.code, reason_detail=outcome.detail)
-            self.metrics.emit("Rejected")
+            log.info("rejected", reason_code=outcome.code, reason_detail=outcome.detail, source=job.source)
+            scan_ms = _scan_latency_ms(job, claim, outcome.fields)
+            self.metrics.emit("Rejected", {"ScanLatencyMs": scan_ms} if scan_ms is not None else None)
         else:
             log.warning("lease_lost_on_reject", reason_code=outcome.code)
             self.metrics.emit("LeaseLost")

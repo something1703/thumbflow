@@ -1,0 +1,6 @@
+[rehearsal 00:36:09] trickle 1.0/s (run_id=p3-rollback-1797188769); 240s warm-up so tasks are running
+[rehearsal 00:40:21] dispatched deploy-worker fault_mode=fail_all: run 49151451591
+[rehearsal 00:46:41] uc15-dev-worker-live-error-rate: ALARM
+[rehearsal 00:55:34] deploy-worker run 49151451591: success
+[rehearsal 00:55:37] trickle stopped after 1166 uploads; uc15-dev-worker-live-error-rate OK again: True
+[rehearsal 00:55:37] redriving 90 DLQ messages to the live queue

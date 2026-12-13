@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uc15:realtime:image",
+  "title": "image message",
+  "description": "Per-image progress, sent to subscribers of topic image:<id> (02-contracts \u00a710).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "type",
+    "ts",
+    "id",
+    "status",
+    "stage",
+    "t",
+    "worker",
+    "reason",
+    "bytes_in",
+    "bytes_out"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "type": {
+      "const": "image"
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Server time, epoch milliseconds"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "status": {
+      "enum": [
+        "AWAITING_UPLOAD",
+        "PROCESSING",
+        "DONE",
+        "REJECTED",
+        "FAILED"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "accepted",
+        "uploaded",
+        "scanned",
+        "queued",
+        "picked",
+        "written",
+        "done",
+        null
+      ],
+      "description": "Latest stage that has a timestamp"
+    },
+    "t": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted",
+        "uploaded",
+        "scanned",
+        "queued",
+        "picked",
+        "written",
+        "done"
+      ],
+      "properties": {
+        "accepted": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "uploaded": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "scanned": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "queued": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "picked": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "written": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "done": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "description": "Stage timestamps, epoch ms, null until reached"
+    },
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "arch",
+        "capacity"
+      ],
+      "properties": {
+        "task": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "arch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capacity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "reason_code for REJECTED / FAILED"
+    },
+    "bytes_in": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "bytes_out": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  }
+}

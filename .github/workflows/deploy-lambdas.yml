@@ -1,0 +1,213 @@
+# Lambda delivery. The upload API ships as a CANARY (ADR-026): publish a version, then CodeDeploy shifts alias `live`
+# 10 % for 5 minutes and 100 % afterwards, rolling back automatically when api-5xx-rate or api-lambda-errors fires.
+# The backfill and realtime Lambdas have no live traffic to protect, so they use a plain update-function-code.
+# Terraform owns the functions, aliases and deployment group; this pipeline owns the code (ignore_changes).
+name: deploy-lambdas (canary for the upload API)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/upload_api/**"
+      - "services/backfill_enqueue/**"
+      - "services/realtime/**"
+      - ".github/workflows/deploy-lambdas.yml"
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment
+        type: choice
+        options: [dev, staging]
+        default: dev
+      fault_mode:
+        description: "Canary rollback rehearsal: api_5xx builds an API that returns 500 for every request; CodeDeploy must roll it back"
+        type: choice
+        options: [none, api_5xx]
+        default: none
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-lambdas-${{ inputs.env || 'dev' }}
+  cancel-in-progress: false
+
+env:
+  ENV: ${{ inputs.env || 'dev' }}
+  # Not named FAULT_MODE: the upload API settings read that name, so the test job would inherit it and fail every test.
+  REHEARSAL_FAULT_MODE: ${{ inputs.fault_mode || 'none' }}
+  PYTHON_VERSION: "3.12"
+  UC15_OUTPUTS_SOURCE: ssm # names come from /uc15/<env>/ci/outputs, never from the Terraform state (ADR-033)
+
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      api: ${{ steps.pick.outputs.api }}
+      backfill: ${{ steps.pick.outputs.backfill }}
+      realtime: ${{ steps.pick.outputs.realtime }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: changed
+        if: github.event_name == 'push'
+        with:
+          filters: |
+            api: ['services/upload_api/**', '.github/workflows/deploy-lambdas.yml']
+            backfill: ['services/backfill_enqueue/**', '.github/workflows/deploy-lambdas.yml']
+            realtime: ['services/realtime/**', '.github/workflows/deploy-lambdas.yml']
+      - id: pick
+        name: "what to deploy (a function ships only when its service directory exists)"
+        env:
+          EVENT: ${{ github.event_name }}
+          API: ${{ steps.changed.outputs.api }}
+          BACKFILL: ${{ steps.changed.outputs.backfill }}
+          REALTIME: ${{ steps.changed.outputs.realtime }}
+        run: |
+          pick() { # pick <changed> <build script>
+            [ -f "$2" ] || { echo false; return; }
+            if [ "$EVENT" = push ]; then echo "$1"; else echo true; fi
+          }
+          api=$(pick "$API" services/upload_api/build.sh)
+          backfill=$(pick "$BACKFILL" services/backfill_enqueue/build.sh)
+          realtime=$(pick "$REALTIME" services/realtime/build.sh)
+          # A rollback rehearsal touches the API only.
+          if [ "$REHEARSAL_FAULT_MODE" != none ]; then backfill=false; realtime=false; fi
+          { echo "api=$api"; echo "backfill=$backfill"; echo "realtime=$realtime"; } | tee -a "$GITHUB_OUTPUT"
+
+  test-api:
+    needs: detect
+    if: needs.detect.outputs.api == 'true'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/upload_api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --python "$PYTHON_VERSION"
+      - run: uv run ruff check src tests && uv run ruff format --check src tests
+      - run: uv run mypy --strict src
+      - run: uv run pytest -q --cov --cov-fail-under=85
+
+  deploy-api:
+    needs: [detect, test-api]
+    if: needs.detect.outputs.api == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: names
+        name: "resource names (CI view of the environment; deterministic fallbacks match infra/modules/upload_api)"
+        run: |
+          out="$(aws ssm get-parameter --name "/uc15/$ENV/ci/outputs" --query Parameter.Value --output text)"
+          get() { jq -r --arg d "$2" "$1 // \$d" <<<"$out"; }
+          {
+            echo "function=$(get .upload_api.function_name "uc15-$ENV-upload-api")"
+            echo "alias=$(get .upload_api.alias_name live)"
+            echo "app=$(get .upload_api.codedeploy_app "uc15-$ENV-api")"
+            echo "group=$(get .upload_api.deployment_group "uc15-$ENV-api-live")"
+            echo "cdn=$(get .cdn_base_url '')"
+          } | tee -a "$GITHUB_OUTPUT"
+      - name: "build the arm64 package (FAULT_MODE is stamped into the build, never an environment variable)"
+        working-directory: services/upload_api
+        run: ./build.sh --fault-mode "$REHEARSAL_FAULT_MODE"
+      - name: "canary deploy (update code, publish version, CodeDeploy, wait, verify the alias)"
+        env:
+          FUNCTION: ${{ steps.names.outputs.function }}
+          ALIAS: ${{ steps.names.outputs.alias }}
+          APP: ${{ steps.names.outputs.app }}
+          GROUP: ${{ steps.names.outputs.group }}
+        run: |
+          args=(--function "$FUNCTION" --alias "$ALIAS" --app "$APP" --group "$GROUP"
+            --zip services/upload_api/dist/upload-api.zip --description "sha-${GITHUB_SHA::12} fault=$REHEARSAL_FAULT_MODE")
+          [ "$REHEARSAL_FAULT_MODE" = none ] || args+=(--expect-rollback)
+          services/upload_api/deploy.sh "${args[@]}" | tee deploy.json
+      - name: "smoke through CloudFront (unknown image id -> 404 JSON proves SSM settings + ledger read work)"
+        if: env.REHEARSAL_FAULT_MODE == 'none' && steps.names.outputs.cdn != ''
+        env:
+          CDN: ${{ steps.names.outputs.cdn }}
+        run: |
+          code="$(curl -sS -o body.json -w '%{http_code}' "${CDN%/}/api/v1/images/00000000-0000-7000-8000-000000000000")"
+          cat body.json; echo
+          [ "$code" = 404 ] && jq -e '.error.code == "NOT_FOUND"' body.json >/dev/null
+          echo "GET /api/v1/images/<unknown> -> $code"
+      - name: job summary
+        if: always()
+        run: |
+          {
+            echo
+            echo "commit \`$GITHUB_SHA\` · env \`$ENV\` · fault mode \`$REHEARSAL_FAULT_MODE\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-backfill:
+    needs: detect
+    if: needs.detect.outputs.backfill == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: test
+        working-directory: services/backfill_enqueue
+        run: uv sync --frozen --python "$PYTHON_VERSION" && uv run pytest -q
+      - name: build
+        run: services/backfill_enqueue/build.sh
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: "update-function-code (no alias: no live traffic to protect)"
+        run: |
+          fn="uc15-$ENV-backfill-enqueue"
+          aws lambda update-function-code --function-name "$fn" --zip-file fileb://services/backfill_enqueue/dist/backfill_enqueue.zip \
+            --architectures arm64 --query '{CodeSha256:CodeSha256,LastModified:LastModified}' --output json
+          aws lambda wait function-updated --function-name "$fn"
+          echo "| backfill | \`$fn\` updated |" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-realtime:
+    needs: detect
+    if: needs.detect.outputs.realtime == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: test
+        working-directory: services/realtime
+        run: uv sync --frozen --python "$PYTHON_VERSION" && uv run pytest -q
+      - name: build
+        run: services/realtime/build.sh
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: "update-function-code for the five realtime functions (one package, five handlers)"
+        run: |
+          for suffix in ws-connect ws-disconnect broadcast events-relay stats; do
+            fn="uc15-$ENV-rt-$suffix"
+            aws lambda update-function-code --function-name "$fn" --zip-file fileb://services/realtime/dist/realtime.zip \
+              --architectures arm64 --query CodeSha256 --output text
+            aws lambda wait function-updated --function-name "$fn"
+            echo "| realtime | \`$fn\` updated |" >> "$GITHUB_STEP_SUMMARY"
+          done

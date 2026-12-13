@@ -25,6 +25,7 @@ class Download:
     content_type: str | None
     version_id: str | None
     metadata: dict[str, str] = field(default_factory=dict)
+    last_modified_ms: int | None = None  # S3 LastModified (whole seconds): when the upload finished
 
 
 class Storage:
@@ -59,12 +60,14 @@ class Storage:
                     handle.write(chunk)
         finally:
             body.close()
+        modified = response.get("LastModified")
         return Download(
             path=dest,
             size=written,
             content_type=response.get("ContentType"),
             version_id=response.get("VersionId"),
             metadata={k.lower(): v for k, v in response.get("Metadata", {}).items()},
+            last_modified_ms=int(modified.timestamp() * 1000) if modified is not None else None,
         )
 
     def upload(self, key: str, data: bytes, content_type: str) -> None:

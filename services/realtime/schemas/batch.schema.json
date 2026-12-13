@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uc15:realtime:batch",
+  "title": "batch message",
+  "description": "At most one per broadcast invocation, sent to the firehose topic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "type",
+    "ts",
+    "counts",
+    "samples"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "type": {
+      "const": "batch"
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Server time, epoch milliseconds"
+    },
+    "counts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "enum": [
+          "awaiting_upload",
+          "processing",
+          "done",
+          "rejected",
+          "failed"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "samples": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "e2e_ms"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "AWAITING_UPLOAD",
+              "PROCESSING",
+              "DONE",
+              "REJECTED",
+              "FAILED"
+            ]
+          },
+          "e2e_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

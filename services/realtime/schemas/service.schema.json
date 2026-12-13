@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uc15:realtime:service",
+  "title": "service message",
+  "description": "ECS service action for a worker service (firehose).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "type",
+    "ts",
+    "lane",
+    "event"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "type": {
+      "const": "service"
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Server time, epoch milliseconds"
+    },
+    "lane": {
+      "enum": [
+        "live",
+        "backfill"
+      ]
+    },
+    "event": {
+      "type": "string",
+      "minLength": 1,
+      "description": "e.g. SERVICE_STEADY_STATE, SERVICE_DEPLOYMENT_COMPLETED"
+    }
+  }
+}

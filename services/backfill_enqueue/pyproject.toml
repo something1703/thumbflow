@@ -1,0 +1,58 @@
+[project]
+name = "backfill-enqueue"
+version = "0.4.0"
+description = "UC15 Thumbflow backfill enqueue Lambda: S3 Batch Operations (schema 2.0) -> SQS backfill queue (Phase 4.4)"
+requires-python = ">=3.12,<3.13"
+# boto3 is provided by the python3.12 Lambda runtime and is deliberately not packaged (dev group only).
+dependencies = [
+  "aws-lambda-powertools[tracer]>=3.4",
+  "pydantic>=2.9",
+]
+
+[dependency-groups]
+dev = [
+  "boto3>=1.35",
+  "ruff>=0.11",
+  "mypy>=1.13",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "hypothesis>=6.120",
+  "moto[sqs]>=5.0.20",
+  "boto3-stubs[sqs]>=1.35",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/backfill_enqueue"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PL", "T20"]
+ignore = ["PLR0913", "PLR0917", "PLR2004", "PLR0911"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR0915", "PLC0415"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["backfill_enqueue"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

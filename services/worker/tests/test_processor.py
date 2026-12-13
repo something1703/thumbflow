@@ -134,3 +134,54 @@ def test_chaos_hooks_only_when_enabled(world: World, tmp_path: Path, chaos_on: b
         assert isinstance(proc.run(job_for(hang_id, hang_key, hang_ver), attempts=2, received_ms=0), Done)
     else:
         assert isinstance(proc.run(job_for(image_id, key, ver), attempts=1, received_ms=0), Done)
+
+
+# ---------------------------------------------------------------- malware gate branches (shape C jobs)
+
+SCAN_COMBINATIONS = [
+    (status, result)
+    for status in ("COMPLETED", "SKIPPED", "FAILED")
+    for result in ("NO_THREATS_FOUND", "THREATS_FOUND", "UNSUPPORTED", "ACCESS_DENIED", "FAILED")
+]
+
+
+def scan_job(job: Job, status: str | None, result: str | None) -> Job:
+    return replace(job, source="guardduty", scan_status=status, scan_result=result, event_time_ms=1_000)
+
+
+@pytest.mark.parametrize(("status", "result"), SCAN_COMBINATIONS)
+def test_gate_every_scan_combination(world: World, tmp_path: Path, status: str, result: str) -> None:
+    data = jpeg_bytes(tmp_path)
+    image_id, key, ver = world.put(data)
+    gets = world.count_get_objects()
+    outcome = world.processor().run(scan_job(job_for(image_id, key, ver), status, result), attempts=1, received_ms=0)
+    if (status, result) == ("COMPLETED", "NO_THREATS_FOUND"):
+        assert isinstance(outcome, Done) and gets == [key]
+        assert outcome.fields["t_uploaded"] > 0  # gate on: no S3 event, so the upload time comes from the object
+    else:
+        expected = "MALWARE" if result == "THREATS_FOUND" else "UNSCANNABLE"
+        assert isinstance(outcome, Rejected) and outcome.code == expected
+        assert f"{status}/{result}" in outcome.detail
+        assert gets == [], "an object GuardDuty did not clear must never be downloaded"
+
+
+def test_gate_unknown_scan_values_are_unscannable_without_download(world: World, tmp_path: Path) -> None:
+    image_id, key, ver = world.put(jpeg_bytes(tmp_path))
+    gets = world.count_get_objects()
+    for status, result in [(None, None), ("COMPLETED", None), (None, "NO_THREATS_FOUND"), ("PENDING", "MAYBE")]:
+        outcome = world.processor().run(scan_job(job_for(image_id, key, ver), status, result), 1, 0)
+        assert isinstance(outcome, Rejected) and outcome.code == "UNSCANNABLE", (status, result)
+    assert gets == []
+
+
+def test_gate_off_jobs_never_carry_a_scan_verdict(world: World, tmp_path: Path) -> None:
+    data = jpeg_bytes(tmp_path)
+    image_id, key, ver = world.put(data)
+    outcome = world.processor().run(job_for(image_id, key, ver, len(data)), 1, 0)
+    assert isinstance(outcome, Done) and "t_uploaded" not in outcome.fields  # the S3 event supplies it instead
+
+
+def test_gate_clean_but_corrupt_is_rejected_after_download_with_upload_time(world: World, tmp_path: Path) -> None:
+    image_id, key, ver = world.put(fixtures.truncated_jpeg(tmp_path / "bad").read_bytes())
+    outcome = world.processor().run(scan_job(job_for(image_id, key, ver), "COMPLETED", "NO_THREATS_FOUND"), 1, 0)
+    assert isinstance(outcome, Rejected) and outcome.code == "CORRUPT" and outcome.fields["t_uploaded"] > 0

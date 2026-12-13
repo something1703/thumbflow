@@ -200,3 +200,126 @@ def test_property_parser_never_raises(doc: object) -> None:
 @given(st.binary(max_size=200))
 def test_property_garbage_bytes_never_raise(data: bytes) -> None:
     assert isinstance(parse(data.decode("latin-1")), list | TestEvent | Unknown)
+
+
+# ---------------------------------------------------------------- shape C (GuardDuty scan result), gate on
+
+SCAN_STATUSES = ["COMPLETED", "SKIPPED", "FAILED"]
+SCAN_RESULTS = ["NO_THREATS_FOUND", "THREATS_FOUND", "UNSUPPORTED", "ACCESS_DENIED", "FAILED"]
+
+
+def gd_body(status: object, result: object, key: str = KEY, when: object = "2026-12-14T10:00:02Z") -> str:
+    return json.dumps(
+        {
+            "version": "0",
+            "id": "evt",
+            "detail-type": "GuardDuty Malware Protection Object Scan Result",
+            "source": "aws.guardduty",
+            "time": when,
+            "detail": {
+                "schemaVersion": "1.0",
+                "scanStatus": status,
+                "resourceType": "S3_OBJECT",
+                "s3ObjectDetails": {"bucketName": "orig", "objectKey": key, "eTag": "e", "versionId": "v9"},
+                "scanResultDetails": {"scanResultStatus": result, "threats": None},
+            },
+        }
+    )
+
+
+def test_shape_c_every_documented_combination_only_one_is_clean() -> None:
+    clean = []
+    for status in SCAN_STATUSES:
+        for result in SCAN_RESULTS:
+            jobs = parse(gd_body(status, result))
+            assert isinstance(jobs, list) and len(jobs) == 1
+            job = jobs[0]
+            assert (job.scan_status, job.scan_result, job.source) == (status, result, "guardduty")
+            assert job.image_id == IID and job.key == KEY and job.version_id == "v9"
+            assert job.event_time_ms == ms("2026-12-14T10:00:02")
+            if job.scan_clean:
+                clean.append((status, result))
+    assert clean == [("COMPLETED", "NO_THREATS_FOUND")]
+
+
+def test_shape_c_missing_or_odd_scan_fields_are_never_clean() -> None:
+    for status, result in [(None, "NO_THREATS_FOUND"), ("COMPLETED", None), (None, None), ("", ""), (1, 2), ("x", "y")]:
+        jobs = parse(gd_body(status, result))
+        assert isinstance(jobs, list) and not jobs[0].scan_clean, (status, result)
+    no_details = json.dumps(
+        {
+            "source": "aws.guardduty",
+            "time": "2026-12-14T10:00:02Z",
+            "detail": {"scanStatus": "COMPLETED", "s3ObjectDetails": {"bucketName": "orig", "objectKey": KEY}},
+        }
+    )
+    parsed = parse(no_details)
+    assert isinstance(parsed, list) and not parsed[0].scan_clean  # COMPLETED without a result is not a clearance
+
+
+def test_shape_c_without_time_has_no_event_time_and_bad_time_is_ignored() -> None:
+    for when in (None, "", "not a time", 5):
+        jobs = parse(gd_body("COMPLETED", "NO_THREATS_FOUND", when=when))
+        assert isinstance(jobs, list) and jobs[0].event_time_ms is None
+
+
+def test_shape_c_key_is_decoded_defensively_and_checked_against_the_pattern() -> None:
+    encoded = parse(gd_body("COMPLETED", "NO_THREATS_FOUND", key=quote_plus(KEY, safe="/")))
+    assert isinstance(encoded, list) and encoded[0].key == KEY and encoded[0].key_conforms
+    odd = parse(gd_body("COMPLETED", "NO_THREATS_FOUND", key="uploads/some%20name.jpg"))
+    assert isinstance(odd, list) and not odd[0].key_conforms
+
+
+def test_shape_c_without_bucket_or_key_is_unknown() -> None:
+    for detail in [
+        {},
+        {"s3ObjectDetails": {"bucketName": "orig"}},
+        {"s3ObjectDetails": {"objectKey": KEY}},
+        {"s3ObjectDetails": []},
+        {"s3ObjectDetails": {"bucketName": 1, "objectKey": KEY}},
+    ]:
+        assert isinstance(parse(json.dumps({"source": "aws.guardduty", "detail": detail})), Unknown), detail
+
+
+@given(
+    status=st.one_of(st.sampled_from(SCAN_STATUSES), st.text(max_size=12), st.none()),
+    result=st.one_of(st.sampled_from(SCAN_RESULTS), st.text(max_size=12), st.none()),
+)
+@settings(max_examples=300)
+def test_property_shape_c_clean_iff_completed_and_no_threats(status: str | None, result: str | None) -> None:
+    jobs = parse(gd_body(status, result))
+    assert isinstance(jobs, list)
+    assert jobs[0].scan_clean == ((status, result) == ("COMPLETED", "NO_THREATS_FOUND"))
+
+
+@given(st.text(KEY_CHARS, min_size=1, max_size=120))
+@settings(max_examples=200)
+def test_property_shape_c_key_round_trips_through_encoding(raw: str) -> None:
+    jobs = parse(gd_body("COMPLETED", "NO_THREATS_FOUND", key=quote_plus(raw, safe="/")))
+    assert isinstance(jobs, list) and jobs[0].key == raw
+
+
+@given(
+    st.dictionaries(
+        st.sampled_from(["detail", "source", "time", "scanStatus", "s3ObjectDetails", "scanResultDetails", "x"]),
+        st.recursive(
+            st.none() | st.booleans() | st.integers() | st.text(max_size=8),
+            lambda inner: (
+                st.lists(inner, max_size=3)
+                | st.dictionaries(
+                    st.sampled_from(["scanStatus", "s3ObjectDetails", "scanResultDetails", "bucketName", "objectKey"]),
+                    inner,
+                    max_size=4,
+                )
+            ),
+            max_leaves=15,
+        ),
+        max_size=6,
+    )
+)
+@settings(max_examples=300)
+def test_property_shape_c_malformed_never_raises_and_unknown_is_never_clean(doc: dict[str, object]) -> None:
+    result = parse(json.dumps({**doc, "source": "aws.guardduty"}))
+    assert isinstance(result, list | TestEvent | Unknown)
+    if isinstance(result, list):
+        assert all(j.source == "guardduty" for j in result)
