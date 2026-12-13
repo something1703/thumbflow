@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import signal
 import sys
 
@@ -87,7 +88,19 @@ def main() -> int:
         signal.signal(signal.SIGINT, runner.request_stop)
         if settings.chaos_hooks:
             log.warning("chaos_hooks_enabled")
-        return runner.run()
+        code = runner.run()
+        exit_now(code, runner.abandoned)
+    return code
+
+
+def exit_now(code: int, abandoned: int) -> None:
+    """With jobs abandoned by the drain, exit without joining their threads (interpreter exit would wait for them
+    until ECS sends SIGKILL). Their messages come back after the visibility timeout; their ledger leases expire."""
+    if abandoned:
+        log.warning("exit_with_abandoned_jobs", abandoned=abandoned)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(code)
 
 
 if __name__ == "__main__":

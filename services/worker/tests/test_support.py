@@ -248,3 +248,14 @@ def test_main_wires_everything_and_exits_on_stop(world: World, monkeypatch: pyte
     assert entry.main() == 0
     monkeypatch.setenv("IMAGE_ENGINE", "pillow")
     assert entry.main() == 0
+
+
+def test_exit_now_hard_exits_only_with_abandoned_jobs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from thumbnailer import __main__ as entry
+
+    exits: list[int] = []
+    monkeypatch.setattr(entry.os, "_exit", exits.append)
+    entry.exit_now(0, 0)
+    assert exits == []  # normal path: return and let the interpreter exit
+    entry.exit_now(0, 2)
+    assert exits == [0]  # do not join job threads that would outlive stopTimeout

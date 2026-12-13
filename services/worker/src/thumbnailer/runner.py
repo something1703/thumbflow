@@ -77,6 +77,7 @@ class Runner:
             sqs, settings.queue_url, ledger, settings.heartbeat_s, settings.visibility_timeout_s, self.hung
         )
         self.counters = Counters()
+        self.abandoned = 0  # jobs still running when the drain budget ran out (see __main__)
         self._sleep = sleep
         self._heartbeat_file = Path(settings.heartbeat_file)
 
@@ -105,7 +106,9 @@ class Runner:
         self.heartbeat.start()
         capacity = self.s.worker_concurrency * 2  # in flight + a small prefetch the heartbeat also covers
         futures: dict[Future[None], MessageTypeDef] = {}
-        with ThreadPoolExecutor(max_workers=self.s.worker_concurrency, thread_name_prefix="job") as pool:
+        # Not a `with` block: its exit waits for every running job, which would outlive the drain budget.
+        pool = ThreadPoolExecutor(max_workers=self.s.worker_concurrency, thread_name_prefix="job")
+        try:
             while not self.stopping.is_set():
                 if self.hung.is_set():
                     self._hang()
@@ -131,6 +134,7 @@ class Runner:
                         continue
                     futures[pool.submit(self.handle, message, received_ms)] = message
             self.drain(futures)
+        finally:
             pool.shutdown(wait=False, cancel_futures=True)
         return 0
 
@@ -161,6 +165,7 @@ class Runner:
             since_stop_s=round(since_stop, 1),
         )
         _, not_done = wait(running, timeout=budget)
+        self.abandoned = len(not_done)
         self.protection.release()
         self.heartbeat.stop()
         log.info(

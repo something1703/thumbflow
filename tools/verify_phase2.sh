@@ -158,7 +158,7 @@ if want 14; then
     --start-time "$(date -u -v-2d +%FT%TZ)" --max-results 50 --output json \
     | jq '[.Events[].CloudTrailEvent|fromjson|select(.userIdentity.arn|test("worker-live-task"))
            |{eventTime, role: .userIdentity.sessionContext.sessionIssuer.userName, invokedBy: .userIdentity.invokedBy,
-             viaService: .requestParameters.encryptionContext["aws:s3:arn"] // .requestParameters.encryptionContext["aws:dynamodb:tableName"],
+             viaService: (.requestParameters.encryptionContext["aws:s3:arn"] // .requestParameters.encryptionContext["aws:dynamodb:tableName"]),
              key: .resources[0].ARN}]' >"$E/14-kms-decrypt-cloudtrail.json"
   n="$(jq '[.[]|select(.invokedBy=="s3.amazonaws.com")]|length' "$E/14-kms-decrypt-cloudtrail.json")"
   [ "${n:-0}" -gt 0 ] && jcheck "$SMOKE" '.result=="PASS"' \
