@@ -1,0 +1,11 @@
+{
+  "pr": "https://github.com/something1703/thumbflow/pull/1",
+  "merged_at": "2026-12-13T18:18:54Z",
+  "deploy_worker_run": "https://github.com/something1703/thumbflow/actions/runs/49146012490",
+  "revisions": ["uc15-dev-worker-live:5", "uc15-dev-worker-backfill:5"],
+  "smoke": {"result": "PASS", "seconds_upload_to_done": 224.3},
+  "deployed_and_smoked_at": "2026-12-13T18:34:23Z",
+  "merge_to_deployed_minutes": 15.5,
+  "breakdown": "test + arm64 build + scan gate ~4 min; rolling deploy incl. alarm bake time ~7 min; smoke from 0 tasks 3.7 min",
+  "least_privilege_step": ["iam:ListRoles -> AccessDenied (expected)", "ec2:DescribeVpcs -> UnauthorizedOperation (expected)"]
+}

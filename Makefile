@@ -15,7 +15,7 @@ WORKER_TAG  ?= sha-$(GIT_SHA)
 export AWS_PROFILE AWS_REGION
 
 .DEFAULT_GOAL := help
-.PHONY: help preflight hooks bootstrap init plan up fmt lint lint-tf lint-py test test-tf test-py status guard-staging image push deploy smoke
+.PHONY: help preflight hooks bootstrap init plan up fmt lint lint-tf lint-py test test-tf test-py status github guard-staging image push deploy smoke
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[1m%-14s\033[0m %s\n", $$1, $$2}'
@@ -88,6 +88,9 @@ deploy: ## Roll WORKER_TAG (default sha-<HEAD>) out to the worker services and w
 
 smoke: ## One upload -> DONE, 6 outputs with contract headers, no GPS (scale-from-zero included)
 	@$(UV_TOOLS) python tools/smoke.py --env $(ENV) $(ARGS)
+
+github: ## Apply repository settings as code (variables, environments, branch protection); idempotent
+	tools/github_setup.sh
 
 status: ## Queues, DLQs, worker services + scaling, alarms (v2; ARGS="--watch 15")
 	@$(UV_TOOLS) python tools/status.py --env $(ENV) $(ARGS)

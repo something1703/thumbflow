@@ -1,0 +1,20 @@
+{
+  "commit": "6bebc2be97efbe8ff67cdced1da62a4754ec3b26",
+  "image_tag": "sha-6bebc2be97ef",
+  "image_digest": "sha256:99f6610bf8394f4f4502ebf237b767bc592c52e064195df64dcaa62b5ebe5345",
+  "env": "dev",
+  "strategy": "rolling (100/200, circuit breaker + alarm rollback)",
+  "task_definitions": [
+    {
+      "service": "uc15-dev-worker-live",
+      "task_definition": "arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:4"
+    },
+    {
+      "service": "uc15-dev-worker-backfill",
+      "task_definition": "arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-backfill:4"
+    }
+  ],
+  "smoke": "PASS",
+  "deployed_at": "2026-12-13T18:15:16Z",
+  "run_url": "https://github.com/something1703/thumbflow/actions/runs/49144048082"
+}

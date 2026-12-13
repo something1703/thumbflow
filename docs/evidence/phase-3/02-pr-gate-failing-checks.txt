@@ -1,0 +1,11 @@
+# PR #1 with a deliberately failing commit (unused import in tools/uc15.py): ruff fails, ci-ok fails, merge refused
+$ gh pr checks 1
+ci-ok	fail	4s	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180889157
+python-tools	fail	10s	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180366103
+plan (dev)	pass	43s	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180366073
+plan (staging)	pass	32s	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180366094
+terraform	pass	1m28s	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180366068
+container	skipping	0	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180367664
+python-worker	skipping	0	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180367661
+changes	pass	7s	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180312406
+secrets	pass	5s	https://github.com/something1703/thumbflow/actions/runs/49145565823/job/151180312070

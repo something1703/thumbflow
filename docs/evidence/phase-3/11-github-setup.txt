@@ -1,0 +1,18 @@
+== variables
+== merge settings (merge + rebase, no squash: keeps meaningful commits)
+== environments
+== protection on main
+== resulting settings
+APPLY_ROLE_ARN	arn:aws:iam::251929332238:role/uc15-gha-apply	2026-12-13T17:36:31Z
+AWS_ACCOUNT_ID	251929332238	2026-12-13T17:36:30Z
+AWS_REGION	ap-south-1	2026-12-13T17:36:29Z
+DEPLOY_ROLE_ARN	arn:aws:iam::251929332238:role/uc15-gha-deploy	2026-12-13T17:36:31Z
+PLAN_ROLE_ARN	arn:aws:iam::251929332238:role/uc15-gha-plan	2026-12-13T17:36:30Z
+TF_STATE_BUCKET	uc15-tfstate-251929332238	2026-12-13T17:36:32Z
+-- secrets (must contain no AWS keys):
+{"allow_merge_commit":true,"allow_rebase_merge":true,"allow_squash_merge":false,"delete_branch_on_merge":true}
+{"conversation_resolution":true,"deletions":false,"enforce_admins":false,"force_pushes":false,"required_checks":["ci-ok"]}
+{"branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"dev","reviewers":["something1703"]}
+["main"]
+{"branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"staging","reviewers":["something1703"]}
+["main"]

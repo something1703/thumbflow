@@ -54,6 +54,18 @@ make smoke            # one photo end to end
 make destroy          # after evaluation
 ```
 
+## Delivery pipeline (GitHub Actions, no stored credentials)
+
+Every workflow assumes an AWS role through GitHub OIDC; the repository has no AWS secrets.
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `ci.yml` | every push and PR | ruff, mypy `--strict`, pytest (85 % gate), arm64 image build + Trivy, Terraform fmt / validate / tflint / checkov / `terraform test`, gitleaks; on PRs a plan for **dev and staging** as sticky comments. `ci-ok` is the required check on `main`. |
+| `deploy-worker.yml` | `services/worker/**` on `main`, or manual | test → native arm64 build → Trivy + ECR scan gate → **rolling deploy** of both lanes → smoke → `build.json` (commit → digest → task-definition revisions) |
+| `infra.yml` | `infra/**` on `main`, or manual (`env=staging`) | plan with the read-only role → **human approval** of the GitHub environment → apply of exactly that saved plan |
+
+**Worker deployment strategy: rolling** ([ADR-026](docs/03-decisions.md)). `minimumHealthyPercent = 100`, `maximumPercent = 200`: new tasks start next to the old ones, and old tasks drain gracefully (SIGTERM → finish in-flight images → exit). Two automatic rollbacks: the **deployment circuit breaker** (tasks that fail to start or stay unhealthy) and a **CloudWatch alarm rollback** on the lane's `worker-error-rate` alarm (> 20 % of jobs failing for 2 minutes). Blue/green is not used for queue consumers: both colours would poll the same queue, so a "switch" would just be a rolling update at double cost. The upload API (Phase 4) deploys as a **canary** through CodeDeploy.
+
 ## Working with the coding agent
 
 The agent reads [`CLAUDE.md`](CLAUDE.md) automatically. Typical session:

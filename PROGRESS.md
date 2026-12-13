@@ -71,16 +71,16 @@ Single source of truth for where the build is. The agent updates this file at th
 - [x] Gate: `/verify-phase 2` — 17/17 PASS, docs/evidence/phase-2/SUMMARY.md
 
 ## Phase 3 — CI/CD and observability · gate: ☐ · tag `v0.3.0`
-- [ ] 3.1 `tools/github_setup.sh` (variables, environments, branch protection) (C3, C8) —
-- [ ] 3.2 `ci.yml` (tests, scans, gitleaks, plans for dev + staging) (C4, C5) —
-- [ ] 3.3 `infra.yml` (per-environment apply with approval) —
-- [ ] 3.4 `deploy-worker.yml` (rolling) (C4) —
-- [ ] 3.5 Deploy safety (circuit breaker + alarm rollback) —
-- [ ] 3.6 Dashboard, alarms, saved queries, auto-healing alert (C6) —
-- [ ] 3.7 Smoke test hardening —
+- [x] 3.1 `tools/github_setup.sh` (variables, environments, branch protection) (C3, C8) — `make github`; 6 variables, 0 secrets, dev + staging with reviewer, `main` requires `ci-ok`; docs/evidence/phase-3/11-github-setup.txt
+- [x] 3.2 `ci.yml` (tests, scans, gitleaks, plans for dev + staging) (C4, C5) — PR #1: plan comments for dev + staging; failing ruff commit blocked the merge (02-*.txt)
+- [x] 3.3 `infra.yml` (per-environment apply with approval) — plan (read-only role, plan file in the state bucket) → environment approval → saved plan applied; OIDC immutable subjects (ADR-033)
+- [x] 3.4 `deploy-worker.yml` (rolling) (C4) — run 49146012490: merge → live:5/backfill:5 → smoke PASS in 15.5 min; build.json on the site bucket (04-*.json)
+- [x] 3.5 Deploy safety (circuit breaker + alarm rollback) — `alarms {}` on both services watching `worker-error-rate`; `terraform test` 7/7
+- [x] 3.6 Dashboard, alarms, saved queries, auto-healing alert (C6) — `uc15-dev-pipeline` (14 widgets), slo-latency, 5 saved queries, task-replaced EventBridge rule; module tests 3/3
+- [x] 3.7 Smoke test hardening — JSON on every path, exit 0/1/3 (PASS/FAIL/TIMEOUT), ledger checks unit-tested, names from Parameter Store in CI
 - [ ] 3.8 Rolling rollback rehearsal —
 - [ ] 3.9 Staging parity run: apply, smoke, destroy — human-approved (C3) —
-- [ ] 3.10 Docs + diagram updated —
+- [~] 3.10 Docs + diagram updated — runbook (setup script, workflows, rehearsal, redeploy), README delivery section, ADR-032/033; diagram pending
 - [ ] Gate: `/verify-phase 3`
 
 ## Phase 4 — Hardening and delivery · gate: ☐ · tag `v0.4.0`
