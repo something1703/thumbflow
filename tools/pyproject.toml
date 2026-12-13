@@ -3,7 +3,7 @@ name = "uc15-tools"
 version = "0.1.0"
 description = "Operator tooling for the UC15 pipeline (status, smoke, bulk_put; later loadgen/recorder/reconcile)"
 requires-python = ">=3.12,<3.13"
-dependencies = ["boto3>=1.35", "pillow>=11.0"]
+dependencies = ["boto3>=1.35", "pillow>=11.0", "httpx>=0.28", "matplotlib>=3.9"]
 
 [dependency-groups]
 dev = [
@@ -12,6 +12,7 @@ dev = [
   "pytest>=8.3",
   "moto[sqs,cloudwatch,s3,dynamodb,ecs,applicationautoscaling]>=5.1",
   "boto3-stubs[sqs,cloudwatch,s3,dynamodb,ecs,application-autoscaling,logs]>=1.35",
+  "hypothesis>=6.120",
 ]
 
 [tool.uv]

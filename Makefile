@@ -94,3 +94,40 @@ github: ## Apply repository settings as code (variables, environments, branch pr
 
 status: ## Queues, DLQs, worker services + scaling, alarms (v2; ARGS="--watch 15")
 	@$(UV_TOOLS) python tools/status.py --env $(ENV) $(ARGS)
+
+# --- Phase 5 proof tooling (docs/phases/phase-5 5A.6; protocol in docs/05-experiments.md s1) -------------------
+SHAPE ?= burst
+SET   ?= all
+LANE  ?= live
+
+.PHONY: guard-run corpus record load load-remote reconcile report redrive pause resume
+
+guard-run:
+	@test -n "$(RUN)" || { echo "RUN=<run_id> is required, e.g. RUN=e2-burst-01"; exit 2; }
+
+corpus: ## Generate corpora (SET=mixed-v1|poison-v1|chaos-v1|all) with a fixed seed, upload to runs/corpus/
+	@$(UV_TOOLS) python tools/corpus.py --env $(ENV) --set $(SET) $(ARGS)
+
+record: guard-run ## Record RUN=<id>: 2 s samples until idle, enrich, write timeline/images/summary, upload
+	@$(UV_TOOLS) python tools/recorder.py record --env $(ENV) --run-id $(RUN) $(ARGS)
+
+load: guard-run ## Load from here: RUN=<id> SHAPE=burst|steady|mix|eicar ARGS="--count 5000 --concurrency 64"
+	@$(UV_TOOLS) python tools/loadgen.py $(SHAPE) --env $(ENV) --run-id $(RUN) $(ARGS)
+
+load-remote: guard-run ## Same as load, as the ECS task uc15-<env>-loadgen (use for more than a few hundred images)
+	@$(UV_TOOLS) python tools/loadgen.py $(SHAPE) --remote --env $(ENV) --run-id $(RUN) $(ARGS)
+
+reconcile: guard-run ## lost = accepted - (done + rejected + in DLQ + failed); exit 1 on loss -> runs/<id>/reconcile.json
+	@$(UV_TOOLS) python tools/reconcile.py check --env $(ENV) --run-id $(RUN) $(ARGS)
+
+report: guard-run ## Charts (SVG + PNG) and lab-report scaffold for RUN=<id>[,<id>...] in docs/experiments/
+	@$(UV_TOOLS) python tools/report.py --env $(ENV) --run-id $(RUN) $(ARGS)
+
+redrive: ## Move LANE=live|backfill DLQ messages back to the source queue and watch the move task
+	@$(UV_TOOLS) python tools/reconcile.py redrive --env $(ENV) --lane $(LANE) $(ARGS)
+
+pause: ## Emergency stop: max capacity 0 and desired count 0 on every worker service
+	@$(UV_TOOLS) python tools/capacity.py pause --env $(ENV)
+
+resume: ## Restore scaling bounds (max from Terraform settings)
+	@$(UV_TOOLS) python tools/capacity.py resume --env $(ENV)

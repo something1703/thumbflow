@@ -126,7 +126,7 @@ On `ConditionalCheckFailedException`: `GetItem` and decide — `DONE` with spec 
 
 DynamoDB reserved words (`status`, `format`, `size`, …): the worker uses expression attribute names for every attribute it writes on complete/reject.
 
-Reason codes: `UNSUPPORTED_FORMAT`, `TOO_LARGE`, `TOO_MANY_PIXELS`, `CORRUPT`, `EMPTY`, `MALWARE`, `UNSCANNABLE` (scan SKIPPED/UNSUPPORTED/FAILED/ACCESS_DENIED), `MISSING_OBJECT` (version no longer exists).
+Reason codes: `UNSUPPORTED_FORMAT`, `TOO_LARGE`, `TOO_MANY_PIXELS`, `CORRUPT`, `EMPTY`, `MALWARE`, `UNSCANNABLE` (scan SKIPPED/UNSUPPORTED/FAILED/ACCESS_DENIED), `MISSING_OBJECT` (version no longer exists). Set by tooling, not the worker: `MAX_RECEIVES` (`make reconcile` marks an image FAILED when its message landed in the DLQ while the ledger still says PROCESSING).
 
 ## 7. Worker configuration (environment variables)
 
@@ -179,6 +179,7 @@ Lambdas use Powertools metrics in the same namespace (`UploadsAccepted`, `Upload
 {"image_id":"0193…","upload":{"url":"https://<originals>.s3.ap-south-1.amazonaws.com/","fields":{"key":"uploads/0193…/original.jpg","Content-Type":"image/jpeg","x-amz-meta-run-id":"adhoc","policy":"…","x-amz-algorithm":"…","x-amz-credential":"…","x-amz-date":"…","x-amz-security-token":"…","x-amz-signature":"…"}},
  "expires_at":"…","status_url":"/api/v1/images/0193…","ws_topic":"image:0193…"}
 ```
+Optional request field `chaos` (`crash` | `hang`): honoured only when `chaos_hooks` is on, then signed into the POST policy as `x-amz-meta-chaos` (E5; `loadgen.py` sends it for the chaos corpus).
 Errors: `400` (bad type/size/run_id) with `{"error":{"code":"UNSUPPORTED_TYPE","message":"…"}}`, `429` (throttled). The client must send `file` as the **last** multipart field.
 
 `GET /api/v1/images/{id}` → the ledger item minus lease fields, plus `urls` built from the CDN base (`/t/{id}/v{spec}/{variant}.{fmt}`). `404` if unknown.
@@ -212,7 +213,7 @@ All messages: `{"v":1,"type":…,"ts":<epoch ms>, …}`.
  "latency_ms":{"e2e":{"p50":…,"p95":…,"p99":…},"processing":{"p50":…,"p95":…}},
  "cost":{"task_seconds":…,"usd_estimate":…,"per_1000_images_usd":…}}
 ```
-`images.csv` has one row per image (`image_id,status,reason_code,t_*,queue_wait_ms,processing_ms,end_to_end_ms,bytes_in,bytes_out,worker_capacity,worker_arch`). `summary.json` is the KPI subset used by the lab page.
+`images.csv` has one row per image (`image_id,status,reason_code,t_*,queue_wait_ms,processing_ms,end_to_end_ms,bytes_in,bytes_out,worker_capacity,worker_arch`). `recorder.py` appends two columns, `lane` and `attempts`. `timeline.json` may also carry `warnings` (sources that could not be read) and extra `cw` series (`desired_tasks_1m`, `e2e_p50_1m`, `e2e_p95_1m`, `processing_p50_1m`, `processing_p95_1m`); `images` includes `in_dlq`. `summary.json` is the KPI subset used by the lab page. `make reconcile` writes `runs/{run_id}/reconcile.json` (`lost = accepted - (done + rejected + in_dlq + failed)`); `loadgen` writes `client.jsonl` and `loadgen.json` next to the recording.
 
 ## 12. Runtime UI config (`site/config.json`, written by Terraform)
 

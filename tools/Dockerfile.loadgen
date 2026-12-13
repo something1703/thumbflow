@@ -1,0 +1,22 @@
+# syntax=docker/dockerfile:1
+# Load generator (docs/phases/phase-5 5A.2). One-off ECS task `uc15-<env>-loadgen`, started by `make load-remote`.
+#   docker buildx build --platform linux/arm64 -f tools/Dockerfile.loadgen -t uc15-loadgen:sha-<git sha> --load tools
+# Versions match tools/uv.lock. The task exits when the run is finished, so there is no HEALTHCHECK.
+
+FROM python:3.12-slim-bookworm AS build
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1
+RUN python -m venv /opt/venv \
+ && /opt/venv/bin/pip install httpx==0.29.0 boto3==1.44.23
+
+FROM python:3.12-slim-bookworm
+RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin loadgen
+COPY --from=build /opt/venv /opt/venv
+WORKDIR /app
+COPY loadgen.py runlib.py ./
+# Read-only root filesystem: the only writable path is the /tmp volume the task definition mounts.
+ENV PATH=/opt/venv/bin:$PATH \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UC15_RUNS_DIR=/tmp/runs
+USER 10001
+ENTRYPOINT ["python", "/app/loadgen.py"]

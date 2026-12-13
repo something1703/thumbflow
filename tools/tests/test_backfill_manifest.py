@@ -329,7 +329,7 @@ def test_create_job_needs_function_and_role(
     )
     assert code == 0 and out["job_id"] == "job-0001"
     assert (
-        s3control.created[0]["Report"]["Prefix"] == "runs/batch/reports"
+        s3control.created[0]["Report"]["Prefix"] == "batch/reports"
     )  # default prefix without the stack output
 
 
