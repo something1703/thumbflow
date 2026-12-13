@@ -1,0 +1,13 @@
+{
+    "mutability": "IMMUTABLE",
+    "scanOnPush": true
+}
+[
+    "sha-b7c1ae5678d4",
+    "sha-6bebc2be97ef",
+    "sha-8c35ec2f7b0d",
+    "sha-53386394afae",
+    "sha-7257d93923df"
+]
+uc15-dev-worker-live ACTIVE revisions: 4
+uc15-dev-worker-backfill ACTIVE revisions: 4

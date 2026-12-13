@@ -1,0 +1,368 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 1270" width="1640" height="1270" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13">
+  <title>Thumbflow (UC15) architecture v2 — Phases 1–4 and the realtime layer</title>
+  <desc>Region ap-south-1. A client asks the upload API (HTTP API, Lambda alias live, CodeDeploy canary 10 percent for 5 minutes) for a presigned POST and uploads straight to the S3 originals bucket. With the malware gate off, the S3 ObjectCreated event for the uploads/ prefix goes to the SQS live queue; with the gate on, GuardDuty scans and tags the object and an EventBridge rule sends every scan result to the live queue. After three failed receives a message moves to the live DLQ. ECS Fargate arm64 workers in two Availability Zones poll the live and backfill queues, write thumbnails to S3 and metadata to DynamoDB, and scale from zero on queue depth through step scaling on ApproximateNumberOfMessagesVisible. S3 Batch Operations feeds the backfill queue through an enqueue Lambda. CloudFront delivery is drawn dashed because it sits behind the cdn_distribution flag (ADR-035). The DynamoDB stream feeds a WebSocket realtime layer and a stats endpoint. An AWS FIS template (chaos_hooks flag) stops half the worker tasks, and a loadgen task generates load. Customer-managed KMS key, Parameter Store, VPC with public and private subnets in two AZs, gateway endpoints, optional interface endpoints, and GitHub Actions pipelines (rolling worker deploy, canary API deploy, Terraform with approval, web) through OIDC roles are shown.</desc>
+  <defs>
+    <style>
+      .paper { fill: #F3F1EC; }
+      .ink { fill: #121212; }
+      .ink2 { fill: #5B5A56; }
+      .sig { fill: #E8590C; }
+      .box { fill: #F3F1EC; stroke: #121212; stroke-width: 1; }
+      .panel { fill: #E9E6DF; stroke: #121212; stroke-width: 1; }
+      .rule { fill: none; stroke: #D6D2C8; stroke-width: 1; }
+      .frame { fill: none; stroke: #121212; stroke-width: 1; }
+      .az { fill: none; stroke: #5B5A56; stroke-width: 1; stroke-dasharray: 6 4; }
+      .planned { fill: none; stroke: #5B5A56; stroke-width: 1; stroke-dasharray: 4 3; }
+      .flow { fill: none; stroke: #121212; stroke-width: 1.5; marker-end: url(#arrow); }
+      .flowp { fill: none; stroke: #5B5A56; stroke-width: 1.5; stroke-dasharray: 5 4; marker-end: url(#arrowp); }
+      .flows { fill: none; stroke: #E8590C; stroke-width: 1.5; marker-end: url(#arrows); }
+      .mono { font-family: 'IBM Plex Mono', 'SFMono-Regular', Menlo, monospace; font-size: 11px; }
+      .h { font-weight: 500; font-size: 14px; }
+      .t { font-weight: 500; font-size: 20px; }
+      .s { font-size: 11px; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#121212"/></marker>
+    <marker id="arrowp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B5A56"/></marker>
+    <marker id="arrows" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E8590C"/></marker>
+  </defs>
+
+  <rect class="paper" width="1640" height="1270"/>
+
+  <!-- title + legend -->
+  <text class="ink t" x="24" y="38">Thumbflow · UC15 — architecture v2</text>
+  <text class="ink2" x="24" y="60">Phases 1–4 and the realtime layer · dashed boxes sit behind a Terraform flag (default in the box) · single region (ADR-022)</text>
+  <g transform="translate(1180,24)">
+    <line x1="0" y1="8" x2="34" y2="8" stroke="#121212" stroke-width="1.5"/><text class="ink s" x="42" y="12">enabled by default</text>
+    <line x1="170" y1="8" x2="204" y2="8" stroke="#5B5A56" stroke-width="1.5" stroke-dasharray="5 4"/><text class="ink s" x="212" y="12">behind a flag / mode</text>
+    <line x1="0" y1="30" x2="34" y2="30" stroke="#E8590C" stroke-width="1.5"/><text class="ink s" x="42" y="34">failure path (DLQ)</text>
+    <rect x="170" y="22" width="34" height="16" class="az"/><text class="ink s" x="212" y="34">Availability Zone</text>
+  </g>
+
+  <!-- ===================== outside the region (left) ===================== -->
+  <rect class="box" x="24" y="112" width="150" height="66"/>
+  <text class="ink h" x="36" y="136">Client / Web UI</text>
+  <text class="ink2 s" x="36" y="154">browser · curl · loadgen</text>
+  <text class="ink2 s" x="36" y="168">HTTPS only (TLS)</text>
+
+  <rect class="planned" x="24" y="210" width="150" height="200"/>
+  <text class="ink h" x="36" y="232">CloudFront</text>
+  <text class="ink2 s" x="36" y="250">global service</text>
+  <text class="ink s" x="36" y="268">behind cdn_distribution</text>
+  <text class="ink s" x="36" y="282">flag, ADR-035 (default</text>
+  <text class="ink s" x="36" y="296">false here: AWS account</text>
+  <text class="ink s" x="36" y="310">verification pending)</text>
+  <text class="ink2 s" x="36" y="332">/  /t/*  /runs/* via OAC</text>
+  <text class="ink2 s" x="36" y="346">/api/* → HTTP API</text>
+  <text class="ink2 s" x="36" y="360">redirect to HTTPS · HSTS</text>
+  <text class="ink2 s" x="36" y="374">default cert (TLSv1 floor)</text>
+  <text class="ink2 s" x="36" y="388">PriceClass_200 · HTTP/2+3</text>
+  <path class="flowp" d="M99,178 V208"/>
+
+  <!-- client → API and client → S3 (presigned POST) -->
+  <path class="flow" d="M174,145 H214"/>
+  <path class="flow" d="M174,162 H186 V384 H214"/>
+  <path class="flowp" d="M174,248 H206 V232 H214"/>
+
+  <!-- ===================== region ===================== -->
+  <rect class="frame" x="196" y="84" width="1420" height="976"/>
+  <text class="ink h" x="208" y="1052">Region ap-south-1</text>
+  <text class="ink2 mono" x="348" y="1052">default tags Project=uc15 · Env=dev · ManagedBy=terraform · account lock allowed_account_ids</text>
+
+  <!-- == column A: API, ingest, queues == -->
+  <rect class="panel" x="216" y="112" width="250" height="200"/>
+  <text class="ink h" x="226" y="128">Upload API (HTTP API → Lambda)</text>
+  <rect class="box" x="226" y="136" width="230" height="42"/>
+  <text class="ink h" x="236" y="153">HTTP API uc15-dev-api</text>
+  <text class="ink2 s" x="236" y="168">POST /v1/uploads · GET /v1/images/{id}</text>
+  <rect class="box" x="226" y="184" width="230" height="58"/>
+  <text class="ink h" x="236" y="201">Lambda · alias live</text>
+  <text class="ink2 s" x="236" y="216">py3.12 arm64 · API targets the alias</text>
+  <text class="ink2 s" x="236" y="230">presign POST · ledger AWAITING_UPLOAD</text>
+  <rect class="box" x="226" y="248" width="230" height="56"/>
+  <text class="ink h" x="236" y="265">CodeDeploy canary</text>
+  <text class="ink2 mono" x="236" y="281">LambdaCanary10Percent5Minutes</text>
+  <text class="ink2 s" x="236" y="296">rollback: api-5xx-rate · lambda-errors</text>
+  <path class="flow" d="M341,178 V182"/>
+  <path class="flow" d="M341,242 V246"/>
+
+  <rect class="box" x="216" y="336" width="250" height="104"/>
+  <text class="ink h" x="228" y="358">S3 originals</text>
+  <text class="ink2 mono" x="228" y="376">uploads/{image_id}/original.*</text>
+  <text class="ink2 s" x="228" y="392">SSE-KMS (CMK) + Bucket Key</text>
+  <text class="ink2 s" x="228" y="407">versioned · BPA · TLS-only policy</text>
+  <text class="ink2 s" x="228" y="422">lifecycle 7d noncurrent · IT at 30d</text>
+
+  <!-- gate off: literal brief path -->
+  <path class="flow" d="M236,440 V582"/>
+  <text class="ink2 s" transform="translate(247,545) rotate(-90)">gate off: S3 event</text>
+
+  <!-- gate on: GuardDuty -> EventBridge -> live queue -->
+  <rect class="planned" x="256" y="464" width="210" height="96"/>
+  <text class="ink h" x="266" y="482">GuardDuty malware gate</text>
+  <text class="ink s" x="266" y="498">behind malware_gate flag (off)</text>
+  <text class="ink2 s" x="266" y="513">scan → tag → EventBridge rule →</text>
+  <text class="ink2 s" x="266" y="527">SQS live (all scan outcomes)</text>
+  <text class="ink2 s" x="266" y="541">bucket policy: read denied unless</text>
+  <text class="ink2 s" x="266" y="554">tag = NO_THREATS_FOUND</text>
+  <path class="flowp" d="M366,440 V462"/>
+  <path class="flowp" d="M366,560 V582"/>
+
+  <rect class="box" x="216" y="584" width="250" height="74"/>
+  <text class="ink h" x="228" y="606">SQS live</text>
+  <text class="ink2 mono" x="228" y="624">vis 120 s · wait 20 s · 4 d</text>
+  <text class="ink2 s" x="228" y="640">SSE-SQS · policy: s3 (SourceArn +</text>
+  <text class="ink2 s" x="228" y="653">SourceAccount), EventBridge rule</text>
+
+  <path class="flows" d="M316,658 V680"/>
+  <text class="sig mono" x="324" y="674">after 3 receives</text>
+  <rect class="box" x="216" y="682" width="250" height="56" stroke="#E8590C"/>
+  <text class="sig h" x="228" y="704">live DLQ</text>
+  <text class="ink2 mono" x="228" y="722">14 d retention · alarm → SNS</text>
+
+  <rect class="box" x="216" y="762" width="250" height="72"/>
+  <text class="ink h" x="228" y="784">SQS backfill + DLQ</text>
+  <text class="ink2 s" x="228" y="802">same shape · own DLQ · own service</text>
+  <text class="ink2 s" x="228" y="817">isolated from the live lane (ADR-013)</text>
+
+  <rect class="box" x="216" y="858" width="250" height="60"/>
+  <text class="ink h" x="228" y="880">S3 Batch Operations</text>
+  <text class="ink2 s" x="228" y="896">CSV manifest → enqueue Lambda</text>
+  <text class="ink2 s" x="228" y="910">report → batch/reports/ (runs bucket)</text>
+  <path class="flow" d="M316,858 V836"/>
+  <text class="ink2 s" x="324" y="850">re-process to spec v2</text>
+
+  <!-- == VPC == -->
+  <rect class="frame" x="496" y="132" width="452" height="572"/>
+  <text class="ink h" x="508" y="152">VPC 10.40.0.0/16</text>
+  <text class="ink2 s" x="640" y="152">no NAT gateway · flow logs (REJECT) → CloudWatch, 14 d</text>
+  <rect class="box" x="826" y="120" width="104" height="24"/>
+  <text class="ink s" x="836" y="136">Internet gateway</text>
+
+  <!-- AZ a -->
+  <rect class="az" x="512" y="164" width="206" height="452"/>
+  <text class="ink2 mono" x="522" y="180">AZ ap-south-1a</text>
+  <rect class="panel" x="524" y="190" width="182" height="214"/>
+  <text class="ink h" x="534" y="210">Public subnet</text>
+  <text class="ink2 mono" x="534" y="226">10.40.0.0/20</text>
+  <text class="ink2 s" x="534" y="242">route 0.0.0.0/0 → IGW</text>
+  <rect class="box" x="534" y="252" width="162" height="84"/>
+  <text class="ink h" x="544" y="271">ECS worker tasks</text>
+  <text class="ink2 s" x="544" y="287">Fargate arm64 (Graviton)</text>
+  <text class="ink2 s" x="544" y="302">public IP · SG egress 443 only</text>
+  <text class="ink2 mono" x="544" y="318">live: Spot 3 : OD 1</text>
+  <rect class="box" x="534" y="346" width="162" height="52"/>
+  <text class="ink h" x="544" y="364">loadgen task</text>
+  <text class="ink2 s" x="544" y="379">RunTask · 1 vCPU / 2 GB</text>
+  <text class="ink2 s" x="544" y="392">drives the public upload API</text>
+
+  <rect class="panel" x="524" y="416" width="182" height="188"/>
+  <text class="ink h" x="534" y="436">Private subnet</text>
+  <text class="ink2 mono" x="534" y="452">10.40.128.0/20</text>
+  <text class="ink2 s" x="534" y="468">no internet route</text>
+  <rect class="planned" x="534" y="478" width="162" height="54"/>
+  <text class="ink2 s" x="544" y="497">worker task (private mode)</text>
+  <text class="ink2 s" x="544" y="512">flag private_networking</text>
+  <text class="ink2 s" x="544" y="526">demo week + staging</text>
+  <rect class="planned" x="534" y="542" width="162" height="52"/>
+  <text class="ink2 s" x="544" y="560">interface endpoints</text>
+  <text class="ink2 mono" x="544" y="575">ecr.api ecr.dkr logs</text>
+  <text class="ink2 mono" x="544" y="589">sqs ssm ecs</text>
+
+  <!-- AZ b -->
+  <rect class="az" x="730" y="164" width="206" height="452"/>
+  <text class="ink2 mono" x="740" y="180">AZ ap-south-1b</text>
+  <rect class="panel" x="742" y="190" width="182" height="214"/>
+  <text class="ink h" x="752" y="210">Public subnet</text>
+  <text class="ink2 mono" x="752" y="226">10.40.16.0/20</text>
+  <text class="ink2 s" x="752" y="242">route 0.0.0.0/0 → IGW</text>
+  <rect class="box" x="752" y="252" width="162" height="84"/>
+  <text class="ink h" x="762" y="271">ECS worker tasks</text>
+  <text class="ink2 s" x="762" y="287">0→10 live · 0→4 backfill</text>
+  <text class="ink2 s" x="762" y="302">drain on SIGTERM · task</text>
+  <text class="ink2 s" x="762" y="317">scale-in protection</text>
+  <text class="ink2 s" x="752" y="362">desired count set by step scaling</text>
+  <text class="ink2 s" x="752" y="376">(Application Auto Scaling)</text>
+
+  <rect class="panel" x="742" y="416" width="182" height="188"/>
+  <text class="ink h" x="752" y="436">Private subnet</text>
+  <text class="ink2 mono" x="752" y="452">10.40.144.0/20</text>
+  <text class="ink2 s" x="752" y="468">no internet route</text>
+  <rect class="planned" x="752" y="478" width="162" height="54"/>
+  <text class="ink2 s" x="762" y="497">worker task (private mode)</text>
+  <text class="ink2 s" x="762" y="512">endpoint SG: 443 from</text>
+  <text class="ink2 s" x="762" y="526">worker SG only</text>
+  <rect class="planned" x="752" y="542" width="162" height="52"/>
+  <text class="ink2 s" x="762" y="560">interface endpoints</text>
+  <text class="ink2 s" x="762" y="575">private DNS on · no</text>
+  <text class="ink2 s" x="762" y="589">ssmmessages (ADR-031)</text>
+
+  <!-- gateway endpoints -->
+  <rect class="box" x="524" y="636" width="196" height="48"/>
+  <text class="ink h" x="534" y="656">S3 gateway endpoint</text>
+  <text class="ink2 s" x="534" y="672">free · both route tables</text>
+  <rect class="box" x="732" y="636" width="208" height="48"/>
+  <text class="ink h" x="742" y="656">DynamoDB gateway endpoint</text>
+  <text class="ink2 s" x="742" y="672">free · both route tables</text>
+  <text class="ink2 s" x="508" y="698">SG worker: no ingress, egress 443 only · SG endpoints: 443 from the worker SG</text>
+
+  <!-- queue → workers (poll) -->
+  <path class="flow" d="M466,600 C500,600 500,296 532,296"/>
+  <text class="ink2 mono" x="467" y="618">poll</text>
+  <path class="flow" d="M466,798 C512,798 506,324 532,324"/>
+
+  <!-- FIS chaos (below the VPC) -->
+  <rect class="planned" x="496" y="744" width="452" height="84"/>
+  <text class="ink h" x="508" y="766">AWS FIS · uc15-dev-stop-half-workers</text>
+  <text class="ink s" x="508" y="784">behind chaos_hooks flag (off by default) · E6</text>
+  <text class="ink2 s" x="508" y="799">aws:ecs:stop-task, PERCENT(50) on worker-live tasks</text>
+  <text class="ink2 s" x="508" y="814">stop condition: live-oldest-age alarm · role trust pinned to this account</text>
+  <path class="flowp" d="M720,744 V706"/>
+  <text class="ink2 mono" x="728" y="738">stops 50 % of tasks</text>
+
+  <!-- proof layer -->
+  <rect class="box" x="496" y="848" width="452" height="62"/>
+  <text class="ink h" x="508" y="870">Proof layer · tools/ and make targets</text>
+  <text class="ink2 s" x="508" y="887">corpus · loadgen · recorder · reconcile · report</text>
+  <text class="ink2 s" x="508" y="902">→ runs/&lt;run_id&gt;/ in the S3 runs bucket, replayed by the Web UI</text>
+
+  <!-- == column C: outputs, state, alarms == -->
+  <rect class="box" x="976" y="112" width="290" height="66"/>
+  <text class="ink h" x="988" y="134">S3 thumbnails</text>
+  <text class="ink2 mono" x="988" y="152">t/{image_id}/v{spec}/{variant}.{fmt}</text>
+  <text class="ink2 s" x="988" y="168">SSE-S3 · immutable Cache-Control · OAC read</text>
+
+  <rect class="box" x="976" y="196" width="290" height="96"/>
+  <text class="ink h" x="988" y="218">DynamoDB images (ledger)</text>
+  <text class="ink2 mono" x="988" y="236">PK image_id · GSI by_run</text>
+  <text class="ink2 s" x="988" y="252">on-demand · CMK · PITR · TTL</text>
+  <text class="ink2 s" x="988" y="268">conditional claim + lease = idempotency</text>
+  <text class="ink2 s" x="988" y="284">stream NEW_AND_OLD_IMAGES → broadcast</text>
+
+  <rect class="box" x="976" y="310" width="290" height="64"/>
+  <text class="ink h" x="988" y="332">S3 site · S3 runs</text>
+  <text class="ink2 s" x="988" y="350">config.json · build.json · runs/&lt;id&gt;/ replay</text>
+  <text class="ink2 s" x="988" y="366">SSE-S3 · read through CloudFront OAC (flag)</text>
+
+  <rect class="box" x="976" y="392" width="290" height="50"/>
+  <text class="ink h" x="988" y="414">ECR uc15-dev/worker, /loadgen</text>
+  <text class="ink2 s" x="988" y="432">immutable sha-* tags · scan on push</text>
+
+  <rect class="box" x="976" y="460" width="290" height="162"/>
+  <text class="ink h" x="988" y="482">CloudWatch → SNS (email)</text>
+  <text class="ink2 s" x="988" y="499">DLQ not empty · oldest age &gt; 300 s · SLO p95</text>
+  <text class="ink2 s" x="988" y="514">worker-error-rate &gt; 20 % → deploy rollback</text>
+  <text class="ink2 s" x="988" y="529">api-5xx-rate · lambda-errors → canary rollback</text>
+  <text class="ink2 s" x="988" y="544">step scaling on visible · scale-in when drained</text>
+  <text class="ink2 s" x="988" y="559">EventBridge task-replaced · GD post-scan failed</text>
+  <text class="ink2 s" x="988" y="574">Budgets · dashboard uc15-dev-pipeline</text>
+  <text class="ink2 mono" x="988" y="592">EMF metrics UC15/Pipeline</text>
+  <text class="ink2 s" x="988" y="609">alarms drive Application Auto Scaling</text>
+
+  <!-- worker → outputs -->
+  <path class="flow" d="M914,262 C950,262 950,145 974,145"/>
+  <path class="flow" d="M914,284 C950,284 952,244 974,244"/>
+  <text class="ink2 s" x="948" y="232">write</text>
+  <!-- scaling: alarm → ECS desired count -->
+  <path class="flow" d="M976,560 H958 V322 H916"/>
+  <!-- DLQ alarm → email -->
+  <path class="flows" d="M466,710 H482 V724 H962 V596 H974"/>
+  <text class="sig mono" x="570" y="720">DLQ alarm → email</text>
+
+  <!-- == column D: realtime, scaling, KMS, SSM == -->
+  <rect class="panel" x="1290" y="112" width="306" height="232"/>
+  <text class="ink h" x="1300" y="130">Realtime layer</text>
+  <text class="ink2 s" x="1420" y="130">wss:// → Web UI viewers</text>
+  <rect class="box" x="1300" y="138" width="286" height="54"/>
+  <text class="ink h" x="1310" y="156">API Gateway WebSocket</text>
+  <text class="ink2 s" x="1310" y="171">topics: firehose | image:&lt;uuid&gt;</text>
+  <text class="ink2 s" x="1310" y="185">stage access logs off (ADR-036)</text>
+  <rect class="box" x="1300" y="200" width="286" height="96"/>
+  <text class="ink h" x="1310" y="218">5 Lambdas (py3.12 arm64)</text>
+  <text class="ink2 s" x="1310" y="234">ws_connect · ws_disconnect</text>
+  <text class="ink2 s" x="1310" y="249">broadcast ← images stream (100 / 1 s)</text>
+  <text class="ink2 s" x="1310" y="264">events_relay ← EventBridge: ECS, alarms</text>
+  <text class="ink2 s" x="1310" y="279">stats → GET /v1/stats (max-age=2)</text>
+  <rect class="box" x="1300" y="304" width="286" height="32"/>
+  <text class="ink2 s" x="1310" y="324">DynamoDB connections · GSI by_topic · TTL 2 h</text>
+  <path class="flow" d="M1266,244 H1288"/>
+
+  <rect class="box" x="1290" y="364" width="306" height="108"/>
+  <text class="ink h" x="1302" y="386">Autoscaling (worker_service)</text>
+  <text class="ink2 s" x="1302" y="403">step_visible (default, the brief's metric):</text>
+  <text class="ink2 s" x="1302" y="418">visible &gt; 0 → +1 / +2 / +4 / +8, min 0</text>
+  <text class="ink2 s" x="1302" y="433">scale-in: visible + in-flight + sent = 0 for 3 min</text>
+  <text class="ink2 s" x="1302" y="448">backlog_per_task: target tracking + 0→1 step</text>
+  <text class="ink2 s" x="1302" y="463">ADR-006 · ADR-034</text>
+
+  <rect class="box" x="1290" y="490" width="306" height="88"/>
+  <text class="ink h" x="1302" y="512">KMS CMK alias/uc15-dev-data</text>
+  <text class="ink2 s" x="1302" y="529">rotation on · use via S3/DynamoDB/SSM only</text>
+  <text class="ink2 s" x="1302" y="544">encrypts: originals · images + connections tables</text>
+  <text class="ink2 s" x="1302" y="559">SecureString · logs · SNS alerts · flow logs</text>
+
+  <rect class="box" x="1290" y="596" width="306" height="82"/>
+  <text class="ink h" x="1302" y="618">SSM Parameter Store</text>
+  <text class="ink2 mono" x="1302" y="636">/uc15/dev/worker/* (String)</text>
+  <text class="ink2 mono" x="1302" y="650">/uc15/dev/api/* · /ci/outputs</text>
+  <text class="ink2 s" x="1302" y="666">alert-email: SecureString under the CMK</text>
+
+  <!-- == bootstrap == -->
+  <rect class="frame" x="216" y="940" width="1380" height="96"/>
+  <text class="ink h" x="228" y="960">Bootstrap (separate state, applied once)</text>
+  <text class="ink2 s" x="228" y="979">S3 tfstate bucket (versioned, SSE-KMS, TLS-only, use_lockfile) · keys uc15/dev, uc15/staging · existing GitHub OIDC provider reused read-only (ADR-030)</text>
+  <text class="ink2 s" x="228" y="997">GitHub OIDC (immutable subject) → uc15-gha-plan (PR, main) · uc15-gha-deploy (main) · uc15-gha-apply (environment:dev | staging, required reviewer)</text>
+  <text class="ink2 s" x="228" y="1015">No long-lived keys anywhere · staging = the same stack, 10.41.0.0/16, private networking (ADR-027) · apply role cannot modify CI roles or the state bucket</text>
+
+  <!-- ===================== delivery ===================== -->
+  <rect class="frame" x="24" y="1096" width="1592" height="160"/>
+  <text class="ink h" x="36" y="1116">Delivery · GitHub Actions (OIDC, no stored credentials)</text>
+
+  <rect class="box" x="40" y="1128" width="300" height="118"/>
+  <text class="ink h" x="52" y="1148">ci.yml · every push and PR</text>
+  <text class="ink2 s" x="52" y="1166">ruff · mypy --strict · pytest (85 % gate)</text>
+  <text class="ink2 s" x="52" y="1181">arm64 build + Trivy · gitleaks</text>
+  <text class="ink2 s" x="52" y="1196">fmt · validate · tflint · checkov · terraform test</text>
+  <text class="ink2 s" x="52" y="1211">PR: plan dev + staging as comments</text>
+  <text class="ink2 s" x="52" y="1226">ci-ok is the required check on main</text>
+
+  <rect class="box" x="352" y="1128" width="300" height="118"/>
+  <text class="ink h" x="364" y="1148">deploy-worker.yml · rolling</text>
+  <text class="ink2 s" x="364" y="1166">test → arm64 build → Trivy + ECR scan</text>
+  <text class="ink2 s" x="364" y="1181">ECR sha-* → new task definition revision</text>
+  <text class="ink2 s" x="364" y="1196">update-service 100/200 · circuit breaker</text>
+  <text class="ink2 s" x="364" y="1211">+ worker-error-rate alarm rollback (ADR-014)</text>
+  <text class="ink2 s" x="364" y="1226">smoke from 0 tasks → build.json · chaos guard</text>
+
+  <rect class="box" x="664" y="1128" width="300" height="118"/>
+  <text class="ink h" x="676" y="1148">deploy-lambdas.yml · canary</text>
+  <text class="ink2 s" x="676" y="1166">upload API: publish version → CodeDeploy</text>
+  <text class="ink2 s" x="676" y="1181">alias live: 10 % for 5 min, then 100 %</text>
+  <text class="ink2 s" x="676" y="1196">auto rollback on api-5xx-rate / lambda-errors</text>
+  <text class="ink2 s" x="676" y="1211">backfill + realtime: plain code update</text>
+  <text class="ink2 s" x="676" y="1226">dispatch input fault_mode=api_5xx (rehearsal)</text>
+
+  <rect class="box" x="976" y="1128" width="300" height="118"/>
+  <text class="ink h" x="988" y="1148">infra.yml · Terraform</text>
+  <text class="ink2 s" x="988" y="1166">plan with the read-only role</text>
+  <text class="ink2 s" x="988" y="1181">plan file kept in the state bucket</text>
+  <text class="ink2 s" x="988" y="1196">human approval (GitHub environment)</text>
+  <text class="ink2 s" x="988" y="1211">apply exactly that saved plan</text>
+  <text class="ink2 s" x="988" y="1226">push → dev · dispatch → staging</text>
+
+  <rect class="box" x="1288" y="1128" width="300" height="118"/>
+  <text class="ink h" x="1300" y="1148">web.yml · Web UI</text>
+  <text class="ink2 s" x="1300" y="1166">pnpm lint · typecheck · test · build</text>
+  <text class="ink2 s" x="1300" y="1181">Playwright smoke on a fixture build</text>
+  <text class="ink2 s" x="1300" y="1196">s3 sync to the site bucket</text>
+  <text class="ink2 s" x="1300" y="1211">(never config.json or build.json)</text>
+  <text class="ink2 s" x="1300" y="1226">invalidate /index.html when CDN is on</text>
+
+  <path class="flow" d="M502,1128 V1062"/>
+  <text class="ink mono" x="510" y="1082">uc15-gha-deploy: ECR push, ECS update</text>
+  <path class="flow" d="M814,1128 V1062"/>
+  <text class="ink mono" x="822" y="1082">uc15-gha-deploy: version + CodeDeploy</text>
+  <path class="flow" d="M1126,1128 V1062"/>
+  <text class="ink mono" x="1134" y="1082">uc15-gha-apply</text>
+  <path class="flow" d="M1438,1128 V1062"/>
+  <text class="ink mono" x="1430" y="1082" text-anchor="end">uc15-gha-deploy: s3 sync</text>
+</svg>

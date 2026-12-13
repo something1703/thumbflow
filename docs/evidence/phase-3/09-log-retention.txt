@@ -1,0 +1,3 @@
+/uc15/dev/vpc-flow-logs	14
+/uc15/dev/worker-backfill	14
+/uc15/dev/worker-live	14

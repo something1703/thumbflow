@@ -258,3 +258,11 @@ Each decision states what we chose, what we rejected, and the consequence. These
 - Alternatives: `aws_api_gateway_account` with a project role (account-wide side effect on other workloads; needs the owner's approval); REST API instead of WebSocket (no push).
 - Consequences: no per-request WebSocket access log; checkov CKV_AWS_76 skipped with this reason. If the owner approves the account setting, flip `stage_access_logs = true`.
 - Evidence: apply error 2026-12-14 (RequestID fd5c3d79-88d8-4e34-b02a-b7d1d349e973).
+
+## ADR-037: Trimmed experiment set for the final evaluation
+- Status: accepted
+- Context: The full protocol in `05-experiments.md` (E1–E9, two runs per compared variant, a 10,000-image backfill) needs about four hours of wall-clock on one shared dev stack; experiments cannot run in parallel there because they share one queue, one service and one autoscaler, so overlapping loads would make the scaling evidence meaningless. The team chose to finish within the evaluation window instead.
+- Decision: Run the experiments that prove the brief directly, on dev, one after another: E2 (1,500-image burst, 0 -> N -> 0 on `ApproximateNumberOfMessagesVisible`), E5 (bad inputs rejected with reasons, DLQ path), E9 (malware gate: EICAR blocked, 500-image gate-on run) and E7 (bad worker release rolled back by alarm, from the Phase 3 rehearsal, 1,166/1,166 images done). E1, E3, E4, E6, E7b and E8 are specified, tooled (`tools/experiment.sh`, FIS template, `deploy.sh --expect-rollback`, `backfill_manifest.py`) and reproducible with one command each, but not run for this submission.
+- Alternatives: run everything on dev (about four hours); run half on staging in parallel (a second billable environment, declined by the team).
+- Consequences: no measured comparison of the two scaling modes, engines or task sizes; ADR-002's task size stays the design value rather than a measured optimum. Lab pages for the unrun experiments say so instead of showing numbers.
+- Evidence: `docs/experiments/`, `docs/evidence/phase-3/06-rollback.json`, `docs/evidence/phase-4/gate-eicar.txt`.

@@ -1,0 +1,10 @@
+uc15-dev-backfill-dlq-not-empty	OK
+uc15-dev-backfill-drained	ALARM
+uc15-dev-backfill-visible	OK
+uc15-dev-live-dlq-not-empty	OK
+uc15-dev-live-drained	ALARM
+uc15-dev-live-oldest-age	OK
+uc15-dev-live-visible	OK
+uc15-dev-slo-latency	OK
+uc15-dev-worker-backfill-error-rate	OK
+uc15-dev-worker-live-error-rate	OK
