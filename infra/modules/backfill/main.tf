@@ -83,8 +83,7 @@ resource "aws_lambda_function" "enqueue" {
   memory_size   = var.memory_size
   timeout       = var.timeout
 
-  filename         = var.package_path
-  source_code_hash = filebase64sha256(var.package_path)
+  filename = var.package_path
 
   environment {
     variables = {
