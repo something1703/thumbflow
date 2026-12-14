@@ -5,7 +5,8 @@ Single source of truth for where the build is. The agent updates this file at th
 ## Last session
 - Date: 2026-12-14
 - Done: Phases 3 and 4 built and applied on dev (pipelines, upload API canary, GuardDuty gate, backfill, realtime, loadgen, web UI). Trimmed proof (ADR-037): E2 burst 1,220/1,220 DONE, 0 -> 8 -> 10 -> 0 tasks, $0.0075 per 1,000; E5 every undecodable file REJECTED with its reason code; E7 alarm rollback 1,166/1,166; E9 EICAR rejected and unreadable, 469/469 clean DONE. Zero lost in every run. Project report PDF `docs/Thumbflow-Project-Report.pdf`. UI served publicly from one Fargate task (ADR-038), `make web-url`; an upload from it reached DONE.
-- Next: teardown after evaluation (`terraform destroy` on dev, with evidence, docs/08-cost.md section 6); optionally the six experiments not run (ADR-037).
+- Teardown: dev destroyed 2026-12-14 (paused workers, malware gate off, then 233 resources destroyed; nothing tagged left but the bootstrap state bucket; KMS key PendingDeletion until 2026-12-21). Evidence `docs/evidence/final-cleanup/`.
+- Next: bootstrap destroy (state bucket has prevent_destroy; CI roles), then the billing check after 24 h.
 - Open risks / questions for the human: (1) CloudFront needs AWS account verification (Support case, account owner). (2) Lambda concurrency quota is 10, which limits upload bursts (quota increase, account owner). (3) The malware gate stayed on: the gate-off apply was not approved. (4) 6 messages from the pre-activation EICAR uploads sit in the live DLQ. (5) AWS access is an IAM user key, not SSO; the OIDC provider belongs to another project (ADR-030).
 
 ## Human inputs needed

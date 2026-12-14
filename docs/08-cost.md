@@ -110,4 +110,4 @@ Save to `docs/evidence/final-cleanup/`:
 5. KMS key: scheduled for deletion (shows `PendingDeletion` with the 7-day window) — keys cannot be deleted instantly; record the date.
 6. Billing screenshot a few days later showing charges stopped.
 
-Final clean-up evidence status: <!-- final cleanup evidence -->
+Final clean-up evidence status: **dev destroyed 2026-12-14** (233 resources, exit 0; malware gate removed first, 7 more). Evidence: `docs/evidence/final-cleanup/00-before.txt`, `01-terraform-destroy-dev.txt`, `02-after.txt` (no ECS, S3 data buckets, SQS, DynamoDB, Lambda, ECR, API Gateway, VPC, alarms, log groups or parameters left; KMS key `PendingDeletion` until 2026-12-21). Still to do: bootstrap destroy (state bucket + CI roles) and the billing check after 24 h.

@@ -1,0 +1,78 @@
+# After teardown of dev 2026-12-14T17:17:39Z, account 251929332238, region ap-south-1
+
+## tagged Project=uc15 (bootstrap excluded from this step)
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-backfill:5
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:3
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-loadgen:4
+arn:aws:kms:ap-south-1:251929332238:key/7cba1fbd-b511-46e0-ae04-1ebfecd54f4e
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:6
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:1
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-loadgen:3
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:7
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:2
+arn:aws:ec2:ap-south-1:251929332238:vpc-endpoint/vpce-038bff598c83cc5ca
+arn:aws:ec2:ap-south-1:251929332238:vpc-flow-log/fl-05e0cea021e639b6f
+arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-backfill
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:5
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-backfill:4
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:4
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-backfill:7
+arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-web:2
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-live:8
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-backfill:1
+arn:aws:s3:::uc15-tfstate-251929332238
+arn:aws:ec2:ap-south-1:251929332238:vpc-endpoint/vpce-06eccdb8f6bcc5629
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-loadgen:2
+arn:aws:ecs:ap-south-1:251929332238:cluster/uc15-dev
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-web:1
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-backfill:3
+arn:aws:ec2:ap-south-1:251929332238:security-group/sg-03a6322272ae41909
+arn:aws:ec2:ap-south-1:251929332238:security-group-rule/sgr-042a42c28db0faad2
+arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-live
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-backfill:2
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-worker-backfill:6
+arn:aws:ecs:ap-south-1:251929332238:task-definition/uc15-dev-loadgen:1
+
+## ECS clusters
+none
+
+## S3 buckets
+2026-12-13 20:12:23 uc15-tfstate-251929332238
+
+## SQS queues
+None
+
+## DynamoDB tables
+
+## Lambda functions
+
+## VPC endpoints / VPCs tagged uc15
+
+## ECR repositories
+
+## API Gateway APIs
+
+## Log groups
+/aws/ecs/containerinsights/uc15-dev/performance
+
+## Alarms / dashboards
+
+## SSM parameters under /uc15
+/uc15/dev/secure/alert-email	/uc15/staging/secure/alert-email
+
+## KMS key
+
+## Direct checks of ARNs still listed by the tagging API (its index lags deletions)
+vpce-038bff598c83cc5ca, vpce-06eccdb8f6bcc5629: InvalidVpcEndpointId.NotFound
+sg-03a6322272ae41909: InvalidGroup.NotFound
+flow log fl-05e0cea021e639b6f: 0 found
+ECS cluster uc15-dev: INACTIVE
+ECS task definitions uc15-dev-*: ACTIVE 0, INACTIVE 0
+KMS key 7cba1fbd-…: PendingDeletion	2026-12-21T22:46:12.302000+05:30 (7-day mandatory window)
+Straggler deleted: /aws/ecs/containerinsights/uc15-dev/performance (created by AWS, not Terraform)
+Log groups /uc15, /aws/lambda/uc15, /aws/ecs/containerinsights/uc15: 0 / 0 / 0
+
+## Kept on purpose
+uc15-tfstate-251929332238 and the CI roles: bootstrap layer, destroyed last after evaluation (runbook section 6 step 5).
+/uc15/dev/secure/alert-email, /uc15/staging/secure/alert-email: SecureStrings created by the human, not Terraform; free.

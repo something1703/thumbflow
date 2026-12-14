@@ -1,0 +1,516 @@
+module.stack.module.messaging.aws_sqs_queue_redrive_allow_policy.dlq["backfill"]: Destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill-dlq]
+module.stack.module.storage.aws_s3_bucket_policy.this["thumbnails"]: Destroying... [id=uc15-dev-thumbnails-251929332238]
+module.stack.module.web_host.aws_iam_role_policy.task[0]: Destroying... [id=uc15-dev-web-task:least-privilege]
+module.stack.module.upload_api.aws_ssm_parameter.api["ALLOWED_TYPES"]: Destroying... [id=/uc15/dev/api/ALLOWED_TYPES]
+module.stack.module.observability.aws_cloudwatch_query_definition.this["slowest-20-images"]: Destroying... [id=21b44505-6507-42f6-9a42-76d9a4c64c16]
+module.stack.module.backfill.aws_iam_role_policy.batch: Destroying... [id=uc15-dev-batch-operations:batch-operations]
+module.stack.module.observability.aws_cloudwatch_query_definition.this["duplicates-per-minute"]: Destroying... [id=85881d1f-3bcf-4e0d-83c3-643f0b232e62]
+module.stack.module.upload_api.aws_ssm_parameter.api["TABLE_NAME"]: Destroying... [id=/uc15/dev/api/TABLE_NAME]
+module.stack.module.observability.aws_cloudwatch_event_target.task_replaced: Destroying... [id=uc15-dev-task-replaced-alerts]
+module.stack.module.realtime.aws_lambda_event_source_mapping.broadcast: Destroying... [id=947e01ad-3479-43e8-8661-c886f2551235]
+module.stack.module.observability.aws_cloudwatch_event_target.task_replaced: Destruction complete after 1s
+module.stack.module.observability.aws_cloudwatch_query_definition.this["slowest-20-images"]: Destruction complete after 1s
+module.stack.module.delivery.aws_s3_object.index: Destroying... [id=uc15-dev-site-251929332238/index.html]
+module.stack.module.network.aws_route_table_association.public[1]: Destroying... [id=rtbassoc-037bc85082fcd6025]
+module.stack.module.upload_api.aws_ssm_parameter.api["TABLE_NAME"]: Destruction complete after 1s
+module.stack.module.observability.aws_cloudwatch_query_definition.this["duplicates-per-minute"]: Destruction complete after 1s
+module.stack.module.upload_api.aws_ssm_parameter.api["ALLOWED_TYPES"]: Destruction complete after 1s
+module.stack.module.compute.aws_ecr_lifecycle_policy.this["worker"]: Destroying... [id=uc15-dev/worker]
+module.stack.module.observability.aws_cloudwatch_query_definition.this["rejections-by-reason"]: Destroying... [id=bb7154c2-0416-4e85-889e-acfbb0b64748]
+module.stack.module.upload_api.aws_ssm_parameter.api["CDN_BASE"]: Destroying... [id=/uc15/dev/api/CDN_BASE]
+module.stack.module.observability.aws_cloudwatch_query_definition.this["rejections-by-reason"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_apigatewayv2_route.create_upload: Destroying... [id=j0md33f]
+module.stack.module.upload_api.aws_ssm_parameter.api["CDN_BASE"]: Destruction complete after 0s
+module.stack.module.network.aws_route.public_internet: Destroying... [id=r-rtb-05aec7237d887e8911080289494]
+module.stack.module.realtime.aws_lambda_event_source_mapping.broadcast: Destruction complete after 1s
+module.stack.module.upload_api.aws_ssm_parameter.api["POST_EXPIRY_S"]: Destroying... [id=/uc15/dev/api/POST_EXPIRY_S]
+module.stack.module.delivery.aws_s3_object.index: Destruction complete after 0s
+module.stack.module.realtime.aws_lambda_permission.relay["ecs-task"]: Destroying... [id=AllowEventBridgeEcsTask]
+module.stack.module.compute.aws_ecr_lifecycle_policy.this["worker"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_ssm_parameter.api["POST_EXPIRY_S"]: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_policy.this["runs"]: Destroying... [id=uc15-dev-runs-251929332238]
+module.stack.module.loadgen.aws_iam_role_policy.execution: Destroying... [id=uc15-dev-loadgen-exec:least-privilege]
+module.stack.module.storage.aws_s3_bucket_policy.this["thumbnails"]: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.this["originals"]: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.module.realtime.aws_lambda_permission.relay["ecs-task"]: Destruction complete after 0s
+module.stack.aws_ssm_parameter.ci_outputs: Destroying... [id=/uc15/dev/ci/outputs]
+module.stack.module.upload_api.aws_apigatewayv2_route.create_upload: Destruction complete after 0s
+module.stack.module.network.aws_route_table_association.private[0]: Destroying... [id=rtbassoc-0099f1ae398948723]
+module.stack.module.network.aws_route_table_association.public[1]: Destruction complete after 0s
+module.stack.module.messaging.aws_s3_bucket_notification.originals: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.aws_ssm_parameter.ci_outputs: Destruction complete after 0s
+module.stack.module.upload_api.aws_ssm_parameter.api["ORIGINALS_BUCKET"]: Destroying... [id=/uc15/dev/api/ORIGINALS_BUCKET]
+module.stack.module.upload_api.aws_ssm_parameter.api["ORIGINALS_BUCKET"]: Destruction complete after 0s
+module.stack.module.network.aws_default_security_group.this: Destroying... [id=sg-03a6322272ae41909]
+module.stack.module.network.aws_default_security_group.this: Destruction complete after 0s
+module.stack.module.observability.aws_budgets_budget.monthly: Destroying... [id=251929332238:uc15-dev-monthly]
+module.stack.module.network.aws_route_table_association.private[0]: Destruction complete after 0s
+module.stack.module.network.aws_route.public_internet: Destruction complete after 0s
+module.stack.module.realtime.aws_lambda_permission.stats[0]: Destroying... [id=AllowHttpApiStats]
+module.stack.module.web_host.aws_ecs_service.this[0]: Destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web]
+module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.this["originals"]: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket_policy.this["originals"]: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.module.storage.aws_s3_bucket_policy.this["runs"]: Destruction complete after 1s
+module.stack.module.security.aws_kms_alias.data: Destroying... [id=alias/uc15-dev-data]
+module.stack.module.web_host.aws_iam_role_policy.task[0]: Destruction complete after 2s
+module.stack.module.storage.aws_s3_bucket_ownership_controls.this["site"]: Destroying... [id=uc15-dev-site-251929332238]
+module.stack.module.realtime.aws_lambda_permission.stats[0]: Destruction complete after 1s
+module.stack.module.backfill.aws_iam_role_policy.batch: Destruction complete after 2s
+module.stack.module.loadgen.aws_iam_role_policy.task: Destroying... [id=uc15-dev-loadgen-task:least-privilege]
+module.stack.module.realtime.aws_cloudwatch_event_target.relay["alarm"]: Destroying... [id=uc15-dev-rt-alarm-terraform-xS31Iyr1PvkiKo7SuUAR1eTQL1]
+module.stack.module.realtime.aws_cloudwatch_event_target.relay["alarm"]: Destruction complete after 0s
+module.stack.module.observability.aws_cloudwatch_query_definition.this["trace-one-image"]: Destroying... [id=d9ec3af8-548e-4da5-a4fe-1a6f2ad430ed]
+module.stack.module.messaging.aws_s3_bucket_notification.originals: Destruction complete after 1s
+module.stack.module.network.aws_vpc_security_group_egress_rule.worker_https_internet[0]: Destroying... [id=sgr-042a42c28db0faad2]
+module.stack.module.observability.aws_cloudwatch_query_definition.this["trace-one-image"]: Destruction complete after 0s
+module.stack.module.realtime.aws_apigatewayv2_stage.ws: Destroying... [id=dev]
+module.stack.module.security.aws_kms_alias.data: Destruction complete after 0s
+module.stack.module.network.aws_route_table_association.private[1]: Destroying... [id=rtbassoc-09b39e893534bf4a7]
+module.stack.module.loadgen.aws_iam_role_policy.execution: Destruction complete after 1s
+module.stack.module.realtime.aws_apigatewayv2_route.stats[0]: Destroying... [id=mgap432]
+module.stack.module.loadgen.aws_iam_role_policy.task: Destruction complete after 0s
+module.stack.module.upload_api.aws_lambda_permission.api["get_image"]: Destroying... [id=AllowApiGateway-get_image]
+module.stack.module.storage.aws_s3_bucket_policy.this["originals"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_ssm_parameter.api["MAX_BYTES"]: Destroying... [id=/uc15/dev/api/MAX_BYTES]
+module.stack.module.network.aws_vpc_security_group_egress_rule.worker_https_internet[0]: Destruction complete after 0s
+module.stack.module.messaging.aws_sqs_queue_redrive_allow_policy.dlq["live"]: Destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq]
+module.stack.module.storage.aws_s3_bucket_ownership_controls.this["site"]: Destruction complete after 0s
+module.stack.module.network.aws_vpc_endpoint.gateway["s3"]: Destroying... [id=vpce-06eccdb8f6bcc5629]
+module.stack.module.upload_api.aws_ssm_parameter.api["MAX_BYTES"]: Destruction complete after 0s
+module.stack.module.network.aws_route_table_association.public[0]: Destroying... [id=rtbassoc-09040f97ebf18116d]
+module.stack.module.upload_api.aws_lambda_permission.api["get_image"]: Destruction complete after 0s
+module.stack.module.realtime.aws_lambda_permission.relay["ecs-service"]: Destroying... [id=AllowEventBridgeEcsService]
+module.stack.module.realtime.aws_apigatewayv2_route.stats[0]: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_lifecycle_configuration.others["thumbnails"]: Destroying... [id=uc15-dev-thumbnails-251929332238]
+module.stack.module.network.aws_route_table_association.private[1]: Destruction complete after 0s
+module.stack.module.realtime.aws_lambda_permission.ws["ws_connect"]: Destroying... [id=AllowWebSocketApiWsConnect]
+module.stack.module.realtime.aws_lambda_permission.relay["ecs-service"]: Destruction complete after 0s
+module.stack.module.realtime.aws_lambda_permission.ws["ws_disconnect"]: Destroying... [id=AllowWebSocketApiWsDisconnect]
+module.stack.module.realtime.aws_lambda_permission.ws["ws_connect"]: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_ownership_controls.this["originals"]: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.module.realtime.aws_apigatewayv2_stage.ws: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_lifecycle_configuration.others["runs"]: Destroying... [id=uc15-dev-runs-251929332238]
+module.stack.module.observability.aws_budgets_budget.monthly: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.this["site"]: Destroying... [id=uc15-dev-site-251929332238]
+module.stack.module.realtime.aws_lambda_permission.ws["ws_disconnect"]: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_event_target.relay["ecs-task"]: Destroying... [id=uc15-dev-rt-ecs-task-terraform-8tXy6j3Sx9rOCYhjbXLHyMVDTS]
+module.stack.module.network.aws_route_table_association.public[0]: Destruction complete after 0s
+module.stack.module.compute.aws_ecr_lifecycle_policy.this["web"]: Destroying... [id=uc15-dev/web]
+module.stack.module.realtime.aws_cloudwatch_event_target.relay["ecs-task"]: Destruction complete after 0s
+module.stack.module.network.aws_vpc_endpoint.gateway["dynamodb"]: Destroying... [id=vpce-038bff598c83cc5ca]
+module.stack.module.compute.aws_ecr_lifecycle_policy.this["web"]: Destruction complete after 1s
+module.stack.module.observability.aws_cloudwatch_query_definition.this["drain-events"]: Destroying... [id=387b65de-984b-4f7a-bcb7-965042fe961f]
+module.stack.module.observability.aws_cloudwatch_query_definition.this["drain-events"]: Destruction complete after 0s
+module.stack.module.delivery.aws_s3_bucket_cors_configuration.originals[0]: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.module.storage.aws_s3_bucket_lifecycle_configuration.others["thumbnails"]: Destruction complete after 1s
+module.stack.module.compute.aws_ecs_cluster_capacity_providers.this: Destroying... [id=uc15-dev]
+module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.this["site"]: Destruction complete after 1s
+module.stack.module.network.aws_iam_role_policy.flow: Destroying... [id=uc15-dev-vpc-flow-logs:write-flow-logs]
+module.stack.module.storage.aws_s3_bucket_ownership_controls.this["originals"]: Destruction complete after 1s
+module.stack.module.loadgen.aws_ecs_task_definition.this: Destroying... [id=uc15-dev-loadgen]
+module.stack.module.storage.aws_s3_bucket_lifecycle_configuration.others["runs"]: Destruction complete after 1s
+module.stack.module.compute.aws_ecr_lifecycle_policy.this["loadgen"]: Destroying... [id=uc15-dev/loadgen]
+module.stack.module.compute.aws_ecr_lifecycle_policy.this["loadgen"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_lambda_permission.api["create_upload"]: Destroying... [id=AllowApiGateway-create_upload]
+module.stack.module.loadgen.aws_ecs_task_definition.this: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_ownership_controls.this["runs"]: Destroying... [id=uc15-dev-runs-251929332238]
+module.stack.module.upload_api.aws_lambda_permission.api["create_upload"]: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_event_target.relay["ecs-service"]: Destroying... [id=uc15-dev-rt-ecs-service-terraform-ZYLs9eX7hfrVVUrnELMHuK1as8]
+module.stack.module.delivery.aws_s3_bucket_cors_configuration.originals[0]: Destruction complete after 0s
+module.stack.module.network.aws_flow_log.this: Destroying... [id=fl-05e0cea021e639b6f]
+module.stack.module.network.aws_iam_role_policy.flow: Destruction complete after 0s
+module.stack.module.web_host.aws_iam_role_policy.execution[0]: Destroying... [id=uc15-dev-web-exec:least-privilege]
+module.stack.module.realtime.aws_cloudwatch_event_target.relay["ecs-service"]: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_policy.this["site"]: Destroying... [id=uc15-dev-site-251929332238]
+module.stack.module.network.aws_flow_log.this: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_ownership_controls.this["thumbnails"]: Destroying... [id=uc15-dev-thumbnails-251929332238]
+module.stack.module.web_host.aws_iam_role_policy.execution[0]: Destruction complete after 0s
+module.stack.module.realtime.aws_lambda_permission.relay["alarm"]: Destroying... [id=AllowEventBridgeAlarm]
+module.stack.module.storage.aws_s3_bucket_ownership_controls.this["runs"]: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket_lifecycle_configuration.originals: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.module.storage.aws_s3_bucket_policy.this["site"]: Destruction complete after 1s
+module.stack.module.observability.aws_sns_topic_subscription.email: Destroying... [id=arn:aws:sns:ap-south-1:251929332238:uc15-dev-alerts:f6dee68f-7666-42c3-a863-6932a07f3cc0]
+module.stack.module.realtime.aws_lambda_permission.relay["alarm"]: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.this["thumbnails"]: Destroying... [id=uc15-dev-thumbnails-251929332238]
+module.stack.module.storage.aws_s3_bucket_ownership_controls.this["thumbnails"]: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket_lifecycle_configuration.others["site"]: Destroying... [id=uc15-dev-site-251929332238]
+module.stack.module.observability.aws_sns_topic_subscription.email: Destruction complete after 0s
+module.stack.module.upload_api.aws_apigatewayv2_route.get_image: Destroying... [id=jiyv4hp]
+module.stack.module.storage.aws_s3_bucket_lifecycle_configuration.originals: Destruction complete after 0s
+module.stack.module.delivery.aws_s3_object.config: Destroying... [id=uc15-dev-site-251929332238/config.json]
+module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.this["thumbnails"]: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.this["runs"]: Destroying... [id=uc15-dev-runs-251929332238]
+module.stack.module.storage.aws_s3_bucket_lifecycle_configuration.others["site"]: Destruction complete after 0s
+module.stack.module.observability.aws_cloudwatch_event_rule.task_replaced: Destroying... [id=uc15-dev-task-replaced]
+module.stack.module.observability.aws_cloudwatch_event_rule.task_replaced: Destruction complete after 0s
+module.stack.module.observability.aws_cloudwatch_dashboard.pipeline: Destroying... [id=uc15-dev-pipeline]
+module.stack.module.delivery.aws_s3_object.config: Destruction complete after 1s
+module.stack.module.upload_api.aws_codedeploy_deployment_group.this: Destroying... [id=b5b6ad06-f774-4d1f-ba5e-391e014f8986]
+module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.this["runs"]: Destruction complete after 1s
+module.stack.module.network.aws_internet_gateway.this: Destroying... [id=igw-047c1e768d4e88bbf]
+module.stack.module.upload_api.aws_apigatewayv2_route.get_image: Destruction complete after 1s
+module.stack.module.backfill.aws_lambda_function.enqueue: Destroying... [id=uc15-dev-backfill-enqueue]
+module.stack.module.upload_api.aws_codedeploy_deployment_group.this: Destruction complete after 0s
+module.stack.module.backfill.aws_iam_role.batch: Destroying... [id=uc15-dev-batch-operations]
+module.stack.module.observability.aws_cloudwatch_dashboard.pipeline: Destruction complete after 1s
+module.stack.module.messaging.aws_sqs_queue_policy.live: Destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live]
+module.stack.module.backfill.aws_iam_role.batch: Destruction complete after 1s
+module.stack.module.realtime.aws_apigatewayv2_integration.stats[0]: Destroying... [id=872mi4m]
+module.stack.module.realtime.aws_apigatewayv2_integration.stats[0]: Destruction complete after 0s
+module.stack.module.realtime.aws_apigatewayv2_route.disconnect: Destroying... [id=dtd1t1c]
+module.stack.module.realtime.aws_apigatewayv2_route.disconnect: Destruction complete after 0s
+module.stack.module.realtime.aws_apigatewayv2_route.connect: Destroying... [id=e13uvid]
+module.stack.module.realtime.aws_apigatewayv2_route.connect: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_log_group.ws_access: Destroying... [id=/uc15/dev/ws-access]
+module.stack.module.realtime.aws_cloudwatch_log_group.ws_access: Destruction complete after 0s
+module.stack.module.observability.aws_sns_topic_policy.alerts: Destroying... [id=arn:aws:sns:ap-south-1:251929332238:uc15-dev-alerts]
+module.stack.module.observability.aws_sns_topic_policy.alerts: Destruction complete after 1s
+module.stack.module.loadgen.aws_iam_role.execution: Destroying... [id=uc15-dev-loadgen-exec]
+module.stack.module.loadgen.aws_iam_role.execution: Destruction complete after 1s
+module.stack.module.loadgen.aws_cloudwatch_log_group.this: Destroying... [id=/uc15/dev/loadgen]
+module.stack.module.loadgen.aws_cloudwatch_log_group.this: Destruction complete after 0s
+module.stack.module.loadgen.aws_iam_role.task: Destroying... [id=uc15-dev-loadgen-task]
+module.stack.module.loadgen.aws_iam_role.task: Destruction complete after 1s
+module.stack.module.network.aws_iam_role.flow: Destroying... [id=uc15-dev-vpc-flow-logs]
+module.stack.module.network.aws_iam_role.flow: Destruction complete after 1s
+module.stack.module.network.aws_cloudwatch_log_group.flow: Destroying... [id=/uc15/dev/vpc-flow-logs]
+module.stack.module.network.aws_cloudwatch_log_group.flow: Destruction complete after 0s
+module.stack.module.delivery.aws_cloudfront_function.spa_rewrite: Destroying... [id=uc15-dev-spa-rewrite]
+module.stack.module.backfill.aws_lambda_function.enqueue: Destruction complete after 5s
+module.stack.module.storage.aws_s3_bucket_public_access_block.this["thumbnails"]: Destroying... [id=uc15-dev-thumbnails-251929332238]
+module.stack.module.storage.aws_s3_bucket_public_access_block.this["thumbnails"]: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_public_access_block.this["site"]: Destroying... [id=uc15-dev-site-251929332238]
+module.stack.module.messaging.aws_sqs_queue_redrive_allow_policy.dlq["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill-dlq, 00m10s elapsed]
+module.stack.module.storage.aws_s3_bucket_public_access_block.this["site"]: Destruction complete after 1s
+module.stack.module.delivery.aws_cloudfront_response_headers_policy.security: Destroying... [id=775bc6fb-5f86-4be4-8e7f-174596ca8ea2]
+module.stack.module.web_host.aws_ecs_service.this[0]: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web, 00m10s elapsed]
+module.stack.module.delivery.aws_cloudfront_function.spa_rewrite: Destruction complete after 2s
+module.stack.module.delivery.aws_cloudfront_response_headers_policy.security: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket_public_access_block.this["runs"]: Destroying... [id=uc15-dev-runs-251929332238]
+module.stack.module.delivery.aws_cloudfront_origin_access_control.s3["site"]: Destroying... [id=E459DXZU6UBQR]
+module.stack.module.messaging.aws_sqs_queue_redrive_allow_policy.dlq["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq, 00m10s elapsed]
+module.stack.module.network.aws_vpc_endpoint.gateway["s3"]: Still destroying... [id=vpce-06eccdb8f6bcc5629, 00m10s elapsed]
+module.stack.module.delivery.aws_cloudfront_origin_access_control.s3["site"]: Destruction complete after 0s
+module.stack.module.delivery.aws_cloudfront_function.api_prefix[0]: Destroying... [id=uc15-dev-api-prefix]
+module.stack.module.storage.aws_s3_bucket_public_access_block.this["runs"]: Destruction complete after 0s
+module.stack.module.storage.aws_s3_bucket_public_access_block.this["originals"]: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.module.network.aws_vpc_endpoint.gateway["dynamodb"]: Still destroying... [id=vpce-038bff598c83cc5ca, 00m10s elapsed]
+module.stack.module.compute.aws_ecs_cluster_capacity_providers.this: Still destroying... [id=uc15-dev, 00m10s elapsed]
+module.stack.module.network.aws_vpc_endpoint.gateway["s3"]: Destruction complete after 11s
+module.stack.module.delivery.aws_cloudfront_origin_access_control.s3["thumbnails"]: Destroying... [id=E2BPRMGM2C374B]
+module.stack.module.network.aws_vpc_endpoint.gateway["dynamodb"]: Destruction complete after 11s
+module.stack.module.delivery.aws_cloudfront_origin_access_control.s3["runs"]: Destroying... [id=EH41QZPPUJ9S9]
+module.stack.module.delivery.aws_cloudfront_origin_access_control.s3["thumbnails"]: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_event_rule.relay["ecs-service"]: Destroying... [id=uc15-dev-rt-ecs-service]
+module.stack.module.storage.aws_s3_bucket_public_access_block.this["originals"]: Destruction complete after 1s
+module.stack.module.realtime.aws_cloudwatch_event_rule.relay["ecs-task"]: Destroying... [id=uc15-dev-rt-ecs-task]
+module.stack.module.realtime.aws_cloudwatch_event_rule.relay["ecs-service"]: Destruction complete after 1s
+module.stack.module.realtime.aws_cloudwatch_event_rule.relay["alarm"]: Destroying... [id=uc15-dev-rt-alarm]
+module.stack.module.delivery.aws_cloudfront_function.api_prefix[0]: Destruction complete after 2s
+module.stack.module.realtime.aws_cloudwatch_event_rule.relay["ecs-task"]: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket_versioning.this["originals"]: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.module.upload_api.aws_apigatewayv2_integration.lambda: Destroying... [id=u1rutn2]
+module.stack.module.delivery.aws_cloudfront_origin_access_control.s3["runs"]: Destruction complete after 1s
+module.stack.module.realtime.aws_cloudwatch_event_rule.relay["alarm"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_cloudwatch_metric_alarm.api_5xx_rate: Destroying... [id=uc15-dev-api-5xx-rate]
+module.stack.module.upload_api.aws_cloudwatch_metric_alarm.lambda_errors: Destroying... [id=uc15-dev-api-lambda-errors]
+module.stack.module.upload_api.aws_apigatewayv2_integration.lambda: Destruction complete after 0s
+module.stack.module.upload_api.aws_iam_role_policy_attachment.codedeploy: Destroying... [id=uc15-dev-api-codedeploy/arn:aws:iam::aws:policy/service-role/AWSCodeDeployRoleForLambda]
+module.stack.module.storage.aws_s3_bucket_versioning.this["originals"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_codedeploy_app.this: Destroying... [id=61782dbb-dd5c-4f5d-8de4-183da32b6298:uc15-dev-api]
+module.stack.module.upload_api.aws_cloudwatch_metric_alarm.api_5xx_rate: Destruction complete after 0s
+module.stack.module.observability.aws_cloudwatch_metric_alarm.slo_latency: Destroying... [id=uc15-dev-slo-latency]
+module.stack.module.upload_api.aws_cloudwatch_metric_alarm.lambda_errors: Destruction complete after 0s
+module.stack.module.observability.aws_cloudwatch_metric_alarm.live_oldest_age: Destroying... [id=uc15-dev-live-oldest-age]
+module.stack.module.upload_api.aws_iam_role_policy_attachment.codedeploy: Destruction complete after 0s
+module.stack.module.observability.aws_cloudwatch_metric_alarm.dlq_not_empty["backfill"]: Destroying... [id=uc15-dev-backfill-dlq-not-empty]
+module.stack.module.upload_api.aws_codedeploy_app.this: Destruction complete after 0s
+module.stack.module.observability.aws_cloudwatch_metric_alarm.dlq_not_empty["live"]: Destroying... [id=uc15-dev-live-dlq-not-empty]
+module.stack.module.observability.aws_cloudwatch_metric_alarm.slo_latency: Destruction complete after 0s
+module.stack.module.realtime.aws_apigatewayv2_integration.ws["disconnect"]: Destroying... [id=5zck39v]
+module.stack.module.observability.aws_cloudwatch_metric_alarm.live_oldest_age: Destruction complete after 0s
+module.stack.module.realtime.aws_apigatewayv2_integration.ws["connect"]: Destroying... [id=ooo668e]
+module.stack.module.observability.aws_cloudwatch_metric_alarm.dlq_not_empty["backfill"]: Destruction complete after 0s
+module.stack.module.backfill.aws_iam_role_policy.enqueue: Destroying... [id=uc15-dev-backfill-enqueue-role:enqueue]
+module.stack.module.realtime.aws_apigatewayv2_integration.ws["disconnect"]: Destruction complete after 0s
+module.stack.module.network.aws_route_table.private: Destroying... [id=rtb-07721b049248242a7]
+module.stack.module.observability.aws_cloudwatch_metric_alarm.dlq_not_empty["live"]: Destruction complete after 0s
+module.stack.module.network.aws_route_table.public: Destroying... [id=rtb-05aec7237d887e891]
+module.stack.module.realtime.aws_apigatewayv2_integration.ws["connect"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_apigatewayv2_stage.default: Destroying... [id=$default]
+module.stack.module.network.aws_internet_gateway.this: Still destroying... [id=igw-047c1e768d4e88bbf, 00m10s elapsed]
+module.stack.module.backfill.aws_iam_role_policy.enqueue: Destruction complete after 1s
+module.stack.module.upload_api.aws_lambda_alias.live: Destroying... [id=arn:aws:lambda:ap-south-1:251929332238:function:uc15-dev-upload-api:live]
+module.stack.module.upload_api.aws_lambda_alias.live: Destruction complete after 0s
+module.stack.module.upload_api.aws_iam_role.codedeploy: Destroying... [id=uc15-dev-api-codedeploy]
+module.stack.module.upload_api.aws_apigatewayv2_stage.default: Destruction complete after 1s
+module.stack.module.realtime.aws_lambda_function.this["stats"]: Destroying... [id=uc15-dev-rt-stats]
+module.stack.module.messaging.aws_sqs_queue_policy.live: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live, 00m10s elapsed]
+module.stack.module.network.aws_route_table.public: Destruction complete after 1s
+module.stack.module.realtime.aws_lambda_function.this["ws_connect"]: Destroying... [id=uc15-dev-rt-ws-connect]
+module.stack.module.network.aws_route_table.private: Destruction complete after 1s
+module.stack.module.realtime.aws_lambda_function.this["events_relay"]: Destroying... [id=uc15-dev-rt-events-relay]
+module.stack.module.upload_api.aws_iam_role.codedeploy: Destruction complete after 1s
+module.stack.module.realtime.aws_lambda_function.this["broadcast"]: Destroying... [id=uc15-dev-rt-broadcast]
+module.stack.module.realtime.aws_lambda_function.this["stats"]: Destruction complete after 5s
+module.stack.module.messaging.aws_sqs_queue_redrive_allow_policy.dlq["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill-dlq, 00m20s elapsed]
+module.stack.module.realtime.aws_lambda_function.this["ws_connect"]: Destruction complete after 6s
+module.stack.module.realtime.aws_lambda_function.this["events_relay"]: Destruction complete after 6s
+module.stack.module.realtime.aws_lambda_function.this["broadcast"]: Destruction complete after 5s
+module.stack.module.backfill.aws_cloudwatch_log_group.enqueue: Destroying... [id=/uc15/dev/backfill-enqueue]
+module.stack.module.backfill.aws_iam_role.enqueue: Destroying... [id=uc15-dev-backfill-enqueue-role]
+module.stack.module.realtime.aws_lambda_function.this["ws_disconnect"]: Destroying... [id=uc15-dev-rt-ws-disconnect]
+module.stack.module.upload_api.aws_lambda_function.this: Destroying... [id=uc15-dev-upload-api]
+module.stack.module.web_host.aws_ecs_service.this[0]: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web, 00m20s elapsed]
+module.stack.module.backfill.aws_cloudwatch_log_group.enqueue: Destruction complete after 1s
+module.stack.module.upload_api.aws_cloudwatch_log_group.access: Destroying... [id=/uc15/dev/api-access]
+module.stack.module.upload_api.aws_cloudwatch_log_group.access: Destruction complete after 0s
+module.stack.module.messaging.aws_sqs_queue_redrive_allow_policy.dlq["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq, 00m20s elapsed]
+module.stack.module.backfill.aws_iam_role.enqueue: Destruction complete after 1s
+module.stack.module.compute.aws_ecs_cluster_capacity_providers.this: Still destroying... [id=uc15-dev, 00m20s elapsed]
+module.stack.module.network.aws_internet_gateway.this: Still destroying... [id=igw-047c1e768d4e88bbf, 00m20s elapsed]
+module.stack.module.messaging.aws_sqs_queue_policy.live: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live, 00m20s elapsed]
+module.stack.module.messaging.aws_sqs_queue_redrive_allow_policy.dlq["backfill"]: Destruction complete after 26s
+module.stack.module.realtime.aws_lambda_function.this["ws_disconnect"]: Destruction complete after 5s
+module.stack.module.realtime.aws_iam_role_policy.function["ws_connect"]: Destroying... [id=uc15-dev-rt-ws-connect-role:least-privilege]
+module.stack.module.realtime.aws_iam_role_policy.function["ws_disconnect"]: Destroying... [id=uc15-dev-rt-ws-disconnect-role:least-privilege]
+module.stack.module.realtime.aws_iam_role_policy.function["broadcast"]: Destroying... [id=uc15-dev-rt-broadcast-role:least-privilege]
+module.stack.module.realtime.aws_iam_role_policy.function["stats"]: Destroying... [id=uc15-dev-rt-stats-role:least-privilege]
+module.stack.module.upload_api.aws_lambda_function.this: Destruction complete after 6s
+module.stack.module.realtime.aws_iam_role_policy.function["events_relay"]: Destroying... [id=uc15-dev-rt-events-relay-role:least-privilege]
+module.stack.module.realtime.aws_iam_role_policy.function["stats"]: Destruction complete after 1s
+module.stack.module.upload_api.aws_iam_role_policy.lambda: Destroying... [id=uc15-dev-upload-api-role:upload-api]
+module.stack.module.realtime.aws_iam_role_policy.function["ws_disconnect"]: Destruction complete after 1s
+module.stack.module.realtime.aws_iam_role_policy.function["ws_connect"]: Destruction complete after 1s
+module.stack.module.realtime.aws_iam_role_policy.function["broadcast"]: Destruction complete after 1s
+module.stack.module.realtime.aws_iam_role_policy.function["events_relay"]: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_log_group.function["ws_connect"]: Destroying... [id=/uc15/dev/rt-ws-connect]
+module.stack.module.realtime.aws_cloudwatch_log_group.function["broadcast"]: Destroying... [id=/uc15/dev/rt-broadcast]
+module.stack.module.realtime.aws_cloudwatch_log_group.function["stats"]: Destroying... [id=/uc15/dev/rt-stats]
+module.stack.module.realtime.aws_cloudwatch_log_group.function["ws_disconnect"]: Destroying... [id=/uc15/dev/rt-ws-disconnect]
+module.stack.module.upload_api.aws_iam_role_policy.lambda: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_log_group.function["events_relay"]: Destroying... [id=/uc15/dev/rt-events-relay]
+module.stack.module.realtime.aws_cloudwatch_log_group.function["broadcast"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_cloudwatch_log_group.function: Destroying... [id=/uc15/dev/upload-api]
+module.stack.module.realtime.aws_cloudwatch_log_group.function["stats"]: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_log_group.function["ws_connect"]: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_log_group.function["ws_disconnect"]: Destruction complete after 0s
+module.stack.module.realtime.aws_cloudwatch_log_group.function["events_relay"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_cloudwatch_log_group.function: Destruction complete after 0s
+module.stack.module.realtime.aws_apigatewayv2_api.ws: Destroying... [id=jyoddplf04]
+module.stack.module.worker_service["backfill"].aws_iam_role_policy.task: Destroying... [id=uc15-dev-worker-backfill-task:worker]
+module.stack.module.worker_service["backfill"].aws_cloudwatch_metric_alarm.visible[0]: Destroying... [id=uc15-dev-backfill-visible]
+module.stack.module.worker_service["live"].aws_cloudwatch_metric_alarm.visible[0]: Destroying... [id=uc15-dev-live-visible]
+module.stack.module.realtime.aws_dynamodb_table.connections: Destroying... [id=uc15-dev-connections]
+module.stack.module.messaging.aws_sqs_queue_redrive_allow_policy.dlq["live"]: Destruction complete after 26s
+module.stack.module.worker_service["backfill"].aws_iam_role_policy_attachment.execution_managed: Destroying... [id=uc15-dev-worker-backfill-exec/arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy]
+module.stack.module.worker_service["live"].aws_cloudwatch_metric_alarm.visible[0]: Destruction complete after 1s
+module.stack.module.worker_service["live"].aws_iam_role_policy.execution: Destroying... [id=uc15-dev-worker-live-exec:parameters]
+module.stack.module.worker_service["backfill"].aws_cloudwatch_metric_alarm.visible[0]: Destruction complete after 1s
+module.stack.module.worker_service["live"].aws_iam_role_policy.task: Destroying... [id=uc15-dev-worker-live-task:worker]
+module.stack.module.worker_service["backfill"].aws_iam_role_policy.task: Destruction complete after 1s
+module.stack.module.worker_service["live"].aws_iam_role_policy_attachment.execution_managed: Destroying... [id=uc15-dev-worker-live-exec/arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy]
+module.stack.module.worker_service["backfill"].aws_iam_role_policy_attachment.execution_managed: Destruction complete after 0s
+module.stack.module.worker_service["backfill"].aws_iam_role_policy.execution: Destroying... [id=uc15-dev-worker-backfill-exec:parameters]
+module.stack.module.worker_service["live"].aws_iam_role_policy.execution: Destruction complete after 0s
+module.stack.module.worker_service["backfill"].aws_cloudwatch_metric_alarm.drained[0]: Destroying... [id=uc15-dev-backfill-drained]
+module.stack.module.worker_service["live"].aws_iam_role_policy.task: Destruction complete after 0s
+module.stack.module.worker_service["live"].aws_cloudwatch_metric_alarm.drained[0]: Destroying... [id=uc15-dev-live-drained]
+module.stack.module.worker_service["live"].aws_cloudwatch_metric_alarm.drained[0]: Destruction complete after 0s
+module.stack.module.worker_service["live"].aws_appautoscaling_policy.scale_out[0]: Destroying... [id=uc15-dev-worker-live-scale-out]
+module.stack.module.worker_service["backfill"].aws_cloudwatch_metric_alarm.drained[0]: Destruction complete after 0s
+module.stack.module.worker_service["backfill"].aws_appautoscaling_policy.scale_out[0]: Destroying... [id=uc15-dev-worker-backfill-scale-out]
+module.stack.module.worker_service["live"].aws_iam_role_policy_attachment.execution_managed: Destruction complete after 0s
+module.stack.module.worker_service["live"].aws_appautoscaling_policy.scale_in[0]: Destroying... [id=uc15-dev-worker-live-scale-in]
+module.stack.module.worker_service["backfill"].aws_iam_role_policy.execution: Destruction complete after 0s
+module.stack.module.worker_service["backfill"].aws_appautoscaling_policy.scale_in[0]: Destroying... [id=uc15-dev-worker-backfill-scale-in]
+module.stack.module.worker_service["live"].aws_appautoscaling_policy.scale_out[0]: Destruction complete after 0s
+module.stack.module.worker_service["backfill"].aws_appautoscaling_policy.scale_out[0]: Destruction complete after 0s
+module.stack.module.worker_service["live"].aws_appautoscaling_policy.scale_in[0]: Destruction complete after 0s
+module.stack.module.worker_service["live"].aws_appautoscaling_target.this: Destroying... [id=service/uc15-dev/uc15-dev-worker-live]
+module.stack.module.worker_service["backfill"].aws_appautoscaling_policy.scale_in[0]: Destruction complete after 1s
+module.stack.module.worker_service["backfill"].aws_appautoscaling_target.this: Destroying... [id=service/uc15-dev/uc15-dev-worker-backfill]
+module.stack.module.worker_service["live"].aws_appautoscaling_target.this: Destruction complete after 1s
+module.stack.module.worker_service["live"].aws_ecs_service.this: Destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-live]
+module.stack.module.worker_service["backfill"].aws_appautoscaling_target.this: Destruction complete after 0s
+module.stack.module.worker_service["backfill"].aws_ecs_service.this: Destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-backfill]
+module.stack.module.realtime.aws_apigatewayv2_api.ws: Destruction complete after 3s
+module.stack.module.messaging.aws_sqs_queue_policy.live: Destruction complete after 26s
+module.stack.module.web_host.aws_ecs_service.this[0]: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web, 00m30s elapsed]
+module.stack.module.compute.aws_ecs_cluster_capacity_providers.this: Still destroying... [id=uc15-dev, 00m30s elapsed]
+module.stack.module.realtime.aws_dynamodb_table.connections: Destruction complete after 7s
+module.stack.module.network.aws_internet_gateway.this: Still destroying... [id=igw-047c1e768d4e88bbf, 00m30s elapsed]
+module.stack.module.worker_service["live"].aws_ecs_service.this: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-live, 00m10s elapsed]
+module.stack.module.worker_service["backfill"].aws_ecs_service.this: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-backfill, 00m10s elapsed]
+module.stack.module.web_host.aws_ecs_service.this[0]: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web, 00m40s elapsed]
+module.stack.module.compute.aws_ecs_cluster_capacity_providers.this: Still destroying... [id=uc15-dev, 00m40s elapsed]
+module.stack.module.network.aws_internet_gateway.this: Destruction complete after 38s
+module.stack.module.worker_service["live"].aws_ecs_service.this: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-live, 00m20s elapsed]
+module.stack.module.worker_service["backfill"].aws_ecs_service.this: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-backfill, 00m20s elapsed]
+module.stack.module.compute.aws_ecs_cluster_capacity_providers.this: Destruction complete after 46s
+module.stack.module.web_host.aws_ecs_service.this[0]: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web, 00m50s elapsed]
+module.stack.module.worker_service["backfill"].aws_ecs_service.this: Destruction complete after 26s
+module.stack.module.worker_service["backfill"].aws_ecs_task_definition.this: Destroying... [id=uc15-dev-worker-backfill]
+module.stack.module.worker_service["backfill"].aws_cloudwatch_metric_alarm.error_rate: Destroying... [id=uc15-dev-worker-backfill-error-rate]
+module.stack.module.worker_service["backfill"].aws_ecs_task_definition.this: Destruction complete after 0s
+module.stack.module.worker_service["backfill"].aws_cloudwatch_log_group.this: Destroying... [id=/uc15/dev/worker-backfill]
+module.stack.module.worker_service["backfill"].aws_cloudwatch_metric_alarm.error_rate: Destruction complete after 1s
+module.stack.module.worker_service["backfill"].aws_cloudwatch_log_group.this: Destruction complete after 1s
+module.stack.module.worker_service["live"].aws_ecs_service.this: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-worker-live, 00m30s elapsed]
+module.stack.module.web_host.aws_ecs_service.this[0]: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web, 01m00s elapsed]
+module.stack.module.worker_service["live"].aws_ecs_service.this: Destruction complete after 37s
+module.stack.module.network.aws_subnet.private[1]: Destroying... [id=subnet-0240aea4fffad0483]
+module.stack.module.network.aws_subnet.private[0]: Destroying... [id=subnet-02c61f9af87a7ce60]
+module.stack.module.network.aws_security_group.worker: Destroying... [id=sg-0a04f3beb3c99cfe6]
+module.stack.module.worker_service["live"].aws_ecs_task_definition.this: Destroying... [id=uc15-dev-worker-live]
+module.stack.module.worker_service["live"].aws_cloudwatch_metric_alarm.error_rate: Destroying... [id=uc15-dev-worker-live-error-rate]
+module.stack.module.worker_service["live"].aws_ecs_task_definition.this: Destruction complete after 0s
+module.stack.module.worker_service["live"].aws_cloudwatch_log_group.this: Destroying... [id=/uc15/dev/worker-live]
+module.stack.module.security.aws_ssm_parameter.config["worker/MAX_BYTES"]: Destroying... [id=/uc15/dev/worker/MAX_BYTES]
+module.stack.module.security.aws_ssm_parameter.config["worker/SHUTDOWN_GRACE_S"]: Destroying... [id=/uc15/dev/worker/SHUTDOWN_GRACE_S]
+module.stack.module.security.aws_ssm_parameter.config["web/API_ENDPOINT"]: Destroying... [id=/uc15/dev/web/API_ENDPOINT]
+module.stack.module.security.aws_ssm_parameter.config["web/THUMBNAILS_BUCKET"]: Destroying... [id=/uc15/dev/web/THUMBNAILS_BUCKET]
+module.stack.module.worker_service["live"].aws_cloudwatch_metric_alarm.error_rate: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/VISIBILITY_TIMEOUT_S"]: Destroying... [id=/uc15/dev/worker/VISIBILITY_TIMEOUT_S]
+module.stack.module.security.aws_ssm_parameter.config["web/API_ENDPOINT"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/WORKER_CONCURRENCY"]: Destroying... [id=/uc15/dev/worker/WORKER_CONCURRENCY]
+module.stack.module.security.aws_ssm_parameter.config["worker/MAX_BYTES"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["web/THUMBNAILS_BUCKET"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/HEARTBEAT_S"]: Destroying... [id=/uc15/dev/worker/HEARTBEAT_S]
+module.stack.module.security.aws_ssm_parameter.config["worker/backfill/QUEUE_URL"]: Destroying... [id=/uc15/dev/worker/backfill/QUEUE_URL]
+module.stack.module.security.aws_ssm_parameter.config["worker/VISIBILITY_TIMEOUT_S"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/RECEIVE_BATCH"]: Destroying... [id=/uc15/dev/worker/RECEIVE_BATCH]
+module.stack.module.worker_service["live"].aws_cloudwatch_log_group.this: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/TABLE_NAME"]: Destroying... [id=/uc15/dev/worker/TABLE_NAME]
+module.stack.module.security.aws_ssm_parameter.config["worker/WORKER_CONCURRENCY"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/SHUTDOWN_GRACE_S"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/RECEIVE_WAIT_S"]: Destroying... [id=/uc15/dev/worker/RECEIVE_WAIT_S]
+module.stack.module.security.aws_ssm_parameter.config["web/SITE_BUCKET"]: Destroying... [id=/uc15/dev/web/SITE_BUCKET]
+module.stack.module.network.aws_subnet.private[0]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["web/RUNS_BUCKET"]: Destroying... [id=/uc15/dev/web/RUNS_BUCKET]
+module.stack.module.security.aws_ssm_parameter.config["worker/HEARTBEAT_S"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/MAX_PIXELS"]: Destroying... [id=/uc15/dev/worker/MAX_PIXELS]
+module.stack.module.security.aws_ssm_parameter.config["worker/backfill/QUEUE_URL"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/live/QUEUE_URL"]: Destroying... [id=/uc15/dev/worker/live/QUEUE_URL]
+module.stack.module.network.aws_subnet.private[1]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/TABLE_NAME"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/LOG_LEVEL"]: Destroying... [id=/uc15/dev/worker/LOG_LEVEL]
+module.stack.module.security.aws_ssm_parameter.config["worker/VIPS_BLOCK_UNTRUSTED"]: Destroying... [id=/uc15/dev/worker/VIPS_BLOCK_UNTRUSTED]
+module.stack.module.security.aws_ssm_parameter.config["worker/RECEIVE_BATCH"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/METRICS_NAMESPACE"]: Destroying... [id=/uc15/dev/worker/METRICS_NAMESPACE]
+module.stack.module.security.aws_ssm_parameter.config["web/SITE_BUCKET"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/CHAOS_HOOKS"]: Destroying... [id=/uc15/dev/worker/CHAOS_HOOKS]
+module.stack.module.security.aws_ssm_parameter.config["worker/RECEIVE_WAIT_S"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/SPEC_VERSION"]: Destroying... [id=/uc15/dev/worker/SPEC_VERSION]
+module.stack.module.security.aws_ssm_parameter.config["web/RUNS_BUCKET"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/THUMBNAILS_BUCKET"]: Destroying... [id=/uc15/dev/worker/THUMBNAILS_BUCKET]
+module.stack.module.security.aws_ssm_parameter.config["worker/VIPS_BLOCK_UNTRUSTED"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/IMAGE_ENGINE"]: Destroying... [id=/uc15/dev/worker/IMAGE_ENGINE]
+module.stack.module.security.aws_ssm_parameter.config["worker/MAX_PIXELS"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/VIPS_CONCURRENCY"]: Destroying... [id=/uc15/dev/worker/VIPS_CONCURRENCY]
+module.stack.module.security.aws_ssm_parameter.config["worker/live/QUEUE_URL"]: Destruction complete after 1s
+module.stack.module.security.aws_ssm_parameter.config["worker/PROTECTION_MINUTES"]: Destroying... [id=/uc15/dev/worker/PROTECTION_MINUTES]
+module.stack.module.security.aws_ssm_parameter.config["worker/LOG_LEVEL"]: Destruction complete after 1s
+module.stack.module.security.aws_ssm_parameter.config["worker/ORIGINALS_BUCKET"]: Destroying... [id=/uc15/dev/worker/ORIGINALS_BUCKET]
+module.stack.module.security.aws_ssm_parameter.config["worker/METRICS_NAMESPACE"]: Destruction complete after 1s
+module.stack.module.network.aws_security_group.worker: Destruction complete after 1s
+module.stack.module.observability.aws_sns_topic.alerts: Destroying... [id=arn:aws:sns:ap-south-1:251929332238:uc15-dev-alerts]
+module.stack.module.security.aws_ssm_parameter.config["worker/SPEC_VERSION"]: Destruction complete after 1s
+module.stack.module.security.aws_ssm_parameter.config["worker/CHAOS_HOOKS"]: Destruction complete after 1s
+module.stack.module.security.aws_ssm_parameter.config["worker/THUMBNAILS_BUCKET"]: Destruction complete after 1s
+module.stack.module.security.aws_ssm_parameter.config["worker/IMAGE_ENGINE"]: Destruction complete after 1s
+module.stack.module.security.aws_ssm_parameter.config["worker/VIPS_CONCURRENCY"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/PROTECTION_MINUTES"]: Destruction complete after 0s
+module.stack.module.security.aws_ssm_parameter.config["worker/ORIGINALS_BUCKET"]: Destruction complete after 0s
+module.stack.module.upload_api.aws_apigatewayv2_api.this: Destroying... [id=o7w04vpx0a]
+module.stack.module.messaging.aws_sqs_queue.source["live"]: Destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live]
+module.stack.module.messaging.aws_sqs_queue.source["backfill"]: Destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill]
+module.stack.module.metadata.aws_dynamodb_table.images: Destroying... [id=uc15-dev-images]
+module.stack.module.observability.aws_sns_topic.alerts: Destruction complete after 0s
+module.stack.module.upload_api.aws_apigatewayv2_api.this: Destruction complete after 0s
+module.stack.module.web_host.aws_ecs_service.this[0]: Still destroying... [id=arn:aws:ecs:ap-south-1:251929332238:service/uc15-dev/uc15-dev-web, 01m10s elapsed]
+module.stack.module.metadata.aws_dynamodb_table.images: Destruction complete after 6s
+module.stack.module.messaging.aws_sqs_queue.source["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live, 00m10s elapsed]
+module.stack.module.messaging.aws_sqs_queue.source["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill, 00m10s elapsed]
+module.stack.module.web_host.aws_ecs_service.this[0]: Destruction complete after 1m18s
+module.stack.module.compute.aws_ecs_cluster.this: Destroying... [id=arn:aws:ecs:ap-south-1:251929332238:cluster/uc15-dev]
+module.stack.module.network.aws_subnet.public[0]: Destroying... [id=subnet-070b6cd0a298f4fdc]
+module.stack.module.network.aws_subnet.public[1]: Destroying... [id=subnet-0a068ceeb02476861]
+module.stack.module.web_host.aws_security_group.this[0]: Destroying... [id=sg-08368284a9bcac542]
+module.stack.module.web_host.aws_ecs_task_definition.this[0]: Destroying... [id=uc15-dev-web]
+module.stack.module.web_host.aws_ecs_task_definition.this[0]: Destruction complete after 1s
+module.stack.module.web_host.aws_cloudwatch_log_group.this[0]: Destroying... [id=/uc15/dev/web]
+module.stack.module.compute.aws_ecr_repository.this["web"]: Destroying... [id=uc15-dev/web]
+module.stack.module.web_host.aws_iam_role.task[0]: Destroying... [id=uc15-dev-web-task]
+module.stack.module.compute.aws_ecr_repository.this["loadgen"]: Destroying... [id=uc15-dev/loadgen]
+module.stack.module.compute.aws_ecs_cluster.this: Destruction complete after 1s
+module.stack.module.web_host.aws_iam_role.execution[0]: Destroying... [id=uc15-dev-web-exec]
+module.stack.module.network.aws_subnet.public[0]: Destruction complete after 1s
+module.stack.module.compute.aws_ecr_repository.this["worker"]: Destroying... [id=uc15-dev/worker]
+module.stack.module.web_host.aws_cloudwatch_log_group.this[0]: Destruction complete after 0s
+module.stack.module.security.aws_kms_key.data: Destroying... [id=7cba1fbd-b511-46e0-ae04-1ebfecd54f4e]
+module.stack.module.network.aws_subnet.public[1]: Destruction complete after 1s
+module.stack.module.compute.aws_ecr_repository.this["web"]: Destruction complete after 0s
+module.stack.module.web_host.aws_security_group.this[0]: Destruction complete after 1s
+module.stack.module.network.aws_vpc.this: Destroying... [id=vpc-015a6d07e3f5245c6]
+module.stack.module.compute.aws_ecr_repository.this["loadgen"]: Destruction complete after 0s
+module.stack.module.compute.aws_ecr_repository.this["worker"]: Destruction complete after 0s
+module.stack.module.security.aws_kms_key.data: Destruction complete after 0s
+module.stack.module.worker_service["live"].aws_iam_role.execution: Destroying... [id=uc15-dev-worker-live-exec]
+module.stack.module.realtime.aws_iam_role.function["broadcast"]: Destroying... [id=uc15-dev-rt-broadcast-role]
+module.stack.module.worker_service["backfill"].aws_iam_role.task: Destroying... [id=uc15-dev-worker-backfill-task]
+module.stack.module.storage.aws_s3_bucket.this["site"]: Destroying... [id=uc15-dev-site-251929332238]
+module.stack.module.storage.aws_s3_bucket.this["runs"]: Destroying... [id=uc15-dev-runs-251929332238]
+module.stack.module.web_host.aws_iam_role.task[0]: Destruction complete after 1s
+module.stack.module.network.aws_vpc.this: Destruction complete after 1s
+module.stack.module.realtime.aws_iam_role.function["stats"]: Destroying... [id=uc15-dev-rt-stats-role]
+module.stack.module.upload_api.aws_iam_role.lambda: Destroying... [id=uc15-dev-upload-api-role]
+module.stack.module.web_host.aws_iam_role.execution[0]: Destruction complete after 1s
+module.stack.module.worker_service["live"].aws_iam_role.task: Destroying... [id=uc15-dev-worker-live-task]
+module.stack.module.realtime.aws_iam_role.function["broadcast"]: Destruction complete after 1s
+module.stack.module.realtime.aws_iam_role.function["ws_connect"]: Destroying... [id=uc15-dev-rt-ws-connect-role]
+module.stack.module.worker_service["backfill"].aws_iam_role.task: Destruction complete after 1s
+module.stack.module.realtime.aws_iam_role.function["events_relay"]: Destroying... [id=uc15-dev-rt-events-relay-role]
+module.stack.module.storage.aws_s3_bucket.this["site"]: Destruction complete after 2s
+module.stack.module.upload_api.aws_iam_role.lambda: Destruction complete after 1s
+module.stack.module.realtime.aws_iam_role.function["ws_disconnect"]: Destroying... [id=uc15-dev-rt-ws-disconnect-role]
+module.stack.module.storage.aws_s3_bucket.this["thumbnails"]: Destroying... [id=uc15-dev-thumbnails-251929332238]
+module.stack.module.realtime.aws_iam_role.function["stats"]: Destruction complete after 1s
+module.stack.module.worker_service["live"].aws_iam_role.execution: Destruction complete after 2s
+module.stack.module.worker_service["live"].aws_iam_role.task: Destruction complete after 1s
+module.stack.module.worker_service["backfill"].aws_iam_role.execution: Destroying... [id=uc15-dev-worker-backfill-exec]
+module.stack.module.storage.aws_s3_bucket.this["originals"]: Destroying... [id=uc15-dev-originals-251929332238]
+module.stack.module.realtime.aws_iam_role.function["ws_connect"]: Destruction complete after 2s
+module.stack.module.realtime.aws_iam_role.function["events_relay"]: Destruction complete after 2s
+module.stack.module.realtime.aws_iam_role.function["ws_disconnect"]: Destruction complete after 1s
+module.stack.module.worker_service["backfill"].aws_iam_role.execution: Destruction complete after 1s
+module.stack.module.storage.aws_s3_bucket.this["runs"]: Destruction complete after 6s
+module.stack.module.messaging.aws_sqs_queue.source["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill, 00m20s elapsed]
+module.stack.module.messaging.aws_sqs_queue.source["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live, 00m20s elapsed]
+module.stack.module.storage.aws_s3_bucket.this["thumbnails"]: Still destroying... [id=uc15-dev-thumbnails-251929332238, 00m10s elapsed]
+module.stack.module.storage.aws_s3_bucket.this["originals"]: Still destroying... [id=uc15-dev-originals-251929332238, 00m10s elapsed]
+module.stack.module.storage.aws_s3_bucket.this["originals"]: Destruction complete after 10s
+module.stack.module.messaging.aws_sqs_queue.source["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill, 00m30s elapsed]
+module.stack.module.messaging.aws_sqs_queue.source["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live, 00m30s elapsed]
+module.stack.module.storage.aws_s3_bucket.this["thumbnails"]: Still destroying... [id=uc15-dev-thumbnails-251929332238, 00m20s elapsed]
+module.stack.module.messaging.aws_sqs_queue.source["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live, 00m40s elapsed]
+module.stack.module.messaging.aws_sqs_queue.source["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill, 00m40s elapsed]
+module.stack.module.messaging.aws_sqs_queue.source["live"]: Destruction complete after 43s
+module.stack.module.messaging.aws_sqs_queue.source["backfill"]: Destruction complete after 43s
+module.stack.module.messaging.aws_sqs_queue.dlq["live"]: Destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq]
+module.stack.module.messaging.aws_sqs_queue.dlq["backfill"]: Destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill-dlq]
+module.stack.module.storage.aws_s3_bucket.this["thumbnails"]: Still destroying... [id=uc15-dev-thumbnails-251929332238, 00m30s elapsed]
+module.stack.module.messaging.aws_sqs_queue.dlq["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill-dlq, 00m10s elapsed]
+module.stack.module.messaging.aws_sqs_queue.dlq["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq, 00m10s elapsed]
+module.stack.module.storage.aws_s3_bucket.this["thumbnails"]: Still destroying... [id=uc15-dev-thumbnails-251929332238, 00m40s elapsed]
+module.stack.module.storage.aws_s3_bucket.this["thumbnails"]: Destruction complete after 49s
+module.stack.module.messaging.aws_sqs_queue.dlq["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq, 00m20s elapsed]
+module.stack.module.messaging.aws_sqs_queue.dlq["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill-dlq, 00m20s elapsed]
+module.stack.module.messaging.aws_sqs_queue.dlq["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill-dlq, 00m30s elapsed]
+module.stack.module.messaging.aws_sqs_queue.dlq["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq, 00m30s elapsed]
+module.stack.module.messaging.aws_sqs_queue.dlq["live"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-live-dlq, 00m40s elapsed]
+module.stack.module.messaging.aws_sqs_queue.dlq["backfill"]: Still destroying... [id=https://sqs.ap-south-1.amazonaws.com/251929332238/uc15-dev-backfill-dlq, 00m40s elapsed]
+module.stack.module.messaging.aws_sqs_queue.dlq["backfill"]: Destruction complete after 43s
+module.stack.module.messaging.aws_sqs_queue.dlq["live"]: Destruction complete after 43s
+
+Apply complete! Resources: 0 added, 0 changed, 233 destroyed.

@@ -6,7 +6,7 @@ Users upload photos; a decoupled AWS pipeline turns them into thumbnails and sca
 
 Course use case UC15 (IT317E). Region `ap-south-1`. Repository: `something1703/thumbflow`.
 
-> **Status.** Phase 1 (foundation, tag `v0.1.0`) and Phase 2 (worker and autoscaling, tag `v0.2.0`) have passed their gates. The Phase 3 to 5 components described here exist in the repository (pipelines, upload API, malware gate, realtime layer, web UI, proof tooling); [`PROGRESS.md`](PROGRESS.md) is the source of truth for which gates have passed. Measured results are in the [proof section](#proof-experiments-and-evidence); the full project report is [docs/Thumbflow-Project-Report.pdf](docs/Thumbflow-Project-Report.pdf). Live UI (dev): http://65.1.2.47:8080 (one Fargate task, ADR-038; `make web-url` if the address has changed).
+> **Status.** Phase 1 (foundation, tag `v0.1.0`) and Phase 2 (worker and autoscaling, tag `v0.2.0`) have passed their gates. The Phase 3 to 5 components described here exist in the repository (pipelines, upload API, malware gate, realtime layer, web UI, proof tooling); [`PROGRESS.md`](PROGRESS.md) is the source of truth for which gates have passed. Measured results are in the [proof section](#proof-experiments-and-evidence); the full project report is [docs/Thumbflow-Project-Report.pdf](docs/Thumbflow-Project-Report.pdf). The dev environment was destroyed after evaluation on 2026-12-14 (evidence in [docs/evidence/final-cleanup/](docs/evidence/final-cleanup/)); `make init up` rebuilds it from this repository.
 
 ## Why this exists
 
